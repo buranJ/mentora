@@ -68,13 +68,9 @@ TLS domain and an explicitly designed UDP/TURN deployment.
 - No room admin, recording, ingress or room-creation grants are issued.
 - Chat is LiveKit room data only and is not persisted.
 
-## Russian default localization follow-up
+## Localization
 
-Russian is available through the existing selector. Making it the organization
-default is deferred: server rendering initializes i18next with the English
-fallback, while the client runs `LanguageDetector` from browser storage/cookies;
-`OrgLanguageSync` then changes to the organization default after mount. A
-correct fix is to resolve one locale from the request before SSR, preload that
-resource on both server/client and pass it through a provider instead of doing
-the post-hydration switch. This is deliberately not hidden with hydration
-suppression or client-only rendering.
+The classroom uses the shared Mentora i18n provider and `live.*` translation
+keys. Its first render receives the same server-resolved locale as the rest of
+the application, while LiveKit media components remain client-only. Changing
+language does not affect the backend token, room name, or authorization grants.

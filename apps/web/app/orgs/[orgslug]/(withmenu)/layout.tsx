@@ -42,7 +42,7 @@ function OrgFooter() {
           <Link href="https://learnhouse.app" target="_blank" rel="noopener noreferrer">
             <Image
               src="/lrn.svg"
-              alt="LearnHouse"
+              alt="Mentora"
               width={24}
               height={24}
               style={{ height: 'auto' }}
@@ -111,7 +111,7 @@ function LayoutContent({ children, orgslug }: { children: ReactNode; orgslug: st
       // font-family in Arabic, where Tajawal replaces the org's custom face
       // outright. An inline style beats any normal rule, so the override has to
       // target this element specifically.
-      className="lh-org-font-root flex flex-col min-h-screen"
+      className="lh-org-font-root mentora-student flex flex-col min-h-screen"
       style={{
         backgroundColor: primaryColor ? hexToRgba(primaryColor, 0.05) : 'transparent',
         ...(customFont ? { fontFamily: `'${customFont}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif` } : {}),

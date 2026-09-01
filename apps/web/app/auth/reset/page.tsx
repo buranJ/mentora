@@ -2,15 +2,18 @@ import { getOrganizationContextInfo } from '@services/organizations/orgs'
 import { getAuthOrgSlug } from '@services/org/orgResolution'
 import ResetPasswordClient from './reset'
 import { Metadata } from 'next'
+import { resolveInitialLocale } from '@/lib/locale.server'
 import OrgNotFound from '@components/Objects/StyledElements/Error/OrgNotFound'
 import { Suspense } from 'react'
 import PageLoading from '@components/Objects/Loaders/PageLoading'
 
 export async function generateMetadata(): Promise<Metadata> {
+  const locale = await resolveInitialLocale()
+  const title = locale === 'ru' ? 'Сброс пароля' : 'Reset password'
   const orgslug = await getAuthOrgSlug()
 
   if (!orgslug) {
-    return { title: 'Reset Password — LearnHouse' }
+    return { title: `${title} — Mentora` }
   }
 
   let org: any = null
@@ -24,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
-    title: 'Reset Password' + ` — ${org?.name || 'LearnHouse'}`,
+    title: title + ` — ${org?.name || 'Mentora'}`,
     robots: { index: false, follow: false },
   }
 }

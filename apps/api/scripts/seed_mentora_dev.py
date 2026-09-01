@@ -6,6 +6,7 @@ Run from ``apps/api``:
 
 import argparse
 import asyncio
+from copy import deepcopy
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,6 +29,7 @@ from src.db.courses.chapters import Chapter
 from src.db.courses.course_chapters import CourseChapter
 from src.db.courses.courses import Course, ThumbnailType
 from src.db.organizations import Organization
+from src.db.organization_config import OrganizationConfig
 from src.db.resource_authors import (
     ResourceAuthor,
     ResourceAuthorshipEnum,
@@ -44,24 +46,36 @@ DEV_PASSWORD = "MentoraDevOnly!2026"
 COURSES = (
     (
         "python-backend",
-        "Python Backend Developer",
-        "Практический курс по созданию API на Python и FastAPI.",
+        "Python Backend-разработчик",
+        "Практический курс по созданию надёжных API на Python, FastAPI и PostgreSQL.",
         0,
-        ("Основы Python", "FastAPI и REST", "PostgreSQL в приложении"),
+        (
+            ("Основы backend-разработки", ("Архитектура веб-приложений", "FastAPI: первый API")),
+            ("Данные и интеграции", ("Работа с PostgreSQL", "Авторизация и JWT")),
+            ("API в production", ("Работа с Redis", "Docker и деплой")),
+        ),
     ),
     (
         "frontend-react",
-        "Frontend React Developer",
-        "Курс по современному React, TypeScript и пользовательским интерфейсам.",
+        "Frontend-разработчик на React",
+        "Практический курс по React, TypeScript и современным пользовательским интерфейсам.",
         1,
-        ("React и компоненты", "Состояние и данные", "Производственный frontend"),
+        (
+            ("Основы React", ("Компоненты и JSX", "Состояние интерфейса")),
+            ("Данные в приложении", ("Запросы к API", "Маршрутизация и формы")),
+            ("Качество frontend-кода", ("Тестирование компонентов", "Сборка и публикация")),
+        ),
     ),
     (
         "ai-business",
         "Искусственный интеллект для бизнеса",
         "Безопасное и практичное применение ИИ в бизнес-процессах.",
         0,
-        ("Возможности ИИ", "Сценарии внедрения", "Оценка эффекта"),
+        (
+            ("Возможности ИИ", ("Как работают языковые модели", "Выбор задач для автоматизации")),
+            ("Сценарии внедрения", ("ИИ для работы с клиентами", "ИИ в операционных процессах")),
+            ("Оценка эффекта", ("Метрики и эксперименты", "Безопасное внедрение")),
+        ),
     ),
 )
 
@@ -129,95 +143,104 @@ async def ensure_course(session, *, org_id: int, instructor: User, spec: tuple) 
     slug, name, description, _, modules = spec
     course = (
         await session.exec(
-            select(Course).where(Course.org_id == org_id, Course.name == name)
+            select(Course).where(Course.course_uuid == f"course_mentora_{slug}")
         )
     ).first()
-    if course is not None:
-        return
-
     timestamp = now()
-    course = Course(
-        name=name,
-        description=description,
-        about=description,
-        learnings="Практика, материалы к урокам и итоговый проект.",
-        tags="mentora,development",
-        public=True,
-        published=True,
-        open_to_contributors=False,
-        thumbnail_type=ThumbnailType.IMAGE,
-        thumbnail_image="",
-        thumbnail_video="",
-        org_id=org_id,
-        course_uuid=f"course_mentora_{slug}",
-        creation_date=timestamp,
-        update_date=timestamp,
-    )
-    session.add(course)
-    await session.flush()
-    session.add(
-        ResourceAuthor(
-            resource_uuid=course.course_uuid,
-            user_id=instructor.id,
+    if course is None:
+        course = Course(
+            name=name, description=description, about=description,
+            learnings="Практика, материалы к урокам и итоговый проект.", tags="mentora,development",
+            public=True, published=True, open_to_contributors=False,
+            thumbnail_type=ThumbnailType.IMAGE, thumbnail_image="", thumbnail_video="",
+            org_id=org_id, course_uuid=f"course_mentora_{slug}",
+            creation_date=timestamp, update_date=timestamp,
+        )
+        session.add(course)
+        await session.flush()
+    else:
+        course.name = name
+        course.description = description
+        course.about = description
+        course.learnings = "Практика, материалы к урокам и итоговый проект."
+        course.public = True
+        course.published = True
+        course.update_date = timestamp
+        session.add(course)
+
+    author = (await session.exec(select(ResourceAuthor).where(
+        ResourceAuthor.resource_uuid == course.course_uuid,
+        ResourceAuthor.user_id == instructor.id,
+    ))).first()
+    if author is None:
+        session.add(ResourceAuthor(
+            resource_uuid=course.course_uuid, user_id=instructor.id,
             authorship=ResourceAuthorshipEnum.CREATOR,
             authorship_status=ResourceAuthorshipStatusEnum.ACTIVE,
-            creation_date=timestamp,
-            update_date=timestamp,
-        )
-    )
+            creation_date=timestamp, update_date=timestamp,
+        ))
 
-    for chapter_order, module_name in enumerate(modules, start=1):
-        chapter = Chapter(
-            name=module_name,
-            description=f"Модуль {chapter_order}: {module_name}.",
-            thumbnail_image="",
-            org_id=org_id,
-            course_id=course.id,
-            chapter_uuid=f"chapter_mentora_{slug}_{chapter_order}",
-            creation_date=timestamp,
-            update_date=timestamp,
-        )
-        session.add(chapter)
-        await session.flush()
-        session.add(
-            CourseChapter(
-                course_id=course.id,
-                chapter_id=chapter.id,
-                org_id=org_id,
-                order=chapter_order,
-                creation_date=timestamp,
-                update_date=timestamp,
+    for chapter_order, (module_name, lessons) in enumerate(modules, start=1):
+        chapter_uuid = f"chapter_mentora_{slug}_{chapter_order}"
+        chapter = (await session.exec(select(Chapter).where(Chapter.chapter_uuid == chapter_uuid))).first()
+        if chapter is None:
+            chapter = Chapter(
+                name=module_name, description=f"Модуль {chapter_order}: {module_name}.", thumbnail_image="",
+                org_id=org_id, course_id=course.id, chapter_uuid=chapter_uuid,
+                creation_date=timestamp, update_date=timestamp,
             )
-        )
-        for lesson_order in range(1, 3):
-            lesson_name = f"Урок {chapter_order}.{lesson_order}: {module_name}"
-            activity = Activity(
-                name=lesson_name,
-                activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
-                activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_MARKDOWN,
-                content={"content": f"# {lesson_name}\n\nМатериал для локального тестирования Mentora."},
-                details={"duration_minutes": 25},
-                published=True,
-                org_id=org_id,
-                course_id=course.id,
-                activity_uuid=f"activity_mentora_{slug}_{chapter_order}_{lesson_order}",
-                creation_date=timestamp,
-                update_date=timestamp,
-                last_modified_by_id=instructor.id,
-            )
-            session.add(activity)
+            session.add(chapter)
             await session.flush()
-            session.add(
-                ChapterActivity(
-                    chapter_id=chapter.id,
-                    activity_id=activity.id,
-                    course_id=course.id,
-                    org_id=org_id,
-                    order=lesson_order,
-                    creation_date=timestamp,
-                    update_date=timestamp,
+            session.add(CourseChapter(
+                course_id=course.id, chapter_id=chapter.id, org_id=org_id, order=chapter_order,
+                creation_date=timestamp, update_date=timestamp,
+            ))
+        else:
+            chapter.name = module_name
+            chapter.description = f"Модуль {chapter_order}: {module_name}."
+            chapter.update_date = timestamp
+            session.add(chapter)
+
+        for lesson_order, lesson_name in enumerate(lessons, start=1):
+            activity_uuid = f"activity_mentora_{slug}_{chapter_order}_{lesson_order}"
+            activity = (await session.exec(select(Activity).where(Activity.activity_uuid == activity_uuid))).first()
+            content = {"content": f"# {lesson_name}\n\nМатериал для локального тестирования Mentora."}
+            if activity is None:
+                activity = Activity(
+                    name=lesson_name, activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+                    activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_MARKDOWN,
+                    content=content, details={"duration_minutes": 25}, published=True,
+                    org_id=org_id, course_id=course.id, activity_uuid=activity_uuid,
+                    creation_date=timestamp, update_date=timestamp, last_modified_by_id=instructor.id,
                 )
-            )
+                session.add(activity)
+                await session.flush()
+                session.add(ChapterActivity(
+                    chapter_id=chapter.id, activity_id=activity.id, course_id=course.id, org_id=org_id,
+                    order=lesson_order, creation_date=timestamp, update_date=timestamp,
+                ))
+            else:
+                activity.name = lesson_name
+                activity.content = content
+                activity.published = True
+                activity.update_date = timestamp
+                session.add(activity)
+
+
+async def ensure_russian_org_defaults(session, org_id: int) -> None:
+    config = (await session.exec(select(OrganizationConfig).where(OrganizationConfig.org_id == org_id))).first()
+    if config is None:
+        raise RuntimeError("Default organization config is missing. Complete LearnHouse auto-install first.")
+
+    updated = deepcopy(config.config or {})
+    if "customization" in updated:
+        updated.setdefault("customization", {}).setdefault("general", {})["default_language"] = "ru"
+    else:
+        updated.setdefault("general", {}).setdefault("enabled", True)
+        updated["general"]["default_language"] = "ru"
+    config.config = updated
+    config.update_date = now()
+    session.add(config)
 
 
 async def seed() -> None:
@@ -228,6 +251,12 @@ async def seed() -> None:
         if org is None or org.id is None:
             raise RuntimeError("Default organization does not exist. Start LearnHouse before seeding.")
 
+        org.name = "Mentora"
+        org.description = "Русскоязычная онлайн-школа для профессионального обучения."
+        org.about = org.description
+        org.update_date = now()
+        session.add(org)
+
         roles = {
             role.name: role.id
             for role in (await session.exec(select(Role))).all()
@@ -237,6 +266,7 @@ async def seed() -> None:
         if instructor_role_id is None or student_role_id is None:
             raise RuntimeError("Default Instructor/User roles are missing. Complete LearnHouse auto-install first.")
 
+        await ensure_russian_org_defaults(session, org.id)
         instructors = [
             await ensure_user(
                 session,

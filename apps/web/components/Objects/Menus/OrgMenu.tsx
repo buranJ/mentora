@@ -1,7 +1,6 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 import CopilotBubble from '@components/Copilot/CopilotBubble'
-import Image from 'next/image'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
@@ -141,10 +140,10 @@ export const OrgMenu = (props: any) => {
 
   return (
     <>
-      <div className="backdrop-blur-lg h-[60px] blur-3xl" style={{ zIndex: 'var(--z-behind)', marginTop: topOffset }}></div>
+      <div className="backdrop-blur-lg h-[68px] blur-3xl" style={{ zIndex: 'var(--z-behind)', marginTop: topOffset }}></div>
       <nav
-        aria-label="Top navigation"
-        className={`backdrop-blur-lg fixed start-0 end-0 h-[60px] ${!primaryColor ? 'bg-white/90 nice-shadow' : ''}`}
+        aria-label={t('common.navigation')}
+        className={`mentora-student backdrop-blur-lg fixed start-0 end-0 h-[68px] border-b border-black/5 ${!primaryColor ? 'bg-white/90 nice-shadow' : ''}`}
         style={{
           zIndex: 'var(--z-nav)',
           backgroundColor: primaryColor || undefined,
@@ -159,12 +158,12 @@ export const OrgMenu = (props: any) => {
                   {org?.logo_image ? (
                     <img
                       src={`${getOrgLogoMediaDirectory(org.org_uuid, org?.logo_image)}`}
-                      alt="Learnhouse"
+                      alt="Mentora"
                       style={{ width: 'auto', height: '100%' }}
                       className="rounded-md"
                     />
                   ) : (
-                    <LearnHouseLogo logoFilter={colors.logoFilter} />
+                    <MentoraLogo logoFilter={colors.logoFilter} />
                   )}
                 </div>
               </Link>
@@ -211,13 +210,13 @@ export const OrgMenu = (props: any) => {
                         <Link
                           href={getUriWithOrg(orgslug, '/boards')}
                           className={`p-2 rounded-lg transition-colors ${colors.iconBtn}`}
-                          aria-label="Boards"
+                          aria-label={t('common.boards')}
                         >
                           <ChalkboardSimple size={20} weight="fill" />
                         </Link>
                       </TooltipTrigger>
                       <TooltipContent side="bottom" className="text-xs">
-                        Boards
+                        {t('common.boards')}
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
@@ -439,6 +438,7 @@ const CopilotMenuButton = ({
   onOpenBubble: (_sessionUuid?: string) => void
 }) => {
   const session = useLHSession() as any
+  const { t } = useTranslation()
   const accessToken = session?.data?.tokens?.access_token
   const [isOpen, setIsOpen] = useState(false)
 
@@ -460,7 +460,7 @@ const CopilotMenuButton = ({
             <DropdownMenuTrigger asChild>
               <button
                 className="relative p-2 rounded-lg transition-colors hover:bg-violet-500/10"
-                aria-label="Copilot"
+                aria-label={t('common.copilot')}
               >
                 <ChatCircle size={20} weight="fill" className="text-violet-500" />
                 {/* Active indicator dot */}
@@ -557,14 +557,11 @@ const CopilotMenuButton = ({
   )
 }
 
-const LearnHouseLogo = ({ logoFilter }: { logoFilter: string }) => {
+const MentoraLogo = ({ logoFilter }: { logoFilter: string }) => {
   return (
-    <Image
-      src="/lrn-text.svg"
-      alt="LearnHouse logo"
-      width={133}
-      height={40}
-      style={{ height: 'auto', filter: logoFilter }}
-    />
+    <span className="inline-flex items-center gap-2 text-[19px] font-extrabold tracking-[-0.055em] text-[#172033]" style={{ filter: logoFilter }} aria-label="Mentora">
+      <span className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--mentora-brand)] text-sm tracking-normal text-white">M</span>
+      Mentora
+    </span>
   )
 }

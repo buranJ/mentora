@@ -783,6 +783,7 @@ function ActivityClient(props: ActivityClientProps) {
               </AnimatePresence>
             ) : (
               <GeneralWrapperStyled>
+                <div className="mentora-page mentora-player -mx-4 sm:-mx-6 lg:-mx-8">
                 {/* Original non-focus mode UI */}
                 {activityid === 'end' ? (
                   <CourseEndView 
@@ -1049,6 +1050,7 @@ function ActivityClient(props: ActivityClientProps) {
                       <div style={{ height: '100px' }}></div>
                     </div>
                 )}
+                </div>
               </GeneralWrapperStyled>
             )}
               </AISidePanelContentWrapper>

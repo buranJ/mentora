@@ -75,9 +75,9 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle }:
 
   const displayMessage = welcome_message || welcomeText || ''
   // No-org platform copy (defaults mirror the platform login illustration).
-  const noOrgTitle = title || 'Welcome back to LearnHouse.'
+  const noOrgTitle = title || 'С возвращением в Mentora.'
   const noOrgSubtitle =
-    subtitle || 'Pick up where you left off — your courses, students, and tools are waiting.'
+    subtitle || 'Продолжайте с того места, где остановились — курсы и инструменты уже ждут вас.'
   // Treat the no-org illustration like a photo background: dark scrim, no
   // blueprint-grid overlay.
   const hasCustomBackground = noOrg || (background_type !== 'gradient' && background_image)
@@ -148,7 +148,7 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle }:
               <Link prefetch href="https://learnhouse.app" target="_blank">
                 <img
                   src="/lrn.svg"
-                  alt="LearnHouse"
+                  alt="Mentora"
                   width={30}
                   height={30}
                   className={cn(
@@ -194,7 +194,7 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle }:
                           width={96}
                           height={96}
                           src={learnhouseIcon}
-                          alt="LearnHouse"
+                          alt="Mentora"
                           className="object-contain"
                         />
                       )}

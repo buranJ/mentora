@@ -181,11 +181,14 @@ function Courses(props: CourseProps) {
 
   return (
     <FeatureGate feature="courses" orgslug={orgslug} context="public">
-    <div className="w-full">
+    <div className="mentora-catalog w-full">
       <GeneralWrapperStyled>
-        <div className="flex flex-col space-y-2 mb-2">
-          <div className="flex items-center justify-between">
-            <TypeOfContentTitle title={t('courses.courses')} type="cou" />
+        <div className="mentora-page flex flex-col space-y-5">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="mentora-eyebrow">Mentora</p>
+              <TypeOfContentTitle title={t('courses.courses')} type="cou" />
+            </div>
             <AuthenticatedClientElement
               checkMethod="roles"
               action="create"
@@ -216,7 +219,7 @@ function Courses(props: CourseProps) {
 
           {/* Search and Usergroup Filter */}
           {allCourses.length > 0 && (
-            <div className="flex items-center gap-3 mb-4 flex-wrap">
+            <div className="flex items-center gap-3 flex-wrap">
               <div className="relative w-full sm:w-80">
                 <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
@@ -225,7 +228,7 @@ function Courses(props: CourseProps) {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label={t('courses.search_courses')}
                   placeholder={t('courses.search_courses')}
-                  className="w-full ps-10 pe-10 py-2.5 bg-white nice-shadow rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 border-0"
+                  className="w-full ps-10 pe-10 py-3 bg-white border border-[var(--mentora-line)] rounded-xl text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--mentora-brand)] focus:ring-offset-2"
                 />
                 {searchQuery && (
                   <button
@@ -279,7 +282,7 @@ function Courses(props: CourseProps) {
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="mentora-course-grid">
             {paginatedCourses.map((course: any, index: number) => (
               <div key={course.course_uuid} className="">
                 <CourseThumbnail course={course} orgslug={orgslug} isPriority={currentPage === 1 && index < 3} />

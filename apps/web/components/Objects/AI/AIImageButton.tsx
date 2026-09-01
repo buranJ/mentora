@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Sparkle } from '@phosphor-icons/react'
 import AIImagePicker from './AIImagePicker'
+import { useTranslation } from 'react-i18next'
 
 // Drop-in trigger for the shared AI image generator. Place next to an existing
 // Unsplash button on any image-upload surface; it manages its own modal state,
@@ -21,9 +22,10 @@ const AIImageButton: React.FC<AIImageButtonProps> = ({
   onSelect,
   onSelectFile,
   className,
-  label = 'Generate with AI',
+  label,
   variant = 'button',
 }) => {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
   const base =
@@ -35,7 +37,7 @@ const AIImageButton: React.FC<AIImageButtonProps> = ({
     <>
       <button type="button" onClick={() => setOpen(true)} className={className || base}>
         <Sparkle weight="duotone" size={15} />
-        {label}
+        {label || t('common.generate_with_ai')}
       </button>
       {open && (
         <AIImagePicker

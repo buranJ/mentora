@@ -3,6 +3,8 @@ import '@livekit/components-styles'
 import React from 'react'
 import Providers from '@components/Providers'
 import { Wix_Madefor_Text, Tajawal } from 'next/font/google'
+import { directionForLanguage } from '@/lib/direction'
+import { loadInitialLocaleResource, resolveInitialLocale } from '@/lib/locale.server'
 
 const wixMadeforText = Wix_Madefor_Text({
   subsets: ['latin'],
@@ -29,26 +31,21 @@ const tajawal = Tajawal({
   variable: '--font-arabic',
 })
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  // `dir` is deliberately absent from the <html> below. React only reconciles
-  // attributes present in its virtual tree, so leaving it out means React never
-  // clobbers what dir-init.js wrote before paint. `lang="en"` stays as the
-  // no-JS baseline for crawlers; the script overwrites it for everyone else.
+  const initialLocale = await resolveInitialLocale()
+  const initialResource = await loadInitialLocaleResource(initialLocale)
+
   return (
     <html
       className={`${wixMadeforText.variable} ${tajawal.variable}`}
-      lang="en"
-      suppressHydrationWarning
+      lang={initialLocale}
+      dir={directionForLanguage(initialLocale)}
     >
       <head>
-        {/* Synchronous script — sets <html lang/dir> before body paints so an
-            RTL locale never flashes an LTR layout. Must run first. */}
-        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src="/dir-init.js" />
         {/* Synchronous script — blocks parsing to guarantee window.__RUNTIME_CONFIG__ exists before any JS runs.
             Next.js <Script strategy="beforeInteractive"> is not truly blocking in all browsers (Safari). */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
@@ -58,8 +55,8 @@ export default function RootLayout({
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/embed-bg.js" />
       </head>
-      <body suppressHydrationWarning>
-        <Providers>
+      <body>
+        <Providers initialLocale={initialLocale} initialResource={initialResource}>
           <main className="animate-fade-in">
             {children}
           </main>

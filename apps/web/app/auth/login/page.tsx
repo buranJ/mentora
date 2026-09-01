@@ -3,13 +3,16 @@ import { getAuthOrgSlug } from '@services/org/orgResolution'
 import LoginClient from './login'
 import { Metadata } from 'next'
 import OrgNotFound from '@components/Objects/StyledElements/Error/OrgNotFound'
+import { resolveInitialLocale } from '@/lib/locale.server'
 
 export async function generateMetadata(): Promise<Metadata> {
+  const locale = await resolveInitialLocale()
+  const loginTitle = locale === 'ru' ? 'Вход' : 'Sign in'
   const orgslug = await getAuthOrgSlug()
 
   if (!orgslug) {
     // Apex (org-less) login.
-    return { title: 'Login — LearnHouse', robots: { index: false, follow: false } }
+    return { title: `${loginTitle} — Mentora`, robots: { index: false, follow: false } }
   }
 
   let org: any = null
@@ -23,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
-    title: 'Login' + ` — ${org?.name || 'LearnHouse'}`,
+    title: loginTitle + ` — ${org?.name || 'Mentora'}`,
     robots: { index: false, follow: false },
   }
 }

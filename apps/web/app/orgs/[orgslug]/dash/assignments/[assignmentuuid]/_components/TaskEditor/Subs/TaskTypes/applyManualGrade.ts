@@ -1,6 +1,6 @@
 import toast from 'react-hot-toast'
 import { handleAssignmentTaskSubmission } from '@services/courses/assignments'
-import i18n from '@/lib/i18n'
+import { getActiveI18n } from '@/lib/i18n'
 
 /**
  * Why a manual grade didn't go through. Returned (instead of silently doing
@@ -60,7 +60,7 @@ export async function applyManualGrade({
     // creating a phantom instructor-owned row that is forced to 0 while the UI
     // cheerfully reported "Task graded successfully". Refuse loudly instead.
     if (!assignmentTaskSubmissionUUID) {
-        toast.error(i18n.t('dashboard.assignments.editor.toasts.no_submission_to_grade', {
+        toast.error(getActiveI18n().t('dashboard.assignments.editor.toasts.no_submission_to_grade', {
             defaultValue: 'This student has no submission for this task yet, there is nothing to grade.',
         }))
         return { success: false, reason: 'missing-submission' }

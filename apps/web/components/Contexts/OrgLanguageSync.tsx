@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useOrg } from './OrgContext'
-import i18n, { changeLanguage } from '@/lib/i18n'
-
-const USER_PICKED_KEY = 'i18nextLng_userPicked'
+import { changeLanguage, hasExplicitLanguagePreference, normalizeLocale } from '@/lib/i18n'
 
 export default function OrgLanguageSync() {
   const org = useOrg() as any
+  const { i18n } = useTranslation()
 
   const orgDefault: string | undefined =
     org?.config?.config?.customization?.general?.default_language ||
@@ -16,14 +16,11 @@ export default function OrgLanguageSync() {
   useEffect(() => {
     if (!orgDefault) return
 
-    let userPicked: string | null = null
-    try {
-      userPicked = localStorage.getItem(USER_PICKED_KEY)
-    } catch {}
-    if (userPicked) return
+    if (hasExplicitLanguagePreference()) return
 
-    if (i18n.language.split('-')[0] !== orgDefault) {
-      changeLanguage(orgDefault)
+    const locale = normalizeLocale(orgDefault)
+    if (i18n.language.split('-')[0] !== locale) {
+      void changeLanguage(locale, { persist: false })
     }
   }, [orgDefault])
 

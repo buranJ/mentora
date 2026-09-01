@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { resolveInitialLocale } from '@/lib/locale.server'
 import { getOrganizationContextInfo } from '@services/organizations/orgs'
 import { getAuthOrgSlug } from '@services/org/orgResolution'
 import SignUpClient from './signup'
@@ -7,10 +8,12 @@ import PageLoading from '@components/Objects/Loaders/PageLoading'
 import OrgNotFound from '@components/Objects/StyledElements/Error/OrgNotFound'
 
 export async function generateMetadata(): Promise<Metadata> {
+  const locale = await resolveInitialLocale()
+  const title = locale === 'ru' ? 'Регистрация' : 'Sign up'
   const orgslug = await getAuthOrgSlug()
 
   if (!orgslug) {
-    return { title: 'Sign up — LearnHouse' }
+    return { title: `${title} — Mentora` }
   }
 
   let org: any = null
@@ -21,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
-    title: 'Sign up' + ` — ${org?.name || 'LearnHouse'}`,
+    title: title + ` — ${org?.name || 'Mentora'}`,
     robots: { index: false, follow: false },
   }
 }

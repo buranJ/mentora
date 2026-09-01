@@ -11,12 +11,17 @@ describe('live classroom wiring', () => {
     expect(source).not.toContain('LIVEKIT_API_SECRET')
   })
 
-  test('classroom contains real LiveKit room states and Russian failure UI', async () => {
-    const source = await readFile(new URL('./components/LiveLearning/LiveClassroom.tsx', root), 'utf8')
+  test('classroom contains real LiveKit room states and localized failure UI', async () => {
+    const [source, russian] = await Promise.all([
+      readFile(new URL('./components/LiveLearning/LiveClassroom.tsx', root), 'utf8'),
+      readFile(new URL('./locales/ru.json', root), 'utf8'),
+    ])
     expect(source).toContain('LiveKitRoom')
     expect(source).toContain('VideoConference')
     expect(source).toContain('RoomAudioRenderer')
-    expect(source).toContain('Не удалось открыть онлайн-урок')
-    expect(source).toContain('Покинуть урок')
+    expect(source).toContain("t('live.open_failed')")
+    expect(source).toContain("t('live.leave')")
+    expect(russian).toContain('Не удалось открыть онлайн-урок')
+    expect(russian).toContain('Покинуть урок')
   })
 })

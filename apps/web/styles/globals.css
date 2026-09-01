@@ -2512,3 +2512,151 @@
   min-height: 200px;
   display: block;
 }
+
+/* ─── Mentora student experience ──────────────────────────────────────────
+   Semantic design tokens live here so learner-facing screens can evolve
+   without encoding a separate palette into every route component. */
+:root {
+  --mentora-ink: #172033;
+  --mentora-ink-soft: #566176;
+  --mentora-canvas: #f7f8fc;
+  --mentora-surface: #ffffff;
+  --mentora-surface-muted: #f1f4f9;
+  --mentora-line: #e4e8f0;
+  --mentora-brand: #6d5dfc;
+  --mentora-brand-strong: #5647ec;
+  --mentora-brand-soft: #eeecff;
+  --mentora-success: #197a5e;
+  --mentora-warning: #aa6b12;
+  --mentora-danger: #c33c4a;
+  --mentora-radius-sm: .625rem;
+  --mentora-radius-md: 1rem;
+  --mentora-radius-lg: 1.5rem;
+  --mentora-shadow-sm: 0 1px 2px rgb(23 32 51 / .05), 0 8px 22px rgb(23 32 51 / .06);
+  --mentora-shadow-md: 0 16px 40px rgb(31 41 65 / .10);
+}
+
+.mentora-student {
+  color: var(--mentora-ink);
+}
+
+.mentora-student :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--mentora-brand) 42%, white);
+  outline-offset: 3px;
+}
+
+.mentora-page {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 2rem clamp(1rem, 3vw, 3rem) 4rem;
+}
+
+.mentora-eyebrow {
+  color: var(--mentora-brand-strong);
+  font-size: .75rem;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.mentora-title {
+  color: var(--mentora-ink);
+  font-size: clamp(1.75rem, 3vw, 3rem);
+  font-weight: 760;
+  letter-spacing: -.045em;
+  line-height: 1.08;
+}
+
+.mentora-surface {
+  background: var(--mentora-surface);
+  border: 1px solid var(--mentora-line);
+  border-radius: var(--mentora-radius-lg);
+  box-shadow: var(--mentora-shadow-sm);
+}
+
+.mentora-catalog {
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 8% -8%, rgb(109 93 252 / .11), transparent 30rem),
+    var(--mentora-canvas);
+}
+
+.mentora-catalog .nice-shadow,
+.mentora-student .nice-shadow {
+  box-shadow: var(--mentora-shadow-sm);
+  outline: none;
+}
+
+.mentora-course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 1.25rem;
+}
+
+.mentora-course-card {
+  background: var(--mentora-surface);
+  border: 1px solid var(--mentora-line);
+  border-radius: var(--mentora-radius-md);
+  box-shadow: 0 8px 24px rgb(23 32 51 / .06);
+  overflow: hidden;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.mentora-course-card:hover {
+  border-color: color-mix(in srgb, var(--mentora-brand) 35%, var(--mentora-line));
+  box-shadow: var(--mentora-shadow-md);
+  transform: translateY(-3px);
+}
+
+.mentora-course-card .mentora-course-cover {
+  background-color: #dfe4f5;
+  min-height: 9.75rem;
+}
+
+.mentora-course-card .mentora-course-cta {
+  color: var(--mentora-brand-strong);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  text-transform: none;
+}
+
+.mentora-course-detail {
+  background: var(--mentora-canvas);
+}
+
+.mentora-course-detail .course_metadata_right > *,
+.mentora-course-detail .course_metadata_left + * {
+  border-radius: var(--mentora-radius-md);
+}
+
+.mentora-course-detail .course_metadata_right > div:not(:has(iframe)) {
+  border: 1px solid var(--mentora-line);
+  box-shadow: var(--mentora-shadow-sm);
+}
+
+.mentora-player {
+  background: var(--mentora-canvas);
+}
+
+.mentora-player .activity-content,
+.mentora-player [data-activity-content] {
+  border-radius: var(--mentora-radius-md);
+}
+
+.mentora-live-shell {
+  background: #101423;
+  border: 1px solid rgb(255 255 255 / .12);
+  border-radius: var(--mentora-radius-lg);
+  box-shadow: 0 24px 56px rgb(8 12 24 / .25);
+}
+
+@media (max-width: 767px) {
+  .mentora-page { padding: 1.25rem 1rem 2.5rem; }
+  .mentora-course-grid { gap: 1rem; }
+  .mentora-course-card:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mentora-course-card { transition: none; }
+}

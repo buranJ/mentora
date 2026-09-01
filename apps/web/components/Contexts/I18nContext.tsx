@@ -1,27 +1,35 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
-import i18n from '../../lib/i18n'
+import React, { useEffect, useRef } from 'react'
+import { I18nextProvider } from 'react-i18next'
+import { createMentoraI18n, setActiveI18n } from '../../lib/i18n'
 import { applyDocumentDirection } from '../../lib/direction'
 
-export default function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [, setLang] = useState(i18n.language)
+export default function I18nProvider({
+  children,
+  initialLocale,
+  initialResource,
+}: {
+  children: React.ReactNode
+  initialLocale: string
+  initialResource?: Record<string, unknown>
+}) {
+  const i18nRef = useRef<ReturnType<typeof createMentoraI18n> | null>(null)
+  if (!i18nRef.current) i18nRef.current = createMentoraI18n(initialLocale, initialResource)
+  const i18n = i18nRef.current
 
-  // Listen for language changes to force re-render of the entire tree.
-  // (English is bundled at module load; non-English bundles load lazily and
-  // translations swap in when ready via react-i18next's `useSuspense: false`
-  // — no need to block initial render on the locale fetch.)
-  //
-  // This is also where <html lang/dir> is kept in sync. public/dir-init.js sets
-  // it before first paint; the mount-time call below reconciles the two in case
-  // that script was blocked, or i18next resolved a different fallback than the
-  // raw detector value. It runs post-hydration, so it can't cause a mismatch.
+  // This assignment happens before descendant components render on both SSR
+  // and hydration. Imperative callers (toasts and language menus) therefore
+  // use the same instance as useTranslation().
+  setActiveI18n(i18n)
+
+  // React-i18next updates consumers itself. This listener only keeps the
+  // document language and direction current after an explicit switch.
   useEffect(() => {
     applyDocumentDirection(i18n.language)
 
     const handleLanguageChanged = (lng: string) => {
       applyDocumentDirection(lng)
-      setLang(lng)
     }
     i18n.on('languageChanged', handleLanguageChanged)
     return () => {
@@ -29,5 +37,5 @@ export default function I18nProvider({ children }: { children: React.ReactNode }
     }
   }, [])
 
-  return <>{children}</>
+  return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
 }

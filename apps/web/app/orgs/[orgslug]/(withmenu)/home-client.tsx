@@ -51,7 +51,7 @@ export default function HomeClient({ orgslug }: { orgslug: string }) {
   }
 
   return (
-    <div className="w-full">
+    <div className="mentora-catalog w-full">
       {orgJsonLd && <JsonLd data={orgJsonLd} />}
       {hasCustomLanding ? (
         <LandingCustom landing={landingConfig} orgslug={orgslug} />

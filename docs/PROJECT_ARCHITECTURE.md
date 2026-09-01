@@ -41,9 +41,14 @@ It runs PostgreSQL, Redis, and the pinned LiveKit development server in Docker
 and runs API, web, and collab locally.
 Install Bun `1.4.0` and `uv` first. Copy the per-app example environment files
 before the first run; the wrapper also copies them when they do not exist.
-LearnHouse already ships a lazy-loaded Russian locale; use the existing
-language selector while the Russian-first server/client locale policy is
-introduced in a later phase.
+Mentora resolves the initial locale on the server in this order: an explicit
+`mentora_locale` user preference cookie, the active organization's configured
+language, then Russian (`ru`). The same locale and resource are passed to the
+client i18next provider before translated children render, so the first client
+render matches SSR. Browser navigator language is deliberately not part of
+initial resolution: it is unavailable to SSR and must not override an
+organization's UI unexpectedly. Additional locale resources stay lazy-loaded
+after an explicit user selection.
 
 After the initial admin bootstrap, load the small local test dataset with:
 
@@ -55,6 +60,12 @@ uv run python scripts/seed_mentora_dev.py --confirm-development
 The command is idempotent and creates three published courses, two instructors,
 three students, three modules per course, and two lessons per module. Its
 development-only password is `MentoraDevOnly!2026`.
+
+Development accounts are `admin@school.dev`, `irina.instructor@school.dev`,
+`denis.instructor@school.dev`, and `anna.student@school.dev` (plus two more
+students). They use that development-only password. The seed also sets the
+default organization's locale to Russian and updates its own demo data; it
+does not delete user data.
 
 Mentora uses host port `5433` for its Docker database, so an existing local
 PostgreSQL on `5432` is never stopped or repurposed.
