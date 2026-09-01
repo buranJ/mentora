@@ -17,6 +17,9 @@ import OrgEditDangerZone from '@components/Dashboard/Pages/Org/OrgEditDangerZone
 import { useTranslation } from 'react-i18next'
 import { PlanLevel } from '@services/plans/plans'
 import { DashTabBar, DashTabItem } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
+import useAdminStatus from '@components/Hooks/useAdminStatus'
+import ErrorUI from '@components/Objects/StyledElements/Error/Error'
+import PageLoading from '@components/Objects/Loaders/PageLoading'
 
 // Security now lives with the people it governs, under Users, split across a
 // two-factor tab and a sign-in-methods tab. The old single URL keeps working.
@@ -63,6 +66,7 @@ function OrgPage(props: { params: Promise<OrgParams> }) {
   const { t } = useTranslation()
   const router = useRouter()
   const params = use(props.params);
+  const { canManageOrg, loading } = useAdminStatus()
   const [H1Label, setH1Label] = React.useState('')
   const [H2Label, setH2Label] = React.useState('')
   const SETTING_TABS = getSettingTabs(t)
@@ -123,6 +127,14 @@ function OrgPage(props: { params: Promise<OrgParams> }) {
 
   // Moved subpages redirect (above) — render nothing while it happens.
   if (movedTo || movedToUsers) return null
+  if (loading) return <PageLoading />
+  if (!canManageOrg) {
+    return <ErrorUI
+      message={t('dashboard.permission_denied_title')}
+      submessage={t('dashboard.permission_denied_description')}
+      resolutions={[]}
+    />
+  }
 
   return (
     <div className="h-full w-full bg-[#f8f8f8] flex flex-col">

@@ -15,6 +15,9 @@ import OrgSignInMethods from '@components/Dashboard/Pages/Users/Security/OrgSign
 import { ShieldAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { DashTabBar, DashTabItem } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
+import useAdminStatus from '@components/Hooks/useAdminStatus'
+import ErrorUI from '@components/Objects/StyledElements/Error/Error'
+import PageLoading from '@components/Objects/Loaders/PageLoading'
 
 export type SettingsParams = {
   subpage: string
@@ -24,6 +27,7 @@ export type SettingsParams = {
 function UsersSettingsPage(props: { params: Promise<SettingsParams> }) {
   const { t } = useTranslation()
   const params = use(props.params);
+  const { rights, loading } = useAdminStatus()
   const [H1Label, setH1Label] = React.useState('')
   const [H2Label, setH2Label] = React.useState('')
 
@@ -131,6 +135,15 @@ function UsersSettingsPage(props: { params: Promise<SettingsParams> }) {
       requiresPlan: 'enterprise',
     },
   ]
+
+  if (loading) return <PageLoading />
+  if (rights?.users?.action_read !== true) {
+    return <ErrorUI
+      message={t('dashboard.permission_denied_title')}
+      submessage={t('dashboard.permission_denied_description')}
+      resolutions={[]}
+    />
+  }
 
   return (
     <div className="h-screen w-full bg-[#f8f8f8] grid grid-rows-[auto_1fr] grid-cols-1 overflow-hidden">

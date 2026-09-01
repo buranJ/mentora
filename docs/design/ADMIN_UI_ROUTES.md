@@ -1,6 +1,6 @@
 # Admin UI routes
 
-Organization administration lives under `/dash`; cross-organization operations live under `/admin` and remain protected by `SuperadminAuthorization`.
+Mentora Community/OSS is a single-organization product. Its administrator is the existing LearnHouse organization `Admin`, and normal administration lives under `/dash`.
 
 | Route | Purpose | Role | Redesigned | Important states |
 | --- | --- | --- | --- | --- |
@@ -8,9 +8,4 @@ Organization administration lives under `/dash`; cross-organization operations l
 | `/dash/courses` | Organization course management | Organization admin | YES | Search, selection, import/create dialogs, limits |
 | `/dash/users/settings/users` | Member, role and access management | Organization manager | YES | Loading, search/filter, empty, export, destructive confirmation |
 | `/dash/org/settings/*` | Organization configuration | Organization admin | YES | Validation, save, restricted and destructive sections |
-| `/admin/organizations` | Cross-organization administration | Superadmin | YES | Loading, license error, empty, search and pagination |
-| `/admin/users` | Cross-platform user administration | Superadmin | YES | Loading, empty and existing user actions |
-| `/admin/analytics` | Existing superadmin analytics | Superadmin | YES | Existing availability/error states |
-| `/admin/developers` | Existing superadmin developer tools | Superadmin | YES | Existing authorization and errors |
-
-`/admin` intentionally redirects to `/admin/organizations`, the existing actionable superadmin landing page. No fake KPI dashboard was added.
+The upstream `/admin` tree is a platform Superadmin/Enterprise surface. It remains license-gated and is intentionally outside the Mentora OSS product flow. Mentora navigation never routes an organization administrator there and does not call `ee/superadmin/*` APIs.

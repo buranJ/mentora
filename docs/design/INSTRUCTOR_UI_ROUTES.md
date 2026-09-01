@@ -11,8 +11,6 @@ The existing organization dashboard authorization boundary controls instructor a
 | `/dash/courses/course/:id/access` | Existing course access controls | Course access manager | YES | Permission-gated tab, validation, save |
 | `/dash/courses/course/:id/contributors` | Existing contributor management | Contributor manager | YES | Permission-gated tab, empty contributors |
 | `/dash/assignments` | Existing assignment workflow | Existing permission holders | YES | Loading and empty state |
-| `/dash/users/settings/users` | Organization members | Organization manager | YES | Search, filters, pagination, empty, destructive confirmation |
-| `/dash/org/settings/*` | Organization settings | Organization manager | YES | Validation, save and danger-zone states |
 | `/live/:sessionuuid` | Teacher classroom | Session instructor | YES | Scheduled, connecting, reconnecting, device failure, ended |
 
-The dashboard stays role-aware through established permissions and feature flags. No separate instructor-only analytics API or invented values were added.
+The dashboard stays role-aware through established permissions and feature flags. Instructors do not receive organization member-management, organization settings, billing, or developer navigation. No separate instructor-only analytics API or invented values were added.

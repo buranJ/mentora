@@ -194,7 +194,8 @@ function DashLeftMenu() {
   const mode = getDeploymentMode()
   // Only org managers (admins/superadmins) see billing surfaces — non-admins
   // shouldn't manage the plan/subscription.
-  const { canManageOrg } = useAdminStatus()
+  const { canManageOrg, rights } = useAdminStatus()
+  const canReadMembers = rights?.users?.action_read === true
 
   if (!org || !session) return null
   const planLabel =
@@ -521,7 +522,7 @@ function DashLeftMenu() {
               />
             )}
             {/* Users with hover menu */}
-            <HoverMenu
+            {canReadMembers && <HoverMenu
               content={
                 <HoverMenuContent className="w-64">
                   <HoverMenuLabel className="text-white/70 font-medium">{t('common.users')}</HoverMenuLabel>
@@ -595,9 +596,9 @@ function DashLeftMenu() {
                   </Link>
                 )
               })()}
-            </HoverMenu>
+            </HoverMenu>}
 
-            {showPayments && (
+            {canManageOrg && showPayments && (
               <MenuLink
                 href="/dash/payments/overview"
                 icon={<CurrencyCircleDollar size={20} weight="fill" />}
@@ -608,7 +609,7 @@ function DashLeftMenu() {
             )}
 
             {/* Organization with hover menu */}
-            <HoverMenu
+            {canManageOrg && <HoverMenu
               content={
                 <HoverMenuContent className="w-64">
                   <HoverMenuLabel className="text-white/70 font-medium">{t('common.organization')}</HoverMenuLabel>
@@ -637,14 +638,12 @@ function DashLeftMenu() {
                       <span className="flex items-center">{t('dashboard.organization.settings.tabs.ai')}<PlanBadge currentPlan={plan} requiredPlan="standard" variant="dark" /></span>
                     </Link>
                   </HoverMenuItem>
-                  {canManageOrg && (
-                    <HoverMenuItem asChild>
-                      <Link href="/dash/org/settings/usage" className="flex items-center gap-2 px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors">
-                        <ChartBar size={16} weight="fill" />
-                        <span>{t('dashboard.organization.settings.tabs.usage') || 'Usage'}</span>
-                      </Link>
-                    </HoverMenuItem>
-                  )}
+                  <HoverMenuItem asChild>
+                    <Link href="/dash/org/settings/usage" className="flex items-center gap-2 px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors">
+                      <ChartBar size={16} weight="fill" />
+                      <span>{t('dashboard.organization.settings.tabs.usage') || 'Usage'}</span>
+                    </Link>
+                  </HoverMenuItem>
                   <HoverMenuItem asChild>
                     <Link href="/dash/org/settings/other" className="flex items-center gap-2 px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors">
                       <Wrench size={16} weight="fill" />
@@ -690,10 +689,10 @@ function DashLeftMenu() {
                   </Link>
                 )
               })()}
-            </HoverMenu>
+            </HoverMenu>}
 
             {/* Developers with hover menu */}
-            <HoverMenu
+            {canManageOrg && <HoverMenu
               content={
                 <HoverMenuContent className="w-64">
                   <HoverMenuLabel className="text-white/70 font-medium">{t('dashboard.developers.breadcrumb', { defaultValue: 'Developers' })}</HoverMenuLabel>
@@ -767,7 +766,7 @@ function DashLeftMenu() {
                   </Link>
                 )
               })()}
-            </HoverMenu>
+            </HoverMenu>}
 
             {/* Analytics with hover menu */}
             <HoverMenu
@@ -829,7 +828,7 @@ function DashLeftMenu() {
             </HoverMenu>
 
             {/* Disabled features shown in an "Other" hover menu */}
-            {(!showCommunities || !showPodcasts || !showBoards || !showPlaygrounds || !showPayments) && (
+            {(!showCommunities || !showPodcasts || !showBoards || !showPlaygrounds || (canManageOrg && !showPayments)) && (
               <HoverMenu
                 content={
                   <HoverMenuContent className="w-64">
@@ -872,7 +871,7 @@ function DashLeftMenu() {
                         </Link>
                       </HoverMenuItem>
                     )}
-                    {!showPayments && (
+                    {canManageOrg && !showPayments && (
                       <HoverMenuItem asChild>
                         <Link href="/dash/payments/overview" className="flex items-center gap-2 px-3 py-2 text-sm text-white/30 hover:text-white/50 hover:bg-white/[0.05] cursor-pointer transition-colors">
                           <CurrencyCircleDollar size={16} weight="fill" />

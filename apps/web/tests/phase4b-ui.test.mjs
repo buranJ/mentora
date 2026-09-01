@@ -35,16 +35,16 @@ describe('Phase 4B management and classroom presentation', () => {
     expect(classroom).not.toContain('LIVEKIT_API_SECRET')
   })
 
-  test('superadmin shell is scoped as a Mentora management surface', async () => {
-    const [layout, menu, header] = await Promise.all([
-      source('app/admin/(dashboard)/layout.tsx'),
-      source('components/Admin/AdminLeftMenu.tsx'),
-      source('components/Admin/AdminPageHeader.tsx'),
+  test('Mentora administration stays on the organization dashboard', async () => {
+    const [home, menu, route] = await Promise.all([
+      source('components/Dashboard/Home/DashboardHome.tsx'),
+      source('components/Dashboard/Menus/DashLeftMenu.tsx'),
+      source('app/orgs/[orgslug]/dash/page.tsx'),
     ])
 
-    expect(layout).toContain('mentora-admin-shell')
-    expect(menu).toContain('Mentora')
-    expect(menu).toContain('admin_navigation.organizations')
-    expect(header).toContain('admin_navigation')
+    expect(route).toContain('DashboardHome')
+    expect(home).toContain('school_admin_eyebrow')
+    expect(home).toContain('canManageOrg')
+    expect(menu).not.toContain('href="/admin')
   })
 })

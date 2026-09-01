@@ -10,7 +10,7 @@ export default function AdminDashboardLayout({
 }) {
   return (
     <SuperadminAuthorization>
-      <div className="mentora-admin-shell">
+      <div className="min-h-screen bg-[#0f0f10]">
         <AdminTopMenu />
         <div>{children}</div>
       </div>

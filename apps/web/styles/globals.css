@@ -2710,26 +2710,6 @@
   border-bottom: 1px solid var(--mentora-line);
 }
 
-.mentora-admin-shell {
-  min-height: 100vh;
-  background:
-    radial-gradient(circle at 12% -10%, rgb(109 93 252 / .22), transparent 32rem),
-    #111625;
-}
-
-.mentora-admin-page {
-  max-width: 1440px;
-  margin-inline: auto;
-  padding: clamp(1.25rem, 3vw, 3rem);
-}
-
-.mentora-admin-page :is(table, .mentora-admin-table) {
-  border: 1px solid rgb(255 255 255 / .1);
-  border-radius: var(--mentora-radius-md);
-  overflow: hidden;
-  background: rgb(255 255 255 / .025);
-}
-
 .mentora-live-shell .lk-video-conference {
   min-height: calc(78vh - 10rem);
   background: #101423;

@@ -12,6 +12,9 @@ import OrgEditSSO from '@components/Dashboard/Pages/Org/OrgEditSSO/OrgEditSSO'
 import { useTranslation } from 'react-i18next'
 import { PlanLevel, isFeatureAvailable } from '@services/plans/plans'
 import { DashTabBar, DashTabItem } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
+import useAdminStatus from '@components/Hooks/useAdminStatus'
+import ErrorUI from '@components/Objects/StyledElements/Error/Error'
+import PageLoading from '@components/Objects/Loaders/PageLoading'
 
 export type DevParams = {
   subpage: string
@@ -36,6 +39,7 @@ const getDevTabs = (t: any): TabConfig[] => [
 function DevelopersPage(props: { params: Promise<DevParams> }) {
   const { t } = useTranslation()
   const params = use(props.params)
+  const { canManageOrg, loading } = useAdminStatus()
   const [H1Label, setH1Label] = React.useState('')
   const [H2Label, setH2Label] = React.useState('')
   // Hide tabs whose feature is unavailable in the current deployment mode — in
@@ -76,6 +80,15 @@ function DevelopersPage(props: { params: Promise<DevParams> }) {
     active: params.subpage === tab.id,
     requiresPlan: tab.requiredPlan,
   }))
+
+  if (loading) return <PageLoading />
+  if (!canManageOrg) {
+    return <ErrorUI
+      message={t('dashboard.permission_denied_title')}
+      submessage={t('dashboard.permission_denied_description')}
+      resolutions={[]}
+    />
+  }
 
   return (
     <div className="h-full w-full bg-[#f8f8f8] flex flex-col">

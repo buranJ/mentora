@@ -43,6 +43,8 @@ from src.security.security import security_hash_password
 
 DEV_PASSWORD = "MentoraDevOnly!2026"
 
+ADMIN = ("admin@school.dev", "admin", "Администратор", "Mentora")
+
 COURSES = (
     (
         "python-backend",
@@ -96,7 +98,16 @@ def now() -> str:
 
 
 async def ensure_user(
-    session, *, email: str, username: str, first_name: str, last_name: str, role_id: int, org_id: int
+    session,
+    *,
+    email: str,
+    username: str,
+    first_name: str,
+    last_name: str,
+    role_id: int,
+    org_id: int,
+    reset_demo_password: bool = False,
+    is_superadmin: bool | None = None,
 ) -> User:
     user = (await session.exec(select(User).where(User.email == email))).first()
     if user is None:
@@ -117,6 +128,22 @@ async def ensure_user(
         session.add(user)
         await session.flush()
 
+    # Existing demo users can predate this seed or carry a bootstrap password.
+    # Only the explicit development reset path synchronizes credentials; normal
+    # application startup and production flows never call this code.
+    if reset_demo_password:
+        user.password = security_hash_password(DEV_PASSWORD)
+        user.failed_login_attempts = 0
+        user.locked_until = None
+        user.password_changed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    if is_superadmin is not None:
+        user.is_superadmin = is_superadmin
+    user.email_verified = True
+    user.email_verified_at = user.email_verified_at or now()
+    user.signup_method = user.signup_method or "email"
+    user.update_date = now()
+    session.add(user)
+
     membership = (
         await session.exec(
             select(UserOrganization).where(
@@ -136,6 +163,10 @@ async def ensure_user(
                 update_date=timestamp,
             )
         )
+    elif membership.role_id != role_id:
+        membership.role_id = role_id
+        membership.update_date = now()
+        session.add(membership)
     return user
 
 
@@ -243,7 +274,7 @@ async def ensure_russian_org_defaults(session, org_id: int) -> None:
     session.add(config)
 
 
-async def seed() -> None:
+async def seed(*, reset_demo_passwords: bool = False) -> None:
     async with _async_session_factory() as session:
         org = (
             await session.exec(select(Organization).where(Organization.slug == "default"))
@@ -263,10 +294,24 @@ async def seed() -> None:
         }
         instructor_role_id = roles.get("Instructor")
         student_role_id = roles.get("User")
-        if instructor_role_id is None or student_role_id is None:
-            raise RuntimeError("Default Instructor/User roles are missing. Complete LearnHouse auto-install first.")
+        admin_role_id = roles.get("Admin")
+        if admin_role_id is None or instructor_role_id is None or student_role_id is None:
+            raise RuntimeError("Default Admin/Instructor/User roles are missing. Complete LearnHouse auto-install first.")
 
         await ensure_russian_org_defaults(session, org.id)
+        await ensure_user(
+            session,
+            email=ADMIN[0],
+            username=ADMIN[1],
+            first_name=ADMIN[2],
+            last_name=ADMIN[3],
+            role_id=admin_role_id,
+            org_id=org.id,
+            reset_demo_password=reset_demo_passwords,
+            # Mentora OSS administration is organization-scoped. The local
+            # demo account must exercise that role instead of a platform bypass.
+            is_superadmin=False,
+        )
         instructors = [
             await ensure_user(
                 session,
@@ -276,6 +321,8 @@ async def seed() -> None:
                 last_name=last_name,
                 role_id=instructor_role_id,
                 org_id=org.id,
+                reset_demo_password=reset_demo_passwords,
+                is_superadmin=False,
             )
             for email, username, first_name, last_name in INSTRUCTORS
         ]
@@ -288,6 +335,8 @@ async def seed() -> None:
                 last_name=last_name,
                 role_id=student_role_id,
                 org_id=org.id,
+                reset_demo_password=reset_demo_passwords,
+                is_superadmin=False,
             )
         for spec in COURSES:
             await ensure_course(session, org_id=org.id, instructor=instructors[spec[3]], spec=spec)
@@ -299,7 +348,12 @@ async def seed() -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Seed local Mentora development data")
     parser.add_argument("--confirm-development", action="store_true")
+    parser.add_argument(
+        "--reset-demo-passwords",
+        action="store_true",
+        help="Synchronize local demo account passwords and clear demo lockouts",
+    )
     args = parser.parse_args()
     if not args.confirm_development:
         parser.error("Refusing to seed without --confirm-development")
-    asyncio.run(seed())
+    asyncio.run(seed(reset_demo_passwords=args.reset_demo_passwords))

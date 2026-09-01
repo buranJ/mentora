@@ -3,20 +3,14 @@ import React from 'react'
 import Link from 'next/link'
 import {
   PlusCircle,
-  ChartBar,
   GearSix,
   Users,
-  BookOpen,
 } from '@phosphor-icons/react'
-import { useQuery } from '@tanstack/react-query'
-import { queryKeys } from '@/lib/query/keys'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
-import { getAPIUrl } from '@services/config/config'
-import { OrgUsageResponse, orgUsageFetcher } from '@services/orgs/usage'
-import AdminAuthorization from '@components/Security/AdminAuthorization'
 import { usePlan } from '@components/Hooks/usePlan'
+import useAdminStatus from '@components/Hooks/useAdminStatus'
 import QuickStats from './QuickStats'
 import RecentCourses from './RecentCourses'
 import RecentMembers from './RecentMembers'
@@ -35,18 +29,10 @@ export default function DashboardHome() {
   const { t } = useTranslation()
   const session = useLHSession() as any
   const org = useOrg() as any
-
-  const token = session?.data?.tokens?.access_token
-  const orgId = org?.id
   const username = session?.data?.user?.username || ''
-
-  // TanStack Query will dedupe with UsageOverview's identical call via shared queryKey
-  const { data: usageData } = useQuery<OrgUsageResponse>({
-    queryKey: queryKeys.org.usage(orgId),
-    queryFn: () => orgUsageFetcher(`${getAPIUrl()}orgs/${orgId}/usage`, token),
-    enabled: !!token && !!orgId,
-    staleTime: 60_000,
-  })
+  const { canManageOrg, rights } = useAdminStatus()
+  const canCreateCourse = rights?.courses?.action_create === true
+  const canReadMembers = rights?.users?.action_read === true
 
   const plan = usePlan()
   const planStyle = PLAN_COLORS[plan] || PLAN_COLORS.free
@@ -58,10 +44,19 @@ export default function DashboardHome() {
           {/* Welcome Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="mentora-eyebrow">Mentora · {t('common.dashboard')}</p>
+              <p className="mentora-eyebrow">
+                {canManageOrg
+                  ? t('dashboard.home.school_admin_eyebrow')
+                  : t('dashboard.home.instructor_eyebrow')}
+              </p>
               <h1 className="mt-1 text-2xl font-bold text-gray-900">
                 {t('dashboard.home.welcome_back')}{username ? `, ${username}` : ''}
               </h1>
+              <p className="mt-1 max-w-2xl text-sm text-gray-500">
+                {canManageOrg
+                  ? t('dashboard.home.school_admin_description')
+                  : t('dashboard.home.instructor_description')}
+              </p>
               <div className="flex items-center gap-2 mt-1.5">
                 <span
                   className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full capitalize ${planStyle.bg} ${planStyle.text}`}
@@ -74,55 +69,52 @@ export default function DashboardHome() {
               </div>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <Link
-                href="/dash/courses?new=true"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-gray-900 rounded-lg hover:bg-gray-800 transition-colors"
-              >
-                <PlusCircle size={14} weight="bold" />
-                {t('dashboard.home.create_course')}
-              </Link>
-              <Link
-                href="/dash/analytics"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-gray-600 bg-white rounded-lg nice-shadow hover:bg-gray-50 transition-colors"
-              >
-                <ChartBar size={14} weight="bold" />
-                {t('dashboard.home.analytics')}
-              </Link>
-              <Link
-                href="/dash/users/settings/users"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-gray-600 bg-white rounded-lg nice-shadow hover:bg-gray-50 transition-colors"
-              >
-                <Users size={14} weight="bold" />
-                {t('dashboard.home.members')}
-              </Link>
-              <Link
-                href="/dash/org/settings/general"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-gray-600 bg-white rounded-lg nice-shadow hover:bg-gray-50 transition-colors"
-              >
-                <GearSix size={14} weight="bold" />
-                {t('dashboard.home.settings')}
-              </Link>
+              {canCreateCourse && (
+                <Link
+                  href="/dash/courses?new=true"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-gray-900 rounded-lg hover:bg-gray-800 transition-colors"
+                >
+                  <PlusCircle size={14} weight="bold" />
+                  {t('dashboard.home.create_course')}
+                </Link>
+              )}
+              {canReadMembers && (
+                <Link
+                  href="/dash/users/settings/users"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-gray-600 bg-white rounded-lg nice-shadow hover:bg-gray-50 transition-colors"
+                >
+                  <Users size={14} weight="bold" />
+                  {t('dashboard.home.members')}
+                </Link>
+              )}
+              {canManageOrg && (
+                <Link
+                  href="/dash/org/settings/general"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-gray-600 bg-white rounded-lg nice-shadow hover:bg-gray-50 transition-colors"
+                >
+                  <GearSix size={14} weight="bold" />
+                  {t('dashboard.home.settings')}
+                </Link>
+              )}
             </div>
           </div>
 
-          <AdminAuthorization authorizationMode="component">
-            <div className="space-y-6">
-              {/* Content counts row */}
-              <ContentOverview />
+          <div className="space-y-6">
+            <ContentOverview showMembers={canReadMembers} />
 
-              {/* Main grid: courses + members + usage */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 space-y-6">
-                  <RecentCourses />
-                  <RecentMembers />
-                </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className={canManageOrg ? 'lg:col-span-2 space-y-6' : 'lg:col-span-3 space-y-6'}>
+                <RecentCourses />
+                {canReadMembers && <RecentMembers />}
+              </div>
+              {canManageOrg && (
                 <div className="space-y-6">
                   <UsageOverview />
                   <QuickStats />
                 </div>
-              </div>
+              )}
             </div>
-          </AdminAuthorization>
+          </div>
         </div>
       </div>
     </div>

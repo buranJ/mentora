@@ -5,7 +5,7 @@ import { useLHAnalytics } from '@services/analytics/useLHAnalytics'
 import { AnalyticsEvent } from '@services/analytics/events'
 import DemoEntryCard from '@components/Objects/Demo/DemoEntryCard'
 import UserAvatar from '@components/Objects/UserAvatar'
-import { getAPIUrl, getUriWithOrg, getLEARNHOUSE_PLATFORM_URL_VAL } from '@services/config/config'
+import { getAPIUrl, getUriWithOrg, getLEARNHOUSE_PLATFORM_URL_VAL, getTenancy } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import { signOut } from '@components/Contexts/AuthContext'
 import { getOrgLogoMediaDirectory } from '@services/media/media'
@@ -48,6 +48,7 @@ function HomeClient() {
   const isAuthenticated = session?.status === 'authenticated'
   const isLoading = session?.status === 'loading'
   const platformUrl = getLEARNHOUSE_PLATFORM_URL_VAL()
+  const singleTenancy = getTenancy() === 'single'
 
   const { data: orgs, isLoading: orgsLoading } = useQuery({
     queryKey: ['orgs', 'user'],
@@ -62,14 +63,21 @@ function HomeClient() {
     }
   }, [isLoading, isAuthenticated, router])
 
-  // A brand-new (org-less) user has no orgs yet — send them straight to create
-  // their first org rather than a confusing empty hub. Mirrors the platform's
-  // post-signup onboarding hop.
+  // The organization picker is a multi-tenant hub. In Community/OSS single
+  // tenancy, enter the only school directly and never expose the dead /new
+  // organization flow.
   useEffect(() => {
-    if (isAuthenticated && Array.isArray(orgs) && orgs.length === 0) {
+    if (!isAuthenticated || !Array.isArray(orgs)) return
+    if (singleTenancy && orgs.length === 1) {
+      const orgId = orgs[0]?.id
+      const canAccessDashboard = (session?.data?.roles || []).some(
+        (entry: any) => entry?.org?.id === orgId && entry?.role?.rights?.dashboard?.action_access === true,
+      )
+      router.replace(canAccessDashboard ? '/dash' : '/')
+    } else if (!singleTenancy && orgs.length === 0) {
       router.replace('/new')
     }
-  }, [isAuthenticated, orgs, router])
+  }, [isAuthenticated, orgs, router, session?.data?.roles, singleTenancy])
 
   return (
     <div className="fixed inset-0 z-[100] bg-white overflow-y-auto">
@@ -219,7 +227,7 @@ function HomeClient() {
                 ))}
 
               {/* Create organization — prominent entry into the hub */}
-              {isAuthenticated && orgs && (
+              {isAuthenticated && orgs && !singleTenancy && (
                 <Link
                   href="/new"
                   className="w-full flex items-center justify-center gap-2 px-5 py-3.5 bg-gray-900 text-white rounded-2xl font-semibold text-sm nice-shadow hover:bg-gray-800 transition-colors"

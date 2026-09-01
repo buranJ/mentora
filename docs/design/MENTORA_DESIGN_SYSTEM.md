@@ -30,7 +30,6 @@ Organization primary colors remain supported by the navigation shell. Mentora to
 - `mentora-surface`: elevated content, sidebar and live-session containers.
 - `mentora-live-shell`: focused, dark presentation shell around the existing LiveKit UI.
 - `mentora-management-page` and `mentora-management-card`: operational pages, lists and editor surfaces that retain the learner app's canvas, type scale and focus rules.
-- `mentora-admin-shell` and `mentora-admin-page`: cross-organization operations with the same Mentora palette and geometry on a darker operational canvas.
 - Focus outlines are shared through `.mentora-student` and work for keyboard navigation.
 
 ## States and accessibility
@@ -43,4 +42,4 @@ The course grid is auto-fill rather than hard-coded by breakpoint, keeps useful 
 
 ## Role-aware shells
 
-The product has one visual system, not one color per role. Learner, instructor and organization administrator pages share typography, cards, controls, dialog behavior and responsive rules. Role context is communicated by available navigation and actions. Superadmin is a distinct security scope, not a second product.
+The product has one visual system, not one color per role. Learner, instructor and organization administrator pages share typography, cards, controls, dialog behavior and responsive rules. Role context is communicated by available navigation and actions. Platform Superadmin is not part of the Mentora OSS product.

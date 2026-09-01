@@ -7,6 +7,7 @@ import PageLoading from '@components/Objects/Loaders/PageLoading';
 import { getUriWithOrg } from '@services/config/config';
 import { useOrg } from '@components/Contexts/OrgContext';
 import ErrorUI from '@components/Objects/StyledElements/Error/Error';
+import { useTranslation } from 'react-i18next';
 
 type AuthorizationProps = {
   children: React.ReactNode;
@@ -19,6 +20,7 @@ const ADMIN_PATH_PREFIX = '/dash';
 
 const AdminAuthorization: React.FC<AuthorizationProps> = ({ children, authorizationMode }) => {
   const session = useLHSession() as any;
+  const { t } = useTranslation();
   const org = useOrg() as any;
   const pathname = usePathname();
   const router = useRouter();
@@ -82,9 +84,11 @@ const AdminAuthorization: React.FC<AuthorizationProps> = ({ children, authorizat
   }
 
   if (authorizationMode === 'page' && isAuthorized === false) {
-    // 403 is what classifyError matches to the catalog's `permission` category,
-    // which supplies the copy and the Home / sign out / report actions.
-    return <ErrorUI error={{ status: 403, message: 'admin_only' }} />;
+    return <ErrorUI
+      message={t('dashboard.permission_denied_title')}
+      submessage={t('dashboard.permission_denied_description')}
+      resolutions={[]}
+    />;
   }
 
   return <>{isAuthorized && children}</>;

@@ -1498,6 +1498,8 @@
     "minutes_ago": "{{count}} минут назад"
   },
   "dashboard": {
+    "permission_denied_title": "Нет доступа к этому разделу",
+    "permission_denied_description": "Ваша роль не разрешает управлять этим разделом школы. Обратитесь к администратору организации, если доступ необходим.",
     "nav": {
       "sidebar_navigation": "Боковая навигация панели управления",
       "mobile_navigation": "Мобильная навигация панели управления",
@@ -1535,6 +1537,10 @@
       },
       "learnhouse_university": "Университет LearnHouse",
       "welcome_back": "С возвращением",
+      "school_admin_eyebrow": "Mentora · Управление школой",
+      "instructor_eyebrow": "Mentora · Кабинет преподавателя",
+      "school_admin_description": "Курсы, участники и настройки одной школы — в едином рабочем пространстве.",
+      "instructor_description": "Ваши курсы, учебные материалы и онлайн-уроки.",
       "plan": "тариф",
       "create_course": "Создать курс",
       "analytics": "Аналитика",
@@ -5878,35 +5884,5 @@
     "media_permission_denied": "Нет доступа к камере или микрофону. Разрешите его в настройках браузера и попробуйте снова.",
     "end_confirmation_title": "Завершить онлайн-урок?",
     "end_confirmation": "Все участники будут отключены от класса. Это действие нельзя отменить."
-  },
-  "admin_navigation": {
-    "organizations": "Организации",
-    "organizations_description": "Управление организациями в Mentora.",
-    "users": "Пользователи",
-    "users_description": "Управление пользователями платформы и их доступом.",
-    "analytics": "Аналитика",
-    "developers": "Разработчикам",
-    "sign_out": "Выйти"
-  },
-  "admin_home": {
-    "admin": "администратор",
-    "welcome": "Добро пожаловать, {{name}}",
-    "subtitle": "Краткое состояние платформы Mentora.",
-    "summary_title": "Состояние платформы",
-    "organizations": "Организации",
-    "users": "Пользователи",
-    "superadmins": "Администраторы платформы",
-    "organizations_description": "Организации с актуальными курсами и участниками.",
-    "manage_organizations": "Управлять организациями",
-    "manage_users": "Управлять пользователями",
-    "course_count": "Курсов: {{count}}",
-    "member_count": "Участников: {{count}}",
-    "organizations_empty_title": "Организаций пока нет",
-    "organizations_empty_description": "Создайте первую организацию в разделе управления.",
-    "quick_actions": "Быстрые действия",
-    "loading": "Загрузка панели управления",
-    "error_title": "Не удалось загрузить панель управления",
-    "error_description": "Проверьте подключение и попробуйте ещё раз.",
-    "retry": "Повторить"
   }
 }

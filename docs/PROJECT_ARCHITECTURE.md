@@ -54,7 +54,7 @@ After the initial admin bootstrap, load the small local test dataset with:
 
 ```bash
 cd apps/api
-uv run python scripts/seed_mentora_dev.py --confirm-development
+uv run python scripts/seed_mentora_dev.py --confirm-development --reset-demo-passwords
 ```
 
 The command is idempotent and creates three published courses, two instructors,
@@ -66,6 +66,11 @@ Development accounts are `admin@school.dev`, `irina.instructor@school.dev`,
 students). They use that development-only password. The seed also sets the
 default organization's locale to Russian and updates its own demo data; it
 does not delete user data.
+
+The explicit reset flag also repairs older local demo password hashes and clears
+demo-account login lockouts. It is accepted only together with the script's
+local-development confirmation, does not change production behavior, and
+remains idempotent.
 
 Mentora uses host port `5433` for its Docker database, so an existing local
 PostgreSQL on `5432` is never stopped or repurposed.
