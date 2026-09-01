@@ -93,18 +93,12 @@ function DashMobileMenu() {
           className="flex items-center gap-0.5 px-1.5 py-1.5 bg-[#111113]/90 backdrop-blur-xl rounded-full"
           style={{ boxShadow: '0 4px 16px rgba(0,0,0,0.3)' }}
         >
-          {/* LearnHouse logo — links to home */}
           <Link
             href="/dash"
             className="flex items-center justify-center px-2.5 py-2.5 rounded-full transition-all duration-200"
             aria-label={t('common.home')}
           >
-            <img
-              src="/lrn-dash.svg"
-              alt="Mentora"
-              className="h-[18px] w-[18px] opacity-60 hover:opacity-90 transition-opacity"
-              style={{ filter: 'brightness(0) invert(1)' }}
-            />
+            <span aria-label="Mentora" className="grid h-[22px] w-[22px] place-items-center rounded-md bg-[var(--mentora-brand)] text-[10px] font-extrabold text-white">M</span>
           </Link>
           {/* Progressive reveal — more icons as viewport widens */}
           <PillLink href="/dash/courses" icon={<BookOpen size={18} weight="fill" />} active={isActive('/dash/courses')} className="hidden min-[340px]:flex" />
@@ -196,9 +190,7 @@ function DashMobileMenu() {
                     className="h-7 w-7 object-contain rounded-lg"
                   />
                 ) : (
-                  <div className="h-7 w-7 flex items-center justify-center bg-white/[0.06] rounded-lg">
-                    <img src="/lrn-dash.svg" alt="Mentora" className="h-4 w-4" style={{ filter: 'brightness(0) invert(1)' }} />
-                  </div>
+                  <div aria-label="Mentora" className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--mentora-brand)] text-xs font-extrabold text-white">M</div>
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-white truncate leading-none mb-0.5">{org?.name}</p>

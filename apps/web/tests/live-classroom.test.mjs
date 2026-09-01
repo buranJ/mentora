@@ -21,6 +21,8 @@ describe('live classroom wiring', () => {
     expect(source).toContain('RoomAudioRenderer')
     expect(source).toContain("t('live.open_failed')")
     expect(source).toContain("t('live.leave')")
+    expect(source).toContain('function EndedState()')
+    expect(source).toContain("if (liveSession.status === 'ended') return <EndedState />")
     expect(russian).toContain('Не удалось открыть онлайн-урок')
     expect(russian).toContain('Покинуть урок')
   })

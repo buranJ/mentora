@@ -242,6 +242,7 @@ function DashLeftMenu() {
         "flex flex-col text-white h-screen sticky top-0 z-overlay border-e border-white/[0.08] bg-[#0f0f10] transition-all duration-300",
         isCollapsed ? "w-[72px]" : "w-64"
       )}
+      data-mentora-sidebar="true"
     >
       {/* Header with Logo and Toggle */}
       <div className={cn(
@@ -259,11 +260,7 @@ function DashLeftMenu() {
               className="h-9 w-9 object-contain rounded-lg"
             />
           ) : (
-            <img
-              src="/lrn-dash.svg"
-              alt="Learnhouse logo"
-              className="h-8 w-8"
-            />
+            <span aria-label="Mentora" className="grid h-8 w-8 place-items-center rounded-lg bg-[var(--mentora-brand)] text-xs font-extrabold text-white">M</span>
           )}
           {!isCollapsed && (
             <div className="flex flex-col min-w-0">

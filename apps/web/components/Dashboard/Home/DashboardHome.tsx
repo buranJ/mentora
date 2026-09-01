@@ -52,13 +52,14 @@ export default function DashboardHome() {
   const planStyle = PLAN_COLORS[plan] || PLAN_COLORS.free
 
   return (
-    <div className="h-full w-full bg-[#f8f8f8]">
-      <div className="px-4 sm:px-10 pt-8 pb-10">
+    <div className="mentora-management-page h-full w-full">
+      <div className="mentora-page px-4 sm:px-10 pt-8 pb-10">
         <div className="space-y-6 max-w-[1600px] mx-auto w-full">
           {/* Welcome Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">
+              <p className="mentora-eyebrow">Mentora · {t('common.dashboard')}</p>
+              <h1 className="mt-1 text-2xl font-bold text-gray-900">
                 {t('dashboard.home.welcome_back')}{username ? `, ${username}` : ''}
               </h1>
               <div className="flex items-center gap-2 mt-1.5">

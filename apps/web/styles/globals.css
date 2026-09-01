@@ -2534,6 +2534,9 @@
   --mentora-radius-lg: 1.5rem;
   --mentora-shadow-sm: 0 1px 2px rgb(23 32 51 / .05), 0 8px 22px rgb(23 32 51 / .06);
   --mentora-shadow-md: 0 16px 40px rgb(31 41 65 / .10);
+  --mentora-elevated: #ffffff;
+  --mentora-sidebar: #151a29;
+  --mentora-sidebar-muted: #aeb8ce;
 }
 
 .mentora-student {
@@ -2651,10 +2654,124 @@
   box-shadow: 0 24px 56px rgb(8 12 24 / .25);
 }
 
+/* Management surfaces share the student system but make operational context
+   explicit through hierarchy and density rather than a separate role palette. */
+.mentora-dashboard-shell,
+.mentora-management-page {
+  background:
+    radial-gradient(circle at 100% -20%, rgb(109 93 252 / .10), transparent 34rem),
+    var(--mentora-canvas);
+  color: var(--mentora-ink);
+}
+
+.mentora-management-page {
+  min-height: 100%;
+}
+
+.mentora-management-page .nice-shadow,
+.mentora-management-card {
+  border: 1px solid var(--mentora-line);
+  box-shadow: var(--mentora-shadow-sm);
+}
+
+.mentora-management-card {
+  background: var(--mentora-elevated);
+  border-radius: var(--mentora-radius-md);
+}
+
+.mentora-management-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: rgb(255 255 255 / .84);
+  border: 1px solid var(--mentora-line);
+  border-radius: var(--mentora-radius-md);
+  box-shadow: var(--mentora-shadow-sm);
+}
+
+.mentora-management-page input:not([type='checkbox']),
+.mentora-management-page select,
+.mentora-management-page textarea {
+  border-color: var(--mentora-line);
+  border-radius: var(--mentora-radius-sm);
+}
+
+.mentora-dashboard-shell [data-mentora-sidebar='true'] {
+  background:
+    radial-gradient(circle at 10% 0%, rgb(109 93 252 / .22), transparent 18rem),
+    var(--mentora-sidebar);
+  border-inline-end-color: rgb(255 255 255 / .10);
+}
+
+.mentora-management-tabs {
+  background: rgb(255 255 255 / .88);
+  border-bottom: 1px solid var(--mentora-line);
+}
+
+.mentora-admin-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% -10%, rgb(109 93 252 / .22), transparent 32rem),
+    #111625;
+}
+
+.mentora-admin-page {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3vw, 3rem);
+}
+
+.mentora-admin-page :is(table, .mentora-admin-table) {
+  border: 1px solid rgb(255 255 255 / .1);
+  border-radius: var(--mentora-radius-md);
+  overflow: hidden;
+  background: rgb(255 255 255 / .025);
+}
+
+.mentora-live-shell .lk-video-conference {
+  min-height: calc(78vh - 10rem);
+  background: #101423;
+}
+
+.mentora-live-shell .lk-control-bar {
+  border-radius: .875rem;
+  background: rgb(23 29 48 / .94);
+  border: 1px solid rgb(255 255 255 / .12);
+  padding: .5rem;
+}
+
+.mentora-live-shell .lk-participant-tile {
+  border-radius: .875rem;
+  overflow: hidden;
+}
+
+.mentora-live-shell .lk-chat,
+.mentora-live-shell .lk-participant-media-video {
+  border-color: rgb(255 255 255 / .12);
+}
+
+.mentora-live-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: .625rem;
+  margin: .75rem;
+  padding: .75rem 1rem;
+  color: #fff7dc;
+  background: rgb(170 107 18 / .22);
+  border: 1px solid rgb(255 210 123 / .28);
+  border-radius: .75rem;
+  font-size: .875rem;
+}
+
 @media (max-width: 767px) {
   .mentora-page { padding: 1.25rem 1rem 2.5rem; }
   .mentora-course-grid { gap: 1rem; }
   .mentora-course-card:hover { transform: none; }
+  .mentora-management-toolbar { align-items: stretch; flex-direction: column; }
+  .mentora-live-shell { border-radius: 1rem; }
+  .mentora-live-shell .lk-video-conference { min-height: 62vh; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -139,14 +139,14 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
   if (!course) return <PageLoading></PageLoading>
 
   return (
-    <div className="flex flex-col">
+    <div className="mentora-management-page flex flex-col">
       <div className="h-6"></div>
       {winReady ? (
         <DragDropContext onDragEnd={updateStructure}>
           <Droppable type="chapter" droppableId="chapters" direction="vertical">
             {(provided, snapshot) => (
               <div
-                className={`space-y-4 ${snapshot.isDraggingOver ? 'bg-gray-50/50' : ''}`}
+                className={`mentora-management-card space-y-4 p-3 sm:p-5 ${snapshot.isDraggingOver ? 'bg-gray-50/50' : ''}`}
                 {...provided.droppableProps}
                 ref={provided.innerRef}
               >
@@ -183,7 +183,7 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
             dialogTitle={t('dashboard.courses.structure.modals.new_chapter.title')}
             dialogDescription={t('dashboard.courses.structure.modals.new_chapter.description')}
             dialogTrigger={
-              <div className="w-44 my-16 py-5 max-w-(--breakpoint-2xl) mx-auto bg-cyan-800 text-white rounded-xl shadow-xs px-6 items-center flex flex-row h-10">
+              <div className="w-52 my-12 py-5 max-w-(--breakpoint-2xl) mx-auto bg-[var(--mentora-brand)] text-white rounded-xl shadow-xs px-6 items-center flex flex-row h-11 hover:bg-[var(--mentora-brand-strong)]">
                 <div className="mx-auto flex space-x-2 items-center hover:cursor-pointer">
                   <Hexagon
                     strokeWidth={3}

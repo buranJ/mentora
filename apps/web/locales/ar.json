@@ -6256,6 +6256,42 @@
     "save": "حفظ الدرس",
     "loading": "جارٍ تحميل الدروس المباشرة…",
     "load_failed": "تعذّر تحميل الدروس المباشرة.",
-    "empty": "لا توجد دروس مباشرة بعد."
+    "empty": "لا توجد دروس مباشرة بعد.",
+    "connecting": "جارٍ الاتصال",
+    "reconnecting": "جارٍ إعادة الاتصال",
+    "disconnected": "انقطع الاتصال. افتح الدرس مرة أخرى.",
+    "media_permission_denied": "لا يتوفر الوصول إلى الكاميرا أو الميكروفون. اسمح به في إعدادات المتصفح ثم أعد المحاولة.",
+    "end_confirmation_title": "إنهاء الدرس المباشر؟",
+    "end_confirmation": "سيتم فصل جميع المشاركين من الفصل. لا يمكن التراجع عن هذا الإجراء."
+  },
+  "admin_navigation": {
+    "organizations": "المؤسسات",
+    "organizations_description": "إدارة المؤسسات عبر Mentora.",
+    "users": "المستخدمون",
+    "users_description": "إدارة مستخدمي المنصة ووصولهم.",
+    "analytics": "التحليلات",
+    "developers": "للمطورين",
+    "sign_out": "تسجيل الخروج"
+  },
+  "admin_home": {
+    "admin": "المسؤول",
+    "welcome": "مرحباً، {{name}}",
+    "subtitle": "نظرة موجزة على منصة Mentora.",
+    "summary_title": "ملخص المنصة",
+    "organizations": "المؤسسات",
+    "users": "المستخدمون",
+    "superadmins": "مسؤولو المنصة",
+    "organizations_description": "المؤسسات ودوراتها وأعضاؤها الحاليون.",
+    "manage_organizations": "إدارة المؤسسات",
+    "manage_users": "إدارة المستخدمين",
+    "course_count": "الدورات: {{count}}",
+    "member_count": "الأعضاء: {{count}}",
+    "organizations_empty_title": "لا توجد مؤسسات بعد",
+    "organizations_empty_description": "أنشئ المؤسسة الأولى في قسم الإدارة.",
+    "quick_actions": "إجراءات سريعة",
+    "loading": "جارٍ تحميل لوحة الإدارة",
+    "error_title": "تعذر تحميل لوحة الإدارة",
+    "error_description": "تحقق من الاتصال وحاول مرة أخرى.",
+    "retry": "إعادة المحاولة"
   }
 }

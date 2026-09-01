@@ -6242,6 +6242,42 @@
     "save": "Save lesson",
     "loading": "Loading live lessons…",
     "load_failed": "Could not load live lessons.",
-    "empty": "There are no live lessons yet."
+    "empty": "There are no live lessons yet.",
+    "connecting": "Connecting",
+    "reconnecting": "Reconnecting",
+    "disconnected": "Connection was interrupted. Please reopen the lesson.",
+    "media_permission_denied": "Camera or microphone access is unavailable. Allow it in your browser settings and try again.",
+    "end_confirmation_title": "End this live lesson?",
+    "end_confirmation": "Everyone will be disconnected from the classroom. This action cannot be undone."
+  },
+  "admin_navigation": {
+    "organizations": "Organizations",
+    "organizations_description": "Manage organizations across Mentora.",
+    "users": "Users",
+    "users_description": "Manage platform users and their access.",
+    "analytics": "Analytics",
+    "developers": "Developers",
+    "sign_out": "Sign out"
+  },
+  "admin_home": {
+    "admin": "administrator",
+    "welcome": "Welcome, {{name}}",
+    "subtitle": "A concise view of the Mentora platform.",
+    "summary_title": "Platform overview",
+    "organizations": "Organizations",
+    "users": "Users",
+    "superadmins": "Platform administrators",
+    "organizations_description": "Organizations with their current courses and members.",
+    "manage_organizations": "Manage organizations",
+    "manage_users": "Manage users",
+    "course_count": "Courses: {{count}}",
+    "member_count": "Members: {{count}}",
+    "organizations_empty_title": "No organizations yet",
+    "organizations_empty_description": "Create the first organization in the management section.",
+    "quick_actions": "Quick actions",
+    "loading": "Loading the administration dashboard",
+    "error_title": "Unable to load the administration dashboard",
+    "error_description": "Check your connection and try again.",
+    "retry": "Try again"
   }
 }

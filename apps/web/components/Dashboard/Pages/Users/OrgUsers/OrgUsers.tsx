@@ -273,10 +273,10 @@ function OrgUsers() {
   }
 
   return (
-    <div>
+    <div className="mentora-management-page">
       <Toast></Toast>
       <div className="h-6"></div>
-      <div className="mx-4 sm:mx-10 bg-white rounded-xl nice-shadow">
+      <div className="mentora-management-card mx-4 sm:mx-10 overflow-hidden">
             {/* Header */}
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between px-4 sm:px-6 py-5 border-b border-gray-100">
               <div className="flex-1 min-w-0">

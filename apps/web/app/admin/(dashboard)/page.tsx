@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation'
+import AdminHome from '@components/Admin/AdminHome'
 
 export default function AdminPage() {
-  redirect('/admin/organizations')
+  return <AdminHome />
 }

@@ -12,9 +12,11 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
 import Link from 'next/link'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 function AdminTopMenu() {
   const session = useLHSession() as any
+  const { t } = useTranslation()
 
   async function logOutUI() {
     await signOut({ redirect: true, callbackUrl: '/admin/login' })
@@ -40,8 +42,8 @@ function AdminTopMenu() {
       >
         {/* Logo */}
         <Link className="flex items-center gap-2 transition-opacity hover:opacity-70 shrink-0" href="/admin">
-          <img src="/lrn-dash.svg" alt="Learnhouse logo" className="h-7 w-7" />
-          <span className="font-semibold text-sm text-white">Admin</span>
+          <span aria-label="Mentora" className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--mentora-brand)] text-xs font-extrabold text-white">M</span>
+          <span className="font-semibold text-sm text-white">Mentora</span>
           <span className="text-[9px] font-medium uppercase tracking-wider text-amber-400 bg-amber-400/10 px-1.5 py-0.5 rounded">
             Superadmin
           </span>
@@ -52,22 +54,22 @@ function AdminTopMenu() {
           <NavLink
             href="/admin/organizations"
             icon={<Buildings size={16} weight="fill" />}
-            label="Organizations"
+            label={t('admin_navigation.organizations')}
           />
           <NavLink
             href="/admin/users"
             icon={<Users size={16} weight="fill" />}
-            label="Users"
+            label={t('admin_navigation.users')}
           />
           <NavLink
             href="/admin/analytics"
             icon={<ChartBar size={16} weight="fill" />}
-            label="Analytics"
+            label={t('admin_navigation.analytics')}
           />
           <NavLink
             href="/admin/developers"
             icon={<Key size={16} weight="fill" />}
-            label="Developers"
+            label={t('admin_navigation.developers')}
           />
         </nav>
 
@@ -95,10 +97,10 @@ function AdminTopMenu() {
           <button
             onClick={logOutUI}
             className="flex items-center gap-1.5 rounded-lg text-red-500 hover:text-red-400 hover:bg-white/[0.08] transition-all px-2 py-1.5"
-            title="Sign Out"
+            title={t('admin_navigation.sign_out')}
           >
             <SignOut size={16} weight="fill" data-dir-flip />
-            <span className="text-xs font-medium hidden sm:inline">Sign Out</span>
+            <span className="text-xs font-medium hidden sm:inline">{t('admin_navigation.sign_out')}</span>
           </button>
         </div>
       </div>

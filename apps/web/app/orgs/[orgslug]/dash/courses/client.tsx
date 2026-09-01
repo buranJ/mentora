@@ -413,7 +413,7 @@ function CoursesHome(params: CourseProps) {
 
   if (isCoursesLoading) {
     return (
-      <div className="h-full w-full bg-[#f8f8f8] ps-4 pe-4 sm:ps-10 sm:pe-10">
+      <div className="mentora-management-page h-full w-full ps-4 pe-4 sm:ps-10 sm:pe-10">
         <div className="mb-6 pt-6 animate-pulse">
           <div className="h-4 bg-gray-200 rounded w-32 mb-6" />
           <div className="h-8 bg-gray-200 rounded w-48 mb-8" />
@@ -435,14 +435,14 @@ function CoursesHome(params: CourseProps) {
 
   return (
     <FeatureGate feature="courses" orgslug={orgslug} context="dashboard">
-    <div className="h-full w-full bg-[#f8f8f8] ps-4 pe-4 sm:ps-10 sm:pe-10">
+    <div className="mentora-management-page h-full w-full ps-4 pe-4 sm:ps-10 sm:pe-10">
       <div className="mb-6 pt-6">
         <Breadcrumbs items={[
           { label: t('courses.courses'), href: '/dash/courses', icon: <BookCopy size={14} /> }
         ]} />
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mt-4">
           <div className="flex items-center space-x-4">
-            <h1 className="text-3xl font-bold mb-4 sm:mb-0">{t('dashboard.courses.title')}</h1>
+            <div><p className="mentora-eyebrow">Mentora · {t('common.dashboard')}</p><h1 className="mentora-title mt-1 mb-4 sm:mb-0">{t('dashboard.courses.title')}</h1></div>
           </div>
           <AuthenticatedClientElement
             checkMethod="roles"
