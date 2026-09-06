@@ -79,7 +79,7 @@ outbound webhooks. Media remains on the existing LiveKit client path.
 - LiveKit token/RBAC/classroom regression tests remain green;
 - no EE import, license, Superadmin route or Multi-tenancy is introduced.
 
-## 5B — Homework journey using existing assignments
+## 5B — Homework journey using existing assignments — implemented
 
 The backend and UI already have task authoring, files, text-like responses,
 statuses, retries, grading and per-task/overall feedback. This phase is a
@@ -94,6 +94,12 @@ small Mentora workflow extension:
 
 Do **not** add `MentoraHomework`, `Submission`, `Grade` or a separate file
 pipeline.
+
+Delivered: a scoped learner projection powers Student Home and `/assignments`;
+one frontend mapping derives lifecycle labels; Instructor Home links real
+pending submissions into the existing review dialog; task renderers, grading,
+feedback, retries, secure files, progress and certificates stay on Community
+code. The idempotent demo seed covers to-do, submitted and reviewed states.
 
 ## 5C — Recording delivery on the existing media pipeline
 

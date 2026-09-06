@@ -3,7 +3,8 @@
 **Legend:** **EXISTING** is LearnHouse Community data and behaviour already in
 use. **MENTORA EXISTING** is the course-scoped live learning module added to
 Mentora. **PHASE 5A** is the implemented verified-attendance extension.
-**PROPOSED** is documentation-only future scope.
+**PHASE 5B** is the implemented presentation integration over existing
+assignments. **PROPOSED** is documentation-only future scope.
 
 ```text
 Organization (EXISTING)
@@ -15,8 +16,8 @@ Organization (EXISTING)
 │   ├── Chapter ── ChapterActivity ── Activity (EXISTING)
 │   │   ├── dynamic / video / document content
 │   │   └── Assignment (EXISTING)
-│   │       └── AssignmentTask
-│   │           └── AssignmentTaskSubmission
+│   │       ├── AssignmentTask ── AssignmentTaskSubmission
+│   │       └── AssignmentUserSubmission (EXISTING; exposed in PHASE 5B)
 │   ├── Trail ── TrailRun ── TrailStep (EXISTING progress)
 │   ├── Certifications ── CertificateUser (EXISTING)
 │   └── LiveSession (MENTORA EXISTING)
@@ -45,6 +46,14 @@ Organization (EXISTING)
 | Live teaching | `LiveSession` and backend `LiveKitService` | Course session lifecycle plus short-lived, room-scoped LiveKit tokens. LiveKit is media transport, not LMS state. |
 
 ## Thin extensions
+
+### 5B: homework presentation — implemented without schema changes
+
+Student Home, the learner assignment list and Instructor Home read bounded
+projections over `Assignment`, task submissions and user submissions. Statuses
+are derived in the web application; review continues through the Community
+grading endpoints. There is no new table, migration, upload path or progress
+engine. See [`../product/HOMEWORK_WORKFLOW.md`](../product/HOMEWORK_WORKFLOW.md).
 
 ### 5A: schedule and attendance — implemented
 

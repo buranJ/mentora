@@ -148,9 +148,9 @@ function AssignmentSubmissionsSubPage({ assignment_uuid }: { assignment_uuid: st
 
     return (
         <div className="flex flex-col w-full h-full custom-dots-bg">
-            <div className="px-10 pt-6 pb-4 flex flex-col space-y-4">
+            <div className="px-4 sm:px-10 pt-6 pb-4 flex flex-col space-y-4">
                 {/* Stats row */}
-                <div className="flex gap-3">
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                     <div className="bg-white nice-shadow rounded-xl px-4 py-3 flex items-center space-x-3">
                         <div className="bg-gray-100 rounded-lg p-1.5">
                             <Users size={14} className="text-gray-600" />
@@ -190,9 +190,9 @@ function AssignmentSubmissionsSubPage({ assignment_uuid }: { assignment_uuid: st
                 </div>
 
                 {/* Toolbar */}
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
                     {/* Search */}
-                    <div className="relative flex-1 max-w-sm">
+                    <div className="relative w-full flex-1 lg:max-w-sm">
                         <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" />
                         <input
                             type="text"
@@ -212,7 +212,7 @@ function AssignmentSubmissionsSubPage({ assignment_uuid }: { assignment_uuid: st
                     </div>
 
                     {/* Status filter pills */}
-                    <div className="flex gap-1.5">
+                    <div className="flex gap-1.5 overflow-x-auto pb-1">
                         {statusFilters.map((filter) => (
                             <button
                                 key={filter.key}
@@ -542,7 +542,7 @@ function SubmissionRow({
     });
 
     return (
-        <div className={`flex items-center px-5 py-3.5 hover:bg-gray-50/60 transition-colors group ${!isLast ? 'border-b border-gray-100' : ''}`}>
+        <div className={`flex flex-col gap-3 px-4 py-3.5 hover:bg-gray-50/60 transition-colors group sm:flex-row sm:items-center sm:px-5 ${!isLast ? 'border-b border-gray-100' : ''}`}>
             {/* User info */}
             <div className="flex items-center space-x-3 flex-1 min-w-0">
                 <UserAvatar

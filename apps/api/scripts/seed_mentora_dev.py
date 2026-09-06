@@ -8,7 +8,7 @@ import argparse
 import asyncio
 from copy import deepcopy
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
 
@@ -28,6 +28,15 @@ from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.chapters import Chapter
 from src.db.courses.course_chapters import CourseChapter
 from src.db.courses.courses import Course, ThumbnailType
+from src.db.courses.assignments import (
+    Assignment,
+    AssignmentTask,
+    AssignmentTaskSubmission,
+    AssignmentTaskTypeEnum,
+    AssignmentUserSubmission,
+    AssignmentUserSubmissionStatus,
+    GradingTypeEnum,
+)
 from src.db.organizations import Organization
 from src.db.organization_config import OrganizationConfig
 from src.db.resource_authors import (
@@ -38,6 +47,9 @@ from src.db.resource_authors import (
 from src.db.roles import Role
 from src.db.user_organizations import UserOrganization
 from src.db.users import User
+from src.db.trails import Trail
+from src.db.trail_runs import TrailRun, StatusEnum
+from src.db.trail_steps import TrailStep
 from src.security.security import security_hash_password
 
 
@@ -258,6 +270,170 @@ async def ensure_course(session, *, org_id: int, instructor: User, spec: tuple) 
                 session.add(activity)
 
 
+async def ensure_demo_assignment(
+    session,
+    *,
+    org_id: int,
+    course_slug: str,
+    title: str,
+    instructions: str,
+    due_in_days: int,
+    student: User,
+    state: str,
+) -> None:
+    """Create one stable Community assignment for local browser verification."""
+    course = (await session.exec(select(Course).where(
+        Course.course_uuid == f"course_mentora_{course_slug}"
+    ))).first()
+    chapter = (await session.exec(select(Chapter).where(
+        Chapter.chapter_uuid == f"chapter_mentora_{course_slug}_1"
+    ))).first()
+    if course is None or chapter is None:
+        raise RuntimeError(f"Demo course structure is missing for {course_slug}")
+
+    timestamp = now()
+    activity_uuid = f"activity_mentora_{course_slug}_homework"
+    activity = (await session.exec(select(Activity).where(
+        Activity.activity_uuid == activity_uuid
+    ))).first()
+    if activity is None:
+        activity = Activity(
+            name=title,
+            activity_type=ActivityTypeEnum.TYPE_ASSIGNMENT,
+            activity_sub_type=ActivitySubTypeEnum.SUBTYPE_ASSIGNMENT_ANY,
+            content={}, details={"duration_minutes": 35}, published=True,
+            org_id=org_id, course_id=course.id, activity_uuid=activity_uuid,
+            creation_date=timestamp, update_date=timestamp,
+        )
+        session.add(activity)
+        await session.flush()
+        session.add(ChapterActivity(
+            chapter_id=chapter.id, activity_id=activity.id, course_id=course.id,
+            org_id=org_id, order=3, creation_date=timestamp, update_date=timestamp,
+        ))
+    else:
+        activity.name = title
+        activity.published = True
+        activity.update_date = timestamp
+        session.add(activity)
+
+    assignment_uuid = f"assignment_mentora_{course_slug}_homework"
+    assignment = (await session.exec(select(Assignment).where(
+        Assignment.assignment_uuid == assignment_uuid
+    ))).first()
+    due = (datetime.now() + timedelta(days=due_in_days)).replace(
+        hour=18, minute=0, second=0, microsecond=0
+    ).isoformat()
+    if assignment is None:
+        assignment = Assignment(
+            title=title, description=instructions, due_date=due, published=True,
+            grading_type=GradingTypeEnum.PERCENTAGE, auto_grading=False,
+            anti_copy_paste=False, show_correct_answers=False,
+            allow_retries=True, max_retries=2,
+            org_id=org_id, course_id=course.id, chapter_id=chapter.id,
+            activity_id=activity.id, assignment_uuid=assignment_uuid,
+            creation_date=timestamp, update_date=timestamp,
+        )
+        session.add(assignment)
+        await session.flush()
+    else:
+        assignment.title = title
+        assignment.description = instructions
+        assignment.due_date = due
+        assignment.published = True
+        assignment.update_date = timestamp
+        session.add(assignment)
+
+    trail = (await session.exec(select(Trail).where(
+        Trail.user_id == student.id, Trail.org_id == org_id
+    ))).first()
+    if trail is None:
+        trail = Trail(
+            org_id=org_id, user_id=student.id,
+            trail_uuid=f"trail_mentora_{student.id}",
+            creation_date=timestamp, update_date=timestamp,
+        )
+        session.add(trail)
+        await session.flush()
+    trailrun = (await session.exec(select(TrailRun).where(
+        TrailRun.trail_id == trail.id,
+        TrailRun.course_id == course.id,
+        TrailRun.user_id == student.id,
+    ))).first()
+    if trailrun is None:
+        trailrun = TrailRun(
+            data={}, status=StatusEnum.STATUS_IN_PROGRESS,
+            trail_id=trail.id, course_id=course.id, org_id=org_id,
+            user_id=student.id, creation_date=timestamp, update_date=timestamp,
+        )
+        session.add(trailrun)
+        await session.flush()
+    trailstep = (await session.exec(select(TrailStep).where(
+        TrailStep.trailrun_id == trailrun.id,
+        TrailStep.activity_id == activity.id,
+        TrailStep.user_id == student.id,
+    ))).first()
+    if trailstep is None:
+        session.add(TrailStep(
+            complete=state in {"submitted", "graded"}, teacher_verified=False,
+            grade="", data={}, trailrun_id=trailrun.id, trail_id=trail.id,
+            activity_id=activity.id, course_id=course.id, org_id=org_id,
+            user_id=student.id, creation_date=timestamp, update_date=timestamp,
+        ))
+
+    task_uuid = f"assignmenttask_mentora_{course_slug}_homework"
+    task = (await session.exec(select(AssignmentTask).where(
+        AssignmentTask.assignment_task_uuid == task_uuid
+    ))).first()
+    if task is None:
+        task = AssignmentTask(
+            title=title, description=instructions, hint="Опишите решение своими словами.",
+            assignment_type=AssignmentTaskTypeEnum.SHORT_ANSWER,
+            contents={"prompt": instructions, "correct_answers": [], "match_mode": "case_insensitive"},
+            max_grade_value=100, assignment_task_uuid=task_uuid,
+            creation_date=timestamp, update_date=timestamp,
+            assignment_id=assignment.id, org_id=org_id, course_id=course.id,
+            chapter_id=chapter.id, activity_id=activity.id,
+        )
+        session.add(task)
+        await session.flush()
+
+    if state not in {"submitted", "graded"}:
+        return
+    task_submission = (await session.exec(select(AssignmentTaskSubmission).where(
+        AssignmentTaskSubmission.user_id == student.id,
+        AssignmentTaskSubmission.assignment_task_id == task.id,
+    ))).first()
+    if task_submission is None:
+        task_submission = AssignmentTaskSubmission(
+            assignment_task_submission_uuid=f"assignmenttasksubmission_mentora_{course_slug}_{student.id}",
+            task_submission={"answer": "Решение подготовлено и проверено на локальном примере."},
+            grade=85 if state == "graded" else 0,
+            task_submission_grade_feedback="Хорошая структура решения." if state == "graded" else "",
+            manually_graded=state == "graded",
+            assignment_type=AssignmentTaskTypeEnum.SHORT_ANSWER,
+            user_id=student.id, activity_id=activity.id, course_id=course.id,
+            chapter_id=chapter.id, assignment_task_id=task.id,
+            creation_date=timestamp, update_date=timestamp,
+        )
+        session.add(task_submission)
+
+    user_submission = (await session.exec(select(AssignmentUserSubmission).where(
+        AssignmentUserSubmission.user_id == student.id,
+        AssignmentUserSubmission.assignment_id == assignment.id,
+    ))).first()
+    if user_submission is None:
+        user_submission = AssignmentUserSubmission(
+            assignmentusersubmission_uuid=f"assignmentusersubmission_mentora_{course_slug}_{student.id}",
+            submission_status=(AssignmentUserSubmissionStatus.GRADED if state == "graded" else AssignmentUserSubmissionStatus.SUBMITTED),
+            grade=85 if state == "graded" else 0,
+            overall_feedback="Решение принято. Обратите внимание на обработку ошибок." if state == "graded" else None,
+            attempt_number=1, user_id=student.id, assignment_id=assignment.id,
+            creation_date=timestamp, update_date=timestamp,
+        )
+        session.add(user_submission)
+
+
 async def ensure_russian_org_defaults(session, org_id: int) -> None:
     config = (await session.exec(select(OrganizationConfig).where(OrganizationConfig.org_id == org_id))).first()
     if config is None:
@@ -326,8 +502,9 @@ async def seed(*, reset_demo_passwords: bool = False) -> None:
             )
             for email, username, first_name, last_name in INSTRUCTORS
         ]
+        students = []
         for email, username, first_name, last_name in STUDENTS:
-            await ensure_user(
+            students.append(await ensure_user(
                 session,
                 email=email,
                 username=username,
@@ -337,12 +514,31 @@ async def seed(*, reset_demo_passwords: bool = False) -> None:
                 org_id=org.id,
                 reset_demo_password=reset_demo_passwords,
                 is_superadmin=False,
-            )
+            ))
         for spec in COURSES:
             await ensure_course(session, org_id=org.id, instructor=instructors[spec[3]], spec=spec)
+        await session.flush()
+        await ensure_demo_assignment(
+            session, org_id=org.id, course_slug="python-backend",
+            title="REST API на FastAPI",
+            instructions="Опишите структуру REST API и обработку ошибок для учебного сервиса.",
+            due_in_days=7, student=students[0], state="submitted",
+        )
+        await ensure_demo_assignment(
+            session, org_id=org.id, course_slug="frontend-react",
+            title="Управление состоянием компонента",
+            instructions="Предложите структуру состояния для формы профиля и объясните выбор.",
+            due_in_days=14, student=students[0], state="todo",
+        )
+        await ensure_demo_assignment(
+            session, org_id=org.id, course_slug="ai-business",
+            title="Оценка сценария автоматизации",
+            instructions="Оцените пользу, риски и критерии успеха выбранного сценария автоматизации.",
+            due_in_days=21, student=students[0], state="graded",
+        )
         await session.commit()
 
-    print("Mentora development seed is ready: 3 courses, 2 instructors, 3 students.")
+    print("Mentora development seed is ready: 3 courses, 2 instructors, 3 students, 3 assignments.")
 
 
 if __name__ == "__main__":

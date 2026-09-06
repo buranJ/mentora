@@ -17,6 +17,7 @@ import RecentMembers from './RecentMembers'
 import ContentOverview from './ContentOverview'
 import UsageOverview from './UsageOverview'
 import LiveAgendaPanel from '@components/LiveLearning/LiveAgendaPanel'
+import HomeworkPanel from '@components/Homework/HomeworkPanel'
 
 const PLAN_COLORS: Record<string, { bg: string; text: string }> = {
   free: { bg: 'bg-gray-100', text: 'text-gray-600' },
@@ -103,6 +104,7 @@ export default function DashboardHome() {
           <div className="space-y-6">
             <ContentOverview showMembers={canReadMembers} />
             {org?.slug && <LiveAgendaPanel orgslug={org.slug} management manageAll={canManageOrg} />}
+            {org?.slug && <HomeworkPanel orgslug={org.slug} management />}
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className={canManageOrg ? 'lg:col-span-2 space-y-6' : 'lg:col-span-3 space-y-6'}>

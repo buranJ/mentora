@@ -14,49 +14,10 @@ import { AlarmClockOff, Backpack, Calendar, CheckCircle2, Download, EllipsisVert
 import Link from 'next/link';
 import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next';
+import { formatDate } from '@/lib/format';
+import { isAssignmentPastDue, parseAssignmentDueDate } from '@services/courses/assignmentPresentation';
 
-type ParsedDueDate = { at: Date; hasTime: boolean }
-
-// Parse the assignment due date the SAME way the server does in
-// `_is_assignment_past_due` (apps/api/.../assignments.py):
-//   - the value is a free-form ISO-ish string; unparseable/empty means "no
-//     deadline" so a malformed value never locks a student out,
-//   - the server compares against a NAIVE `datetime.now()` and drops any
-//     timezone offset, so the wall-clock parts are what matter. We therefore
-//     build a LOCAL Date from those parts instead of letting `new Date(...)`
-//     treat a bare "2026-06-12" as UTC midnight — that shift alone could mark
-//     an assignment overdue a day early (or late) depending on the viewer's
-//     offset, disagreeing with the 403 the server actually enforces.
-export function parseDueDate(raw?: string | null): ParsedDueDate | null {
-  if (!raw || !String(raw).trim()) return null
-  const value = String(raw).trim()
-  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/)
-  if (!match) return null
-  const [, year, month, day, hours, minutes, seconds] = match
-  const hasTime = hours !== undefined
-  const at = new Date(
-    Number(year),
-    Number(month) - 1,
-    Number(day),
-    Number(hours ?? 0),
-    Number(minutes ?? 0),
-    Number(seconds ?? 0)
-  )
-  if (Number.isNaN(at.getTime())) return null
-  return { at, hasTime }
-}
-
-// Exported so the "Submit for grading" affordance (rendered outside this
-// component) can gate on the exact same rule instead of re-deriving it.
-export function isAssignmentPastDue(raw?: string | null, now: number = Date.now()): boolean {
-  const parsed = parseDueDate(raw)
-  if (!parsed) return false
-  const cutoff = new Date(parsed.at)
-  // A date-only deadline means "end of that day" server-side (the cutoff is
-  // shifted to the following midnight), so the due date itself is still on time.
-  if (!parsed.hasTime) cutoff.setDate(cutoff.getDate() + 1)
-  return cutoff.getTime() < now
-}
+export { isAssignmentPastDue } from '@services/courses/assignmentPresentation';
 
 function AssignmentStudentActivity() {
   const { t, i18n } = useTranslation()
@@ -104,7 +65,7 @@ function AssignmentStudentActivity() {
   const dueDateRaw = assignments?.assignment_object?.due_date as string | undefined;
   const [now, setNow] = useState<number>(() => Date.now());
   useEffect(() => {
-    if (!parseDueDate(dueDateRaw)) return;
+    if (!parseAssignmentDueDate(dueDateRaw)) return;
     if (isAssignmentPastDue(dueDateRaw, Date.now())) return;
     // Re-evaluate while the page stays open so a deadline that passes mid-session
     // flips the UI instead of leaving a stale "still open" state.
@@ -119,14 +80,11 @@ function AssignmentStudentActivity() {
   // Render the raw ISO-ish string as a readable, localized date. Falls back to
   // the raw value when it can't be parsed (same tolerance as the server).
   const dueDateLabel = useMemo(() => {
-    const parsed = parseDueDate(dueDateRaw);
+    const parsed = parseAssignmentDueDate(dueDateRaw);
     if (!parsed) return dueDateRaw ?? '';
-    const locale = i18n.language === 'fr' ? 'fr-FR' : 'en-US';
-    return parsed.hasTime
-      ? parsed.at.toLocaleString(locale, {
-          year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
-        })
-      : parsed.at.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
+    return formatDate(parsed.at, i18n.language, parsed.hasTime
+      ? { dateStyle: 'medium', timeStyle: 'short' }
+      : { dateStyle: 'long' });
   }, [dueDateRaw, i18n.language]);
 
   useEffect(() => {

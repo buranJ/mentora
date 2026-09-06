@@ -24,6 +24,8 @@ from src.services.courses.activities.assignments import (
     delete_assignment_task,
     delete_assignment_task_submission,
     get_assignments_from_course,
+    get_assignment_home_summary,
+    get_assignment_review_queue,
     get_grade_assignment_submission,
     grade_assignment_submission,
     handle_assignment_task_submission,
@@ -58,6 +60,30 @@ class GradeSubmissionBody(BaseModel):
 router = APIRouter()
 
 ## ASSIGNMENTS ##
+
+
+@router.get("/org_slug/{org_slug}", summary="List the current learner's assignments")
+async def api_get_assignment_home_summary(
+    request: Request,
+    org_slug: str,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session=Depends(get_db_session),
+):
+    return await get_assignment_home_summary(
+        request, org_slug, current_user, db_session
+    )
+
+
+@router.get("/review/org_slug/{org_slug}", summary="List submissions for teacher review")
+async def api_get_assignment_review_queue(
+    request: Request,
+    org_slug: str,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session=Depends(get_db_session),
+):
+    return await get_assignment_review_queue(
+        request, org_slug, current_user, db_session
+    )
 
 
 @router.post(
