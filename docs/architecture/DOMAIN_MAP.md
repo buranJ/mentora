@@ -2,8 +2,8 @@
 
 **Legend:** **EXISTING** is LearnHouse Community data and behaviour already in
 use. **MENTORA EXISTING** is the course-scoped live learning module added to
-Mentora. **PROPOSED** is documentation-only future scope; it has no migration,
-endpoint or implementation in this phase.
+Mentora. **PHASE 5A** is the implemented verified-attendance extension.
+**PROPOSED** is documentation-only future scope.
 
 ```text
 Organization (EXISTING)
@@ -22,8 +22,8 @@ Organization (EXISTING)
 │   └── LiveSession (MENTORA EXISTING)
 │       ├── scheduled/live/ended lifecycle
 │       └── opaque LiveKit room and instructor
-│       ├── LiveAttendanceEvent (PROPOSED 5A)
-│       └── LiveAttendance (PROPOSED 5A)
+│       ├── LiveAttendanceEvent (PHASE 5A)
+│       └── LiveAttendance (PHASE 5A)
 │       └── LiveRecording → Media + hosted-video Activity (PROPOSED 5C)
 ├── Media / Folder / secure content storage (EXISTING)
 ├── Community ── Discussion ── DiscussionComment (EXISTING, later use)
@@ -44,15 +44,15 @@ Organization (EXISTING)
 | Community discussion | `Community`, `Discussion`, comments/votes/reactions | Moderated community conversation, not lesson comments. |
 | Live teaching | `LiveSession` and backend `LiveKitService` | Course session lifecycle plus short-lived, room-scoped LiveKit tokens. LiveKit is media transport, not LMS state. |
 
-## Proposed extensions, kept intentionally thin
+## Thin extensions
 
-### 5A: schedule and attendance
+### 5A: schedule and attendance — implemented
 
 `LiveSession` remains the scheduling aggregate for the initial online-school
 MVP. The target only needs scheduled online lessons, so a generic `Event` or
 `Calendar` bounded context would be premature.
 
-| Proposed entity | Purpose | Constraints |
+| Entity | Purpose | Constraints |
 | --- | --- | --- |
 | `LiveAttendanceEvent` | Immutable verified provider event receipt | Unique provider event id; session association; resolved user when possible; UTC occurrence time; no browser-authored attendance. |
 | `LiveAttendance` | Query-friendly participant summary | Unique `(live_session_id, user_id)`; derived from the ledger; instructor/admin reads stay course scoped; student sees own row only. |

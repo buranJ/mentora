@@ -12,14 +12,14 @@ a scheduled online lesson, can see verified attendance, creates and reviews
 homework, and gives feedback. A Student completes activities, joins the lesson,
 submits work, receives feedback and later watches the recording.
 
-## 5A — Scheduled LiveSessions and verified attendance
+## 5A — Scheduled LiveSessions and verified attendance — implemented
 
 **Why first:** `LiveSession` already exists and is the only currently missing
 piece that blocks the instructor's scheduled lesson and attendance flow.
 Assignments already work; recording and reminders both need a reliable
 scheduled session lifecycle first.
 
-### Scope
+### Delivered scope
 
 1. Extend the existing `LiveSession` aggregate rather than introduce a generic
    calendar service. Make `scheduled_start_at` and `scheduled_end_at` the

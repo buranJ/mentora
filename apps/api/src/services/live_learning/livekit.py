@@ -70,3 +70,10 @@ class LiveKitService:
             .with_grants(grants)
             .to_jwt()
         )
+
+    def receive_webhook(self, raw_body: bytes, authorization: str):
+        """Verify the exact HTTP payload with LiveKit's official receiver."""
+        body = raw_body.decode("utf-8")
+        verifier = livekit_api.TokenVerifier(self.settings.api_key, self.settings.api_secret)
+        receiver = livekit_api.WebhookReceiver(verifier)
+        return receiver.receive(body, authorization)

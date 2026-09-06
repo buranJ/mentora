@@ -7,18 +7,39 @@ export type LiveSession = {
   id: number
   session_uuid: string
   course_uuid: string
+  course_name: string
   instructor_id: number
   instructor_name: string
   title: string
   description?: string | null
   scheduled_start_at?: string | null
   scheduled_end_at?: string | null
+  scheduled_timezone?: string | null
   status: LiveSessionStatus
   started_at?: string | null
   ended_at?: string | null
   created_at: string
   updated_at: string
 }
+
+export type LiveAttendance = {
+  user: {
+    id: number
+    user_uuid: string
+    username: string
+    first_name: string
+    last_name: string
+    avatar_image?: string | null
+  }
+  joined: boolean
+  first_joined_at?: string | null
+  last_left_at?: string | null
+  total_duration_seconds: number
+  join_count: number
+  is_present: boolean
+}
+
+export type LiveAttendanceSelf = Omit<LiveAttendance, 'user'> & { session_uuid: string }
 
 export type LiveJoinConfig = {
   server_url: string
@@ -45,8 +66,29 @@ export function listLiveSessions(courseUuid: string, token: string) {
   return liveFetch<LiveSession[]>(`/course/${courseUuid}`, 'GET', token)
 }
 
-export function createLiveSession(courseUuid: string, payload: { title: string; scheduled_start_at?: string | null }, token: string) {
+export function createLiveSession(courseUuid: string, payload: { title: string; scheduled_start_at?: string | null; scheduled_end_at?: string | null; scheduled_timezone?: string | null }, token: string) {
   return liveFetch<LiveSession>(`/course/${courseUuid}`, 'POST', token, payload)
+}
+
+export function listLiveSessionAgenda(
+  orgslug: string,
+  timing: 'upcoming' | 'past' | 'all',
+  token: string,
+  options: { fromAt?: string; toAt?: string; courseUuid?: string } = {},
+) {
+  const params = new URLSearchParams({ timing })
+  if (options.fromAt) params.set('from_at', options.fromAt)
+  if (options.toAt) params.set('to_at', options.toAt)
+  if (options.courseUuid) params.set('course_uuid', options.courseUuid)
+  return liveFetch<LiveSession[]>(`/agenda/${encodeURIComponent(orgslug)}?${params.toString()}`, 'GET', token)
+}
+
+export function getLiveAttendanceRoster(sessionUuid: string, token: string) {
+  return liveFetch<LiveAttendance[]>(`/${sessionUuid}/attendance`, 'GET', token)
+}
+
+export function getOwnLiveAttendance(sessionUuid: string, token: string) {
+  return liveFetch<LiveAttendanceSelf>(`/${sessionUuid}/attendance/me`, 'GET', token)
 }
 
 export function getLiveSession(sessionUuid: string, token: string) {

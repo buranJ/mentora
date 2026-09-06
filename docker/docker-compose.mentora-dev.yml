@@ -40,7 +40,9 @@ services:
     restart: unless-stopped
     # Official development mode supplies the deliberately local devkey/secret
     # pair. The API keeps those values in its ignored .env, never the web app.
-    command: --dev --bind 0.0.0.0 --node-ip host.docker.internal
+    command: --dev --config /etc/livekit/mentora-dev.yaml --bind 0.0.0.0 --node-ip host.docker.internal
+    volumes:
+      - ./livekit.mentora-dev.yaml:/etc/livekit/mentora-dev.yaml:ro
     ports:
       - "7880:7880"
       - "7881:7881"

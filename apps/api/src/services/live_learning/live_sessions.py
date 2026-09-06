@@ -1,6 +1,7 @@
 """Application state and course-RBAC for live classrooms."""
 
 from datetime import datetime, timezone
+from typing import Literal
 from uuid import uuid4
 
 from fastapi import HTTPException, Request, status
@@ -17,6 +18,7 @@ from src.db.live_learning import (
 )
 from src.db.users import PublicUser, User
 from src.security.rbac import AccessAction, check_resource_access
+from src.services.courses.courses import get_courses_orgslug
 from src.services.live_learning.livekit import LiveKitConfigurationError, LiveKitService
 
 
@@ -25,22 +27,32 @@ def _display_name(user: User) -> str:
     return user.first_name.strip() or user.username
 
 
+def _as_utc(value: datetime | None) -> datetime | None:
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
 def _as_read(live_session: LiveSession, course: Course, instructor: User) -> LiveSessionRead:
     return LiveSessionRead(
         id=live_session.id,
         session_uuid=live_session.session_uuid,
         course_uuid=course.course_uuid,
+        course_name=course.name,
         instructor_id=live_session.instructor_id,
         instructor_name=_display_name(instructor),
         title=live_session.title,
         description=live_session.description,
-        scheduled_start_at=live_session.scheduled_start_at,
-        scheduled_end_at=live_session.scheduled_end_at,
+        scheduled_start_at=_as_utc(live_session.scheduled_start_at),
+        scheduled_end_at=_as_utc(live_session.scheduled_end_at),
+        scheduled_timezone=live_session.scheduled_timezone,
         status=live_session.status,
-        started_at=live_session.started_at,
-        ended_at=live_session.ended_at,
-        created_at=live_session.created_at,
-        updated_at=live_session.updated_at,
+        started_at=_as_utc(live_session.started_at),
+        ended_at=_as_utc(live_session.ended_at),
+        created_at=_as_utc(live_session.created_at),
+        updated_at=_as_utc(live_session.updated_at),
     )
 
 
@@ -84,8 +96,9 @@ async def create_live_session(
         instructor_id=current_user.id,
         title=payload.title,
         description=payload.description,
-        scheduled_start_at=payload.scheduled_start_at,
-        scheduled_end_at=payload.scheduled_end_at,
+        scheduled_start_at=payload.scheduled_start_at.astimezone(timezone.utc) if payload.scheduled_start_at else None,
+        scheduled_end_at=payload.scheduled_end_at.astimezone(timezone.utc) if payload.scheduled_end_at else None,
+        scheduled_timezone=payload.scheduled_timezone,
         created_at=now,
         updated_at=now,
     )
@@ -108,9 +121,71 @@ async def list_course_live_sessions(
         select(LiveSession, User)
         .join(User, User.id == LiveSession.instructor_id)
         .where(LiveSession.course_id == course.id)
-        .order_by(LiveSession.created_at.desc())
+        .order_by(LiveSession.scheduled_start_at.asc().nulls_last(), LiveSession.created_at.desc())
     )).all()
     return [_as_read(live_session, course, instructor) for live_session, instructor in rows]
+
+
+async def list_live_session_agenda(
+    request: Request,
+    org_slug: str,
+    current_user: PublicUser,
+    db_session: AsyncSession,
+    *,
+    timing: Literal["upcoming", "past", "all"] = "upcoming",
+    from_at: datetime | None = None,
+    to_at: datetime | None = None,
+    course_uuid: str | None = None,
+) -> list[LiveSessionRead]:
+    if from_at is not None and from_at.tzinfo is None:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="from_at must include a timezone offset")
+    if to_at is not None and to_at.tzinfo is None:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="to_at must include a timezone offset")
+    if from_at is not None and to_at is not None and to_at <= from_at:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="to_at must be after from_at")
+
+    accessible_courses = await get_courses_orgslug(
+        request,
+        current_user,
+        org_slug,
+        db_session,
+        page=1,
+        limit=100,
+        include_unpublished=True,
+    )
+    if course_uuid is not None:
+        accessible_courses = [item for item in accessible_courses if item.course_uuid == course_uuid]
+    course_ids = [item.id for item in accessible_courses]
+    if not course_ids:
+        return []
+
+    query = (
+        select(LiveSession, Course, User)
+        .join(Course, Course.id == LiveSession.course_id)
+        .join(User, User.id == LiveSession.instructor_id)
+        .where(
+            LiveSession.course_id.in_(course_ids),
+            LiveSession.scheduled_start_at.is_not(None),
+        )
+    )
+    now = datetime.now(timezone.utc)
+    if timing == "upcoming":
+        query = query.where(
+            LiveSession.status != LiveSessionStatus.ENDED,
+            LiveSession.scheduled_start_at >= now,
+        ).order_by(LiveSession.scheduled_start_at.asc())
+    elif timing == "past":
+        query = query.where(
+            (LiveSession.status == LiveSessionStatus.ENDED) | (LiveSession.scheduled_start_at < now)
+        ).order_by(LiveSession.scheduled_start_at.desc())
+    else:
+        query = query.order_by(LiveSession.scheduled_start_at.asc())
+    if from_at is not None:
+        query = query.where(LiveSession.scheduled_start_at >= from_at.astimezone(timezone.utc))
+    if to_at is not None:
+        query = query.where(LiveSession.scheduled_start_at < to_at.astimezone(timezone.utc))
+    rows = (await db_session.execute(query.limit(250))).all()
+    return [_as_read(live_session, course, instructor) for live_session, course, instructor in rows]
 
 
 async def get_live_session(

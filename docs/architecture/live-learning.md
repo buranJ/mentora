@@ -1,4 +1,4 @@
-# Live learning — Phase 2 implementation
+# Live learning — scheduling and verified attendance
 
 Mentora uses a small, course-scoped live classroom module. LearnHouse remains
 the system of record for course access and user authorization; LiveKit is the
@@ -11,6 +11,8 @@ LearnHouse
 ├── User and organization RBAC
 └── live-learning module
     └── LiveSession (belongs to one Course)
+        ├── LiveAttendanceEvent (verified provider ledger)
+        └── LiveAttendance (rebuildable per-user projection)
 
 LiveKit Server
 └── accessed only through a backend token/provider boundary
@@ -44,11 +46,26 @@ Students receive room-join, subscribe, camera, microphone and data/chat grants;
 instructors additionally receive screen-sharing. No client receives room admin,
 room creation, recording or ingress permissions.
 
-Attendance is intentionally deferred. Browser join/leave callbacks are not an
-authoritative attendance source; a future phase should use verified LiveKit
-webhooks before adding attendance records.
+`LiveSession` remains the sole scheduling source of truth. Its planned start
+and optional end are UTC instants; `scheduled_timezone` preserves the IANA
+timezone in which the instructor entered the schedule. Agenda endpoints are
+permission-scoped projections over LiveSession, not a separate Event domain.
 
-Recording, Egress, Ingress and persistent chat are not part of this module.
+Attendance is sourced only from signed LiveKit server webhooks. FastAPI passes
+the unmodified request body and Authorization JWT to the official
+`WebhookReceiver`, maps `room.name` to the opaque `livekit_room_name`, and maps
+the server-generated `user_<user_uuid>` participant identity to a local user.
+Unknown rooms and identities never create phantom sessions or users.
+
+Verified supported events are written to `LiveAttendanceEvent`, protected by a
+database-unique LiveKit event id. `LiveAttendance` is deterministically rebuilt
+for the affected session/user in chronological order. This makes retries and
+out-of-order delivery safe and counts reconnect intervals without counting the
+disconnected gaps. `participant_connection_aborted` remains evidence but does
+not count attendance; `room_finished` defensively closes an open interval.
+
+Recording, Egress, Ingress, notifications and persistent chat are not part of
+this module.
 
 ## Classroom presentation architecture
 

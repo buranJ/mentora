@@ -7,12 +7,14 @@ Using constants instead of magic numbers improves code maintainability and clari
 Role Hierarchy:
     ADMIN (1) - Full access to all resources and organization management
     MAINTAINER (2) - Can manage content but limited org-level permissions
-    MEMBER (3+) - Custom roles with configurable permissions
+    INSTRUCTOR (3) - Can manage their own learning content
+    MEMBER (4+) - Learner or custom roles with configurable permissions
 """
 
 # Core role IDs - these match the database seed data
 ADMIN_ROLE_ID = 1
 MAINTAINER_ROLE_ID = 2
+INSTRUCTOR_ROLE_ID = 3
 
 # Role ID sets for common checks
 ADMIN_ROLE_IDS = frozenset([ADMIN_ROLE_ID])

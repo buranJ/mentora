@@ -12,6 +12,7 @@ import { getUriWithOrg } from '@services/config/config'
 import { useTranslation } from 'react-i18next'
 import { BookCopy, LogIn } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
+import LiveAgendaPanel from '@components/LiveLearning/LiveAgendaPanel'
 
 interface LandingClassicProps {
   courses: any[]
@@ -31,6 +32,7 @@ function LandingClassic({ courses, orgslug, org_id }: LandingClassicProps) {
   return (
     <div className="w-full">
       <GeneralWrapperStyled>
+        {isAuthenticated && <div className="mb-6"><LiveAgendaPanel orgslug={orgslug} /></div>}
         {/* Courses */}
         <div className="flex flex-col space-y-2">
           <div className="flex items-center justify-between">

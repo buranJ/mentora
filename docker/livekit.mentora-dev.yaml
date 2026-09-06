@@ -1,0 +1,5 @@
+# Local-only LiveKit webhook delivery. Development credentials match --dev.
+webhook:
+  api_key: devkey
+  urls:
+    - http://host.docker.internal:1338/api/v1/live-sessions/webhooks/livekit
