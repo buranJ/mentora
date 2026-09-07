@@ -26,7 +26,11 @@ from src.security.auth import resolve_acting_user_id
 from src.security.file_validation import EXT_TO_CANONICAL_MIME
 from src.security.org_auth import is_org_member, require_org_role_permission
 from src.security.rbac import check_resource_access, AccessAction
-from src.services.media.media_access import media_in_any_private_folder
+from src.services.media.media_access import (
+    authorize_recording_media_access,
+    media_in_any_private_folder,
+    media_is_live_recording,
+)
 from src.services.utils.upload_content import upload_file
 
 
@@ -176,9 +180,10 @@ async def get_media(
     if not media:
         raise HTTPException(status_code=404, detail="Media not found")
 
-    await check_resource_access(
-        request, db_session, current_user, media.media_uuid, AccessAction.READ
-    )
+    if not await authorize_recording_media_access(request, db_session, current_user, media.id):
+        await check_resource_access(
+            request, db_session, current_user, media.media_uuid, AccessAction.READ
+        )
     return MediaRead.model_validate(media)
 
 
@@ -194,6 +199,9 @@ async def update_media(
     ).scalars().first()
     if not media:
         raise HTTPException(status_code=404, detail="Media not found")
+
+    if await media_is_live_recording(db_session, media.id):
+        raise HTTPException(status_code=409, detail="Live recording metadata is managed by its session")
 
     await check_resource_access(
         request, db_session, current_user, media.media_uuid, AccessAction.UPDATE
@@ -221,6 +229,9 @@ async def delete_media(
     ).scalars().first()
     if not media:
         raise HTTPException(status_code=404, detail="Media not found")
+
+    if await media_is_live_recording(db_session, media.id):
+        raise HTTPException(status_code=409, detail="Live recordings cannot be deleted from the media library")
 
     await check_resource_access(
         request, db_session, current_user, media.media_uuid, AccessAction.DELETE
@@ -256,6 +267,9 @@ async def get_media_list(
     # anonymous visitor sees, so `org_id` in the URL is not a way in.
     restricted = not user_id or not await is_org_member(user_id, org_id_int, db_session)
     statement = select(Media).where(Media.org_id == org_id_int)
+    from src.db.live_learning import LiveRecording
+    recording_media_ids = select(LiveRecording.media_id).where(LiveRecording.media_id.is_not(None))
+    statement = statement.where(Media.id.not_in(recording_media_ids))
     if restricted:
         statement = statement.where(Media.public == True)  # noqa: E712
         # Most-restrictive: also hide media that sit in any private folder.
@@ -289,9 +303,11 @@ async def authorize_media_file(
     ).scalars().first()
     if not media:
         raise HTTPException(status_code=404, detail="Media not found")
-    await check_resource_access(
-        request, db_session, current_user, media.media_uuid, AccessAction.READ
-    )
+    recording = await authorize_recording_media_access(request, db_session, current_user, media.id)
+    if not recording:
+        await check_resource_access(
+            request, db_session, current_user, media.media_uuid, AccessAction.READ
+        )
     is_public = bool(media.public) and not await media_in_any_private_folder(
         db_session, media.media_uuid
     )
@@ -310,9 +326,10 @@ async def create_media_share_link(
     ).scalars().first()
     if not media:
         raise HTTPException(status_code=404, detail="Media not found")
-    await check_resource_access(
-        request, db_session, current_user, media.media_uuid, AccessAction.READ
-    )
+    if not await authorize_recording_media_access(request, db_session, current_user, media.id):
+        await check_resource_access(
+            request, db_session, current_user, media.media_uuid, AccessAction.READ
+        )
     token = secrets.token_urlsafe(32)
     db_session.add(
         MediaShareToken(
@@ -352,9 +369,10 @@ async def authorize_share_token(
     ).scalars().first()
     if not media:
         raise HTTPException(status_code=404, detail="Media not found")
-    await check_resource_access(
-        request, db_session, current_user, media.media_uuid, AccessAction.READ
-    )
+    if not await authorize_recording_media_access(request, db_session, current_user, media.id):
+        await check_resource_access(
+            request, db_session, current_user, media.media_uuid, AccessAction.READ
+        )
     is_public = bool(media.public) and not await media_in_any_private_folder(
         db_session, media.media_uuid
     )

@@ -12,7 +12,10 @@ LearnHouse
 └── live-learning module
     └── LiveSession (belongs to one Course)
         ├── LiveAttendanceEvent (verified provider ledger)
-        └── LiveAttendance (rebuildable per-user projection)
+        ├── LiveAttendance (rebuildable per-user projection)
+        └── LiveRecording (Egress lifecycle)
+            ├── LiveRecordingEvent (idempotency ledger)
+            └── Media (private MP4)
 
 LiveKit Server
 └── accessed only through a backend token/provider boundary
@@ -64,8 +67,12 @@ out-of-order delivery safe and counts reconnect intervals without counting the
 disconnected gaps. `participant_connection_aborted` remains evidence but does
 not count attendance; `room_finished` defensively closes an open interval.
 
-Recording, Egress, Ingress, notifications and persistent chat are not part of
-this module.
+Recording is an explicit instructor action. The backend calls unified LiveKit
+`StartEgress`/`StopEgress`; the signed webhook endpoint advances the separate
+recording lifecycle and registers a private existing `Media` row only after the
+server-generated MP4 exists in storage. Attendance event semantics remain
+unchanged. Ingress, notifications and persistent chat are not part of this
+module. See [`../development/livekit-egress.md`](../development/livekit-egress.md).
 
 ## Classroom presentation architecture
 

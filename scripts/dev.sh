@@ -31,6 +31,18 @@ if ! nc -z 127.0.0.1 7880 2>/dev/null; then
   exit 1
 fi
 
+for _attempt in {1..60}; do
+  if curl -fsS http://127.0.0.1:8081/ >/dev/null 2>&1; then
+    break
+  fi
+  sleep 1
+done
+
+if ! curl -fsS http://127.0.0.1:8081/ >/dev/null 2>&1; then
+  echo "LiveKit Egress did not become healthy. Inspect: docker logs mentora-egress-dev" >&2
+  exit 1
+fi
+
 npx --yes learnhouse@1.5.1 dev \
   --admin-email "${MENTORA_ADMIN_EMAIL:-admin@school.dev}" \
   --admin-password "${MENTORA_ADMIN_PASSWORD:-MentoraDevOnly!2026}"

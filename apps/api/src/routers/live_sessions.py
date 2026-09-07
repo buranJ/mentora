@@ -9,6 +9,7 @@ from src.core.events.database import get_db_session
 from src.db.live_learning import (
     LiveAttendanceRead,
     LiveAttendanceSelfRead,
+    LiveRecordingRead,
     LiveKitWebhookResponse,
     LiveSessionCreate,
     LiveSessionJoinResponse,
@@ -19,6 +20,13 @@ from src.services.live_learning.attendance import (
     get_attendance_roster,
     get_own_attendance,
     process_livekit_event,
+)
+from src.services.live_learning.recordings import (
+    EGRESS_EVENTS,
+    list_recordings,
+    process_recording_event,
+    start_recording,
+    stop_recording,
 )
 from src.services.live_learning.livekit import LiveKitConfigurationError, LiveKitService
 from src.services.live_learning.live_sessions import (
@@ -49,7 +57,11 @@ async def api_receive_livekit_webhook(request: Request, db_session=Depends(get_d
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="LiveKit webhook is not configured")
     except Exception:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid LiveKit webhook")
-    result = await process_livekit_event(event, db_session)
+    result = (
+        await process_recording_event(event, db_session)
+        if str(getattr(event, "event", "")) in EGRESS_EVENTS
+        else await process_livekit_event(event, db_session)
+    )
     return LiveKitWebhookResponse(status=result)
 
 
@@ -104,6 +116,21 @@ async def api_end_live_session(request: Request, session_uuid: str, current_user
 @router.post("/{session_uuid}/join", response_model=LiveSessionJoinResponse)
 async def api_join_live_session(request: Request, session_uuid: str, current_user=Depends(get_authenticated_non_api_token_user), db_session=Depends(get_db_session)):
     return await join_live_session(request, session_uuid, current_user, db_session)
+
+
+@router.get("/{session_uuid}/recordings", response_model=list[LiveRecordingRead])
+async def api_list_recordings(request: Request, session_uuid: str, current_user=Depends(get_authenticated_non_api_token_user), db_session=Depends(get_db_session)):
+    return await list_recordings(request, session_uuid, current_user, db_session)
+
+
+@router.post("/{session_uuid}/recordings", response_model=LiveRecordingRead)
+async def api_start_recording(request: Request, session_uuid: str, current_user=Depends(get_authenticated_non_api_token_user), db_session=Depends(get_db_session)):
+    return await start_recording(request, session_uuid, current_user, db_session)
+
+
+@router.post("/{session_uuid}/recordings/stop", response_model=LiveRecordingRead)
+async def api_stop_recording(request: Request, session_uuid: str, current_user=Depends(get_authenticated_non_api_token_user), db_session=Depends(get_db_session)):
+    return await stop_recording(request, session_uuid, current_user, db_session)
 
 
 @router.get("/{session_uuid}/attendance/me", response_model=LiveAttendanceSelfRead)

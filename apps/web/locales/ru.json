@@ -5930,6 +5930,21 @@
     "attendance_no_eligible": "В курсе нет доступных студентов.",
     "attendance_duration_joins": "{{duration}} · подключений: {{count}}",
     "attendance_you_joined": "Вы участвовали: {{duration}}",
-    "attendance_you_absent": "Вы не подключались к занятию"
+    "attendance_you_absent": "Вы не подключались к занятию",
+    "recording_title": "Запись занятия",
+    "recording_start": "Начать запись",
+    "recording_starting": "Запись запускается",
+    "recording_active": "Идёт запись",
+    "recording_stop": "Остановить запись",
+    "recording_processing": "Запись обрабатывается",
+    "recording_ready": "Запись готова",
+    "recording_failed": "Не удалось подготовить запись",
+    "recording_loading": "Загружаем запись…",
+    "recording_load_failed": "Не удалось загрузить сведения о записи.",
+    "recording_action_failed": "Не удалось изменить состояние записи.",
+    "recording_empty": "Запись этого занятия недоступна.",
+    "recording_download": "Скачать запись",
+    "recording_duration_minutes": "{{count}} мин",
+    "recording_video_unsupported": "Ваш браузер не поддерживает воспроизведение видео."
   }
 }

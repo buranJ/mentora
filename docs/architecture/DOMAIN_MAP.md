@@ -77,12 +77,14 @@ LiveKit signed webhook
   → instructor roster / student self-view
 ```
 
-### 5C: recording metadata, not a media subsystem
+### 5C: recording metadata, not a media subsystem — implemented
 
-`LiveRecording` is justified only as a lifecycle link for provider Egress state
-(`live_session_id`, provider job id, status, `media_id`, `activity_id`). The
-actual bytes remain in **existing** `Media`; learner playback remains an
-**existing** hosted-video `Activity`; access remains the existing course RBAC.
+`LiveRecording` is the lifecycle link for provider Egress state
+(`live_session_id`, unique provider job id, status and `media_id`). A dedicated
+event receipt table provides webhook idempotency without changing attendance.
+The actual bytes remain in **existing** private `Media`, and direct playback is
+course-RBAC scoped. Automatic lesson mutation/Activity creation is deliberately
+deferred; the finished LiveSession is the MVP playback surface.
 
 ### 5D: notification delivery
 

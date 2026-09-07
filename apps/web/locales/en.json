@@ -6301,6 +6301,21 @@
     "attendance_no_eligible": "There are no eligible students in this course.",
     "attendance_duration_joins": "{{duration}} · connections: {{count}}",
     "attendance_you_joined": "You attended: {{duration}}",
-    "attendance_you_absent": "You did not join this lesson"
+    "attendance_you_absent": "You did not join this lesson",
+    "recording_title": "Lesson recording",
+    "recording_start": "Start recording",
+    "recording_starting": "Recording is starting",
+    "recording_active": "Recording in progress",
+    "recording_stop": "Stop recording",
+    "recording_processing": "Recording is processing",
+    "recording_ready": "Recording ready",
+    "recording_failed": "Recording could not be prepared",
+    "recording_loading": "Loading recording…",
+    "recording_load_failed": "Could not load recording information.",
+    "recording_action_failed": "Could not change the recording state.",
+    "recording_empty": "A recording is not available for this lesson.",
+    "recording_download": "Download recording",
+    "recording_duration_minutes": "{{count}} min",
+    "recording_video_unsupported": "Your browser does not support video playback."
   }
 }

@@ -6,7 +6,7 @@ from typing import Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import field_validator, model_validator
-from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
 from sqlmodel import Field, SQLModel
 
 
@@ -18,6 +18,14 @@ class LiveSessionStatus(str, Enum):
     SCHEDULED = "scheduled"
     LIVE = "live"
     ENDED = "ended"
+
+
+class LiveRecordingStatus(str, Enum):
+    STARTING = "starting"
+    RECORDING = "recording"
+    PROCESSING = "processing"
+    READY = "ready"
+    FAILED = "failed"
 
 
 class LiveSessionBase(SQLModel):
@@ -118,6 +126,76 @@ class LiveSessionJoinResponse(SQLModel):
     token: str
     session: LiveSessionRead
     is_instructor: bool
+
+
+class LiveRecording(SQLModel, table=True):
+    """Application lifecycle for one server-controlled LiveKit Egress job."""
+
+    __tablename__ = "live_recording"
+    __table_args__ = (
+        Index(
+            "uq_live_recording_one_active_per_session",
+            "live_session_id",
+            unique=True,
+            postgresql_where=text("status IN ('starting', 'recording')"),
+            sqlite_where=text("status IN ('starting', 'recording')"),
+        ),
+        Index("ix_live_recording_session_created", "live_session_id", "created_at"),
+    )
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    recording_uuid: str = Field(sa_column=Column(String(64), nullable=False, unique=True, index=True))
+    live_session_id: int = Field(
+        sa_column=Column(Integer, ForeignKey("live_session.id", ondelete="CASCADE"), nullable=False, index=True)
+    )
+    egress_id: Optional[str] = Field(
+        default=None, sa_column=Column(String(128), nullable=True, unique=True, index=True)
+    )
+    media_id: Optional[int] = Field(
+        default=None, sa_column=Column(Integer, ForeignKey("media.id", ondelete="SET NULL"), nullable=True, index=True)
+    )
+    created_by_user_id: int = Field(
+        sa_column=Column(Integer, ForeignKey("user.id", ondelete="RESTRICT"), nullable=False, index=True)
+    )
+    status: LiveRecordingStatus = Field(sa_column=Column(String(24), nullable=False, index=True))
+    storage_key: str = Field(sa_column=Column(String(512), nullable=False))
+    started_at: Optional[datetime] = Field(default=None, sa_column=Column(DateTime(timezone=True)))
+    ended_at: Optional[datetime] = Field(default=None, sa_column=Column(DateTime(timezone=True)))
+    duration_seconds: Optional[int] = Field(default=None, ge=0)
+    failure_reason: Optional[str] = Field(default=None, sa_column=Column(Text, nullable=True))
+    external_updated_at: Optional[datetime] = Field(default=None, sa_column=Column(DateTime(timezone=True)))
+    created_at: datetime = Field(default_factory=utc_now, sa_column=Column(DateTime(timezone=True), nullable=False))
+    updated_at: datetime = Field(default_factory=utc_now, sa_column=Column(DateTime(timezone=True), nullable=False))
+
+
+class LiveRecordingEvent(SQLModel, table=True):
+    """Immutable idempotency receipt for verified Egress lifecycle webhooks."""
+
+    __tablename__ = "live_recording_event"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    livekit_event_id: str = Field(sa_column=Column(String(128), nullable=False, unique=True, index=True))
+    live_recording_id: int = Field(
+        sa_column=Column(Integer, ForeignKey("live_recording.id", ondelete="CASCADE"), nullable=False, index=True)
+    )
+    event_type: str = Field(sa_column=Column(String(48), nullable=False, index=True))
+    egress_status: Optional[str] = Field(default=None, max_length=48)
+    occurred_at: datetime = Field(sa_column=Column(DateTime(timezone=True), nullable=False))
+    created_at: datetime = Field(default_factory=utc_now, sa_column=Column(DateTime(timezone=True), nullable=False))
+
+
+class LiveRecordingRead(SQLModel):
+    recording_uuid: str
+    session_uuid: str
+    status: LiveRecordingStatus
+    started_at: Optional[datetime] = None
+    ended_at: Optional[datetime] = None
+    duration_seconds: Optional[int] = None
+    failure_reason: Optional[str] = None
+    media_uuid: Optional[str] = None
+    file_size: Optional[int] = None
+    created_at: datetime
+    updated_at: datetime
 
 
 class LiveAttendanceEventType(str, Enum):

@@ -48,6 +48,22 @@ export type LiveJoinConfig = {
   is_instructor: boolean
 }
 
+export type LiveRecordingStatus = 'starting' | 'recording' | 'processing' | 'ready' | 'failed'
+
+export type LiveRecording = {
+  recording_uuid: string
+  session_uuid: string
+  status: LiveRecordingStatus
+  started_at?: string | null
+  ended_at?: string | null
+  duration_seconds?: number | null
+  failure_reason?: string | null
+  media_uuid?: string | null
+  file_size?: number | null
+  created_at: string
+  updated_at: string
+}
+
 async function liveFetch<T>(path: string, method: string, token: string, body: unknown = null): Promise<T> {
   const response = await fetch(
     `${getAPIUrl()}live-sessions${path}`,
@@ -105,4 +121,16 @@ export function endLiveSession(sessionUuid: string, token: string) {
 
 export function joinLiveSession(sessionUuid: string, token: string) {
   return liveFetch<LiveJoinConfig>(`/${sessionUuid}/join`, 'POST', token)
+}
+
+export function listLiveRecordings(sessionUuid: string, token: string) {
+  return liveFetch<LiveRecording[]>(`/${sessionUuid}/recordings`, 'GET', token)
+}
+
+export function startLiveRecording(sessionUuid: string, token: string) {
+  return liveFetch<LiveRecording>(`/${sessionUuid}/recordings`, 'POST', token)
+}
+
+export function stopLiveRecording(sessionUuid: string, token: string) {
+  return liveFetch<LiveRecording>(`/${sessionUuid}/recordings/stop`, 'POST', token)
 }

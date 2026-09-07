@@ -6315,6 +6315,21 @@
     "attendance_no_eligible": "لا يوجد طلاب مؤهلون في هذه الدورة.",
     "attendance_duration_joins": "{{duration}} · مرات الاتصال: {{count}}",
     "attendance_you_joined": "حضرت: {{duration}}",
-    "attendance_you_absent": "لم تنضم إلى هذا الدرس"
+    "attendance_you_absent": "لم تنضم إلى هذا الدرس",
+    "recording_title": "تسجيل الدرس",
+    "recording_start": "بدء التسجيل",
+    "recording_starting": "جارٍ بدء التسجيل",
+    "recording_active": "التسجيل جارٍ",
+    "recording_stop": "إيقاف التسجيل",
+    "recording_processing": "جارٍ معالجة التسجيل",
+    "recording_ready": "التسجيل جاهز",
+    "recording_failed": "تعذر إعداد التسجيل",
+    "recording_loading": "جارٍ تحميل التسجيل…",
+    "recording_load_failed": "تعذر تحميل معلومات التسجيل.",
+    "recording_action_failed": "تعذر تغيير حالة التسجيل.",
+    "recording_empty": "لا يتوفر تسجيل لهذا الدرس.",
+    "recording_download": "تنزيل التسجيل",
+    "recording_duration_minutes": "{{count}} دقيقة",
+    "recording_video_unsupported": "متصفحك لا يدعم تشغيل الفيديو."
   }
 }

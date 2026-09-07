@@ -228,7 +228,11 @@ async def start_live_session(request, session_uuid, current_user, db_session) ->
 
 
 async def end_live_session(request, session_uuid, current_user, db_session) -> LiveSessionRead:
-    return await _set_status(request, session_uuid, current_user, db_session, LiveSessionStatus.ENDED)
+    result = await _set_status(request, session_uuid, current_user, db_session, LiveSessionStatus.ENDED)
+    live_session, _, _ = await _load_session(db_session, session_uuid)
+    from src.services.live_learning.recordings import stop_active_recording_on_session_end
+    await stop_active_recording_on_session_end(live_session, db_session)
+    return result
 
 
 async def join_live_session(

@@ -1,5 +1,13 @@
-# Local-only LiveKit webhook delivery. Development credentials match --dev.
+# Local-only credentials and webhook delivery. Explicit configuration keeps
+# Redis routing enabled, which Egress discovery requires.
+keys:
+  devkey: mentora-dev-livekit-secret-2026-only
+rtc:
+  tcp_port: 7881
+  udp_port: 7882
 webhook:
   api_key: devkey
   urls:
     - http://host.docker.internal:1338/api/v1/live-sessions/webhooks/livekit
+redis:
+  address: redis:6379

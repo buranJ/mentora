@@ -1,0 +1,10 @@
+# Local-only Egress worker. Credentials come from container environment.
+ws_url: ws://livekit:7880
+insecure: true
+redis:
+  address: redis:6379
+health_port: 8080
+logging:
+  level: info
+session_limits:
+  file_output_max_duration: 4h

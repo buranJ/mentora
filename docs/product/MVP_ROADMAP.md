@@ -101,17 +101,15 @@ pending submissions into the existing review dialog; task renderers, grading,
 feedback, retries, secure files, progress and certificates stay on Community
 code. The idempotent demo seed covers to-do, submitted and reviewed states.
 
-## 5C — Recording delivery on the existing media pipeline
+## 5C — Recording delivery on the existing media pipeline — implemented
 
-When a session ends, request LiveKit Egress outside the request path and track
-its provider job state. On success, put the asset in existing secure `Media`
-storage and expose it through an existing hosted-video `Activity` in the same
-course. A small `LiveRecording` link may keep Egress/job state and connect
-`LiveSession`, `Media` and `Activity`; it must not duplicate storage or video
-access control.
-
-Recording visibility follows course `READ`/`UPDATE` exactly. Retention, failed
-Egress retries and storage cost must be explicit before enabling it.
+Delivered: explicit instructor-controlled RoomComposite recording through
+unified LiveKit Egress, private MP4 output in the existing S3-compatible Media
+pipeline, signed/idempotent lifecycle webhooks, processing/failure states and
+responsive playback on the finished LiveSession. Recording visibility follows
+course `READ`/`UPDATE` exactly. Automatic recording, fake post-room retries,
+destructive deletion/retention UI and automatic lesson Activity creation remain
+deferred until their semantics are explicit.
 
 ## 5D — Product notifications
 

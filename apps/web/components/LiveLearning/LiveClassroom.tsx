@@ -9,6 +9,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUriWithOrg } from '@services/config/config'
 import { endLiveSession, getLiveSession, joinLiveSession, startLiveSession, type LiveJoinConfig, type LiveSession } from '@services/live_learning/liveSessions'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
+import LiveRecordingPanel from '@components/LiveLearning/LiveRecordingPanel'
 
 function ParticipantsCount() {
   const participants = useParticipants()
@@ -36,9 +37,9 @@ function ErrorState({ message }: { message: string }) {
   return <div className="mx-auto mt-16 max-w-lg rounded-xl border border-red-200 bg-red-50 p-6 text-center text-red-900"><AlertTriangle className="mx-auto mb-3" /><h1 className="font-semibold">{t('live.open_failed')}</h1><p className="mt-2 text-sm">{message}</p></div>
 }
 
-function EndedState() {
+function EndedState({ liveSession, token, isInstructor }: { liveSession: LiveSession; token: string; isInstructor: boolean }) {
   const { t } = useTranslation()
-  return <div className="mentora-surface mx-auto mt-16 max-w-lg p-7 text-center"><Radio className="mx-auto mb-3 text-[var(--mentora-brand)]" /><h1 className="text-xl font-semibold">{t('live.status_ended')}</h1><p className="mt-2 text-neutral-600">{t('live.already_ended')}</p></div>
+  return <div className="mentora-surface mx-auto my-8 max-w-3xl p-5 text-center sm:my-16 sm:p-7"><Radio className="mx-auto mb-3 text-[var(--mentora-brand)]" /><h1 className="text-xl font-semibold">{liveSession.title}</h1><p className="mt-2 text-neutral-600">{t('live.already_ended')}</p><LiveRecordingPanel sessionUuid={liveSession.session_uuid} token={token} isInstructor={isInstructor} sessionIsLive={false} /></div>
 }
 
 export default function LiveClassroom({ orgslug, sessionUuid }: { orgslug: string; sessionUuid: string }) {
@@ -97,7 +98,7 @@ export default function LiveClassroom({ orgslug, sessionUuid }: { orgslug: strin
   if (!liveSession) return <ErrorState message={t('live.not_found')} />
   // LiveKit can emit a late disconnect while the instructor ends the room.
   // The authoritative API status takes precedence over that transport event.
-  if (liveSession.status === 'ended') return <EndedState />
+  if (liveSession.status === 'ended') return <EndedState liveSession={liveSession} token={accessToken} isInstructor={liveSession.instructor_id === currentUserId} />
   if (error) return <ErrorState message={error} />
   if (disconnected) return <ErrorState message={t('live.disconnected')} />
   if (liveSession.status === 'scheduled' && liveSession.instructor_id !== currentUserId) return <ErrorState message={t('live.not_started')} />
@@ -106,7 +107,7 @@ export default function LiveClassroom({ orgslug, sessionUuid }: { orgslug: strin
 
   return <div className="mentora-student mx-auto max-w-7xl p-3 md:p-6" data-lk-theme="default">
     <LiveKitRoom serverUrl={joinConfig.server_url} token={joinConfig.token} connect audio={false} video={false} onConnected={() => setDisconnected(false)} onError={() => setError(t('live.connection_failed'))} onMediaDeviceFailure={() => setMediaNotice(t('live.media_permission_denied'))} onDisconnected={() => { setDisconnected(true); setJoinConfig(null) }} className="mentora-live-shell min-h-[78vh] overflow-hidden">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 bg-[#171d30] px-5 py-4 text-white"><div><p className="text-xs font-semibold uppercase tracking-[.08em] text-white/65">{t('live.session')}</p><h1 className="font-semibold">{liveSession.title}</h1><p className="text-sm text-white/70">{t('live.instructor', { name: liveSession.instructor_name })}</p></div><div className="flex items-center gap-2"><ConnectionStatus /><ParticipantsCount /></div></header>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 bg-[#171d30] px-4 py-4 text-white sm:px-5"><div><p className="text-xs font-semibold uppercase tracking-[.08em] text-white/65">{t('live.session')}</p><h1 className="font-semibold">{liveSession.title}</h1><p className="text-sm text-white/70">{t('live.instructor', { name: liveSession.instructor_name })}</p></div><div className="flex flex-wrap items-center gap-2"><LiveRecordingPanel sessionUuid={sessionUuid} token={accessToken} isInstructor={joinConfig.is_instructor} sessionIsLive compact /><ConnectionStatus /><ParticipantsCount /></div></header>
       {mediaNotice && <div className="mentora-live-notice" role="status"><AlertTriangle size={18} className="mt-0.5 shrink-0" /><span>{mediaNotice}</span><button type="button" onClick={() => setMediaNotice(null)} className="ms-auto text-xs font-semibold underline underline-offset-2">{t('common.close')}</button></div>}
       <div className="p-2 md:p-3"><VideoConference /></div>
       <RoomAudioRenderer />
