@@ -44,11 +44,11 @@
     "help": "Pomoc",
     "help_menu": {
       "documentation": "Dokumentacja",
-      "website": "Strona LearnHouse",
+      "website": "Strona Mentora",
       "discord": "Discord",
       "report_feedback": "Zgłoś problem lub opinię",
       "feedback_title": "Wyślij Opinię",
-      "feedback_description": "Pomóż nam ulepszyć LearnHouse, dzieląc się swoimi przemyśleniami, zgłaszając błędy lub sugerując nowe funkcje.",
+      "feedback_description": "Pomóż nam ulepszyć Mentora, dzieląc się swoimi przemyśleniami, zgłaszając błędy lub sugerując nowe funkcje.",
       "feedback_placeholder": "Powiedz nam, co myślisz...",
       "feedback_success": "Dziękujemy za opinię!",
       "send_feedback": "Wyślij Opinię",
@@ -215,7 +215,7 @@
     "organizations": "Organizacje",
     "billing": "Płatności",
     "create_organization": "Utwórz organizację",
-    "copyright": "© {{year}} LearnHouse, Inc.",
+    "copyright": "© {{year}} Mentora, Inc.",
     "delete_organization_error": "Nie udało się usunąć tej organizacji. Spróbuj ponownie.",
     "org_actions": "Działania organizacji",
     "manage_upgrade": "Zarządzaj / Ulepsz",
@@ -371,11 +371,11 @@
     "privacy_policy": "Politykę prywatności",
     "image_title_forgot": "Zresetuj hasło.",
     "image_subtitle_forgot": "Pomożemy Ci błyskawicznie wrócić do Twojego konta.",
-    "image_title_login": "Witaj ponownie w LearnHouse.",
+    "image_title_login": "Witaj ponownie w Mentora.",
     "image_subtitle_login": "Kontynuuj od miejsca, w którym skończyłeś — Twoje kursy, kursanci i narzędzia czekają.",
     "image_title_reset": "Już prawie gotowe.",
     "image_subtitle_reset": "Utwórz silne hasło, aby zabezpieczyć swoje konto.",
-    "image_title_signup": "Zacznij uczyć z LearnHouse.",
+    "image_title_signup": "Zacznij uczyć z Mentora.",
     "image_subtitle_signup": "Utwórz konto i uruchom swój pierwszy kurs w kilka minut.",
     "image_title_verify": "Zweryfikuj swój adres e-mail.",
     "image_subtitle_verify": "Jeden szybki krok, aby zabezpieczyć konto i zacząć.",
@@ -576,14 +576,14 @@
     "import": {
       "scorm_package": "Pakiet SCORM",
       "scorm_description": "Importuj pakiety SCORM 1.2 lub SCORM 2004",
-      "learnhouse_courses": "Kursy LearnHouse",
-      "learnhouse_description": "Importuj kursy wyeksportowane z LearnHouse",
+      "learnhouse_courses": "Kursy Mentora",
+      "learnhouse_description": "Importuj kursy wyeksportowane z Mentora",
       "upload_package": "Prześlij Pakiet",
       "configure": "Konfiguruj",
       "complete": "Zakończono",
       "click_to_upload": "Kliknij, aby przesłać lub przeciągnij i upuść",
-      "learnhouse_format": "Eksport kursu LearnHouse (.zip)",
-      "learnhouse_info": "Prześlij pakiet eksportu kursów LearnHouse (.zip). Będziesz mógł wybrać, które kursy zaimportować i skonfigurować opcje importu.",
+      "learnhouse_format": "Eksport kursu Mentora (.zip)",
+      "learnhouse_info": "Prześlij pakiet eksportu kursów Mentora (.zip). Będziesz mógł wybrać, które kursy zaimportować i skonfigurować opcje importu.",
       "analyze_package": "Analizuj Pakiet",
       "ready_to_analyze": "Gotowy do analizy",
       "invalid_file_format": "Prześlij plik .zip",
@@ -1456,7 +1456,7 @@
           "description": "Skonfiguruj swoje ustawienia osobiste, hasła i e-mail"
         }
       },
-      "learnhouse_university": "Uniwersytet LearnHouse",
+      "learnhouse_university": "Uniwersytet Mentora",
       "welcome_back": "Witaj ponownie",
       "plan": "plan",
       "create_course": "Utwórz kurs",
@@ -1513,8 +1513,8 @@
       "import_course": "Importuj kurs",
       "import_scorm": "Importuj Pakiet SCORM",
       "import_scorm_description": "Importuj pakiet SCORM, aby utworzyć nowy kurs",
-      "import_learnhouse": "Importuj Kursy LearnHouse",
-      "import_learnhouse_description": "Importuj kursy z pakietu eksportu LearnHouse",
+      "import_learnhouse": "Importuj Kursy Mentora",
+      "import_learnhouse_description": "Importuj kursy z pakietu eksportu Mentora",
       "import_select_type": "Wybierz typ pakietu, który chcesz zaimportować",
       "no_courses": "Brak kursów",
       "create_course_placeholder": "Utwórz kurs, aby dodać zawartość",
@@ -2353,8 +2353,8 @@
         "label_placeholder": "Wybierz etykietę organizacji",
         "about": "O organizacji",
         "about_placeholder": "Szczegółowy opis Twojej organizacji",
-        "showcase_explore": "Pokaż w LearnHouse Explore",
-        "showcase_description": "Udostępnij kursy i treści swojej organizacji społeczności LearnHouse. Włącz to, aby pomóc uczniom znaleźć wartościowe zasoby edukacyjne.",
+        "showcase_explore": "Pokaż w Mentora Explore",
+        "showcase_description": "Udostępnij kursy i treści swojej organizacji społeczności Mentora. Włącz to, aby pomóc uczniom znaleźć wartościowe zasoby edukacyjne.",
         "save_changes": "Zapisz zmiany",
         "saving": "Zapisywanie...",
         "update_success": "Informacje o organizacji zostały zaktualizowane",
@@ -2365,9 +2365,9 @@
         "footer_text_desc": "Niestandardowy tekst wyświetlany na dole stron Twojej organizacji",
         "default_language": "Język domyślny",
         "default_language_desc": "Język, który nowi odwiedzający widzą domyślnie i którego używają e-maile wysyłane w imieniu tej organizacji. Członkowie nadal mogą zmienić własny język interfejsu.",
-        "watermark_desc": "Pokaż znak wodny LearnHouse na stronach organizacji",
+        "watermark_desc": "Pokaż znak wodny Mentora na stronach organizacji",
         "watermark_free_plan": "Znak wodny jest zawsze widoczny w planie darmowym",
-        "watermark_label": "Znak wodny \"Made with LearnHouse\"",
+        "watermark_label": "Znak wodny \"Made with Mentora\"",
         "watermark_ee": "Ukryte przez licencję Enterprise Edition"
       },
       "images": {
@@ -4824,10 +4824,10 @@
       },
       "teach_the_world": {
         "title": "Ucz się i rozwijaj",
-        "description": "Zasoby, które pomogą Ci w pełni wykorzystać LearnHouse.",
+        "description": "Zasoby, które pomogą Ci w pełni wykorzystać Mentora.",
         "classroom": "Klasa",
         "classroom_desc": "Naucz się rozwijać i zarządzać swoimi kursami",
-        "university": "Uniwersytet LearnHouse",
+        "university": "Uniwersytet Mentora",
         "university_desc": "Przewodniki, wskazówki i najlepsze praktyki"
       },
       "add_content": {
@@ -4857,7 +4857,7 @@
       }
     },
     "welcome": {
-      "title": "Witaj w LearnHouse",
+      "title": "Witaj w Mentora",
       "subtitle": "Twórz kursy, zapraszaj uczniów i dziel się wiedzą ze światem.",
       "get_started": "Rozpocznij",
       "features_title": "Wszystko, czego potrzebujesz",
@@ -5157,7 +5157,7 @@
   "embed": {
     "not_supported_description": "Ten typ aktywności wymaga uwierzytelniania i nie może być osadzony.",
     "not_supported_title": "Ta aktywność nie jest obsługiwana",
-    "powered_by": "Powered by LearnHouse",
+    "powered_by": "Powered by Mentora",
     "visit_activity": "Odwiedź stronę aktywności"
   },
   "migration": {
@@ -5662,7 +5662,7 @@
         "title": "Chcesz przetestować?",
         "body": "Przejdź na",
         "link": "stronę dla deweloperów",
-        "suffix": "aby wypróbować LearnHouse."
+        "suffix": "aby wypróbować Mentora."
       },
       "validation": {
         "required": "Wymagane",

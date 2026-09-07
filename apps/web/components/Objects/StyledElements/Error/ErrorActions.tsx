@@ -1,5 +1,5 @@
 'use client'
-import { getPlatformUrl, getUriWithoutOrg } from '@services/config/config'
+import { getUriWithoutOrg } from '@services/config/config'
 import { signOut } from '@components/Contexts/AuthContext'
 import { openFeedbackDialog, isReportingAvailable } from '@lib/errors/report'
 import type { ResolutionKind } from '@lib/errors/types'
@@ -100,7 +100,6 @@ export default function ErrorActions({ resolutions, reset, eventId, loginNext }:
   const loginHref = loginNext
     ? `/login?next=${encodeURIComponent(loginNext)}`
     : '/login'
-  const supportHref = getPlatformUrl('/contact') || 'mailto:support@learnhouse.io'
 
   return (
     <div className="flex flex-wrap justify-center gap-3">
@@ -138,10 +137,7 @@ export default function ErrorActions({ resolutions, reset, eventId, loginNext }:
                 label="Report this problem" icon={<MessageSquareWarning size={16} />} />
             )
           case 'contact_support':
-            return (
-              <ActionButton key={kind} href={supportHref} variant="ghost" label="Contact support"
-                icon={<LifeBuoy size={16} />} />
-            )
+            return null
           case 'wait':
           default:
             return null

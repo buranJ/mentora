@@ -169,7 +169,7 @@ function EmbedActivityClient({ activityId, courseuuid, orgslug, bgcolor }: Embed
           <div className="mb-6">
             <Image
               src="/learnhouse_bigicon.png"
-              alt="LearnHouse"
+              alt="Mentora"
               width={64}
               height={64}
               className="mx-auto"
@@ -278,7 +278,7 @@ function PoweredByBadge({ activityUrl }: { activityUrl: string }) {
       >
         <Image
           src="/lrn.svg"
-          alt="LearnHouse"
+          alt="Mentora"
           width={20}
           height={20}
         />

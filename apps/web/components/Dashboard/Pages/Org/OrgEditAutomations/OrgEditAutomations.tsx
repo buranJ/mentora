@@ -368,7 +368,7 @@ const OrgEditAutomations: React.FC = () => {
                 )}
               </div>
               <p className="text-gray-500 text-xs mt-0.5">
-                Connect LearnHouse to thousands of apps without writing code.
+                Connect Mentora to thousands of apps without writing code.
               </p>
             </div>
             <div className="flex items-center gap-3 flex-shrink-0">
@@ -379,20 +379,6 @@ const OrgEditAutomations: React.FC = () => {
                 className="text-gray-500 hover:text-gray-700 text-xs"
               >
                 Manage Zaps
-              </a>
-              <a
-                href="https://zapier.com/apps/learnhouse/integrations"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="border-gray-200 text-gray-700 hover:bg-gray-50"
-                >
-                  Connect
-                  <ExternalLink size={12} className="ms-1.5" />
-                </Button>
               </a>
             </div>
           </div>

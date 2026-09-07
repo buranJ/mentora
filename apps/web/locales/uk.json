@@ -47,11 +47,11 @@
     "help": "Довідка",
     "help_menu": {
       "documentation": "Документація",
-      "website": "Веб-сайт LearnHouse",
+      "website": "Веб-сайт Mentora",
       "discord": "Discord",
       "report_feedback": "Повідомити про проблему або залишити відгук",
       "feedback_title": "Надіслати відгук",
-      "feedback_description": "Допоможіть нам покращити LearnHouse: поділіться думками, повідомте про помилку або запропонуйте нову функцію.",
+      "feedback_description": "Допоможіть нам покращити Mentora: поділіться думками, повідомте про помилку або запропонуйте нову функцію.",
       "feedback_placeholder": "Розкажіть нам, що у вас на думці...",
       "feedback_success": "Дякуємо за відгук!",
       "send_feedback": "Надіслати відгук",
@@ -215,7 +215,7 @@
     "organizations": "Організації",
     "billing": "Платежі",
     "create_organization": "Створити організацію",
-    "copyright": "© {{year}} LearnHouse, Inc.",
+    "copyright": "© {{year}} Mentora, Inc.",
     "delete_organization_error": "Не вдалося видалити цю організацію. Спробуйте ще раз.",
     "org_actions": "Дії з організацією",
     "manage_upgrade": "Керувати / Покращити",
@@ -358,11 +358,11 @@
     "privacy_policy": "Політикою конфіденційності",
     "image_title_forgot": "Скиньте свій пароль.",
     "image_subtitle_forgot": "Ми допоможемо вам швидко повернутися до облікового запису.",
-    "image_title_login": "З поверненням до LearnHouse.",
+    "image_title_login": "З поверненням до Mentora.",
     "image_subtitle_login": "Продовжуйте з того місця, де зупинилися — ваші курси, студенти та інструменти чекають.",
     "image_title_reset": "Майже готово.",
     "image_subtitle_reset": "Створіть надійний пароль, щоб захистити свій обліковий запис.",
-    "image_title_signup": "Почніть навчати разом з LearnHouse.",
+    "image_title_signup": "Почніть навчати разом з Mentora.",
     "image_subtitle_signup": "Створіть обліковий запис і запустіть свій перший курс за лічені хвилини.",
     "image_title_verify": "Підтвердьте свою електронну пошту.",
     "image_subtitle_verify": "Один швидкий крок, щоб захистити обліковий запис і розпочати.",
@@ -541,14 +541,14 @@
     "import": {
       "scorm_package": "Пакет SCORM",
       "scorm_description": "Імпорт пакетів SCORM 1.2 або SCORM 2004",
-      "learnhouse_courses": "Курси LearnHouse",
-      "learnhouse_description": "Імпортуйте курси, експортовані з LearnHouse",
+      "learnhouse_courses": "Курси Mentora",
+      "learnhouse_description": "Імпортуйте курси, експортовані з Mentora",
       "upload_package": "Завантажити пакет",
       "configure": "Налаштувати",
       "complete": "Завершено",
       "click_to_upload": "Натисніть, щоб завантажити, або перетягніть",
-      "learnhouse_format": "Експорт курсу LearnHouse (.zip)",
-      "learnhouse_info": "Завантажте пакет експорту курсу LearnHouse (.zip). Ви зможете вибрати, які курси імпортувати, і налаштувати параметри імпорту.",
+      "learnhouse_format": "Експорт курсу Mentora (.zip)",
+      "learnhouse_info": "Завантажте пакет експорту курсу Mentora (.zip). Ви зможете вибрати, які курси імпортувати, і налаштувати параметри імпорту.",
       "analyze_package": "Проаналізувати пакет",
       "ready_to_analyze": "Готово до аналізу",
       "invalid_file_format": "Завантажте файл .zip",
@@ -1244,7 +1244,7 @@
     "not_supported_title": "Ця активність не підтримується",
     "not_supported_description": "Цей тип активності потребує автентифікації та не може бути вбудованим.",
     "visit_activity": "Відкрити сторінку активності",
-    "powered_by": "Працює на LearnHouse"
+    "powered_by": "Працює на Mentora"
   },
   "assignments": {
     "submit_assignment": "Надіслати завдання",
@@ -1693,7 +1693,7 @@
           "description": "Налаштуйте особисті налаштування, паролі, електронну пошту"
         }
       },
-      "learnhouse_university": "Університет LearnHouse",
+      "learnhouse_university": "Університет Mentora",
       "welcome_back": "Ласкаво просимо назад",
       "plan": "План",
       "create_course": "Створити курс",
@@ -1750,8 +1750,8 @@
       "import_course": "Курс імпорту",
       "import_scorm": "Імпорт SCORM",
       "import_scorm_description": "Імпортуйте пакет SCORM, щоб створити новий курс",
-      "import_learnhouse": "Імпортувати курс LearnHouse",
-      "import_learnhouse_description": "Імпорт курсу, експортованого з LearnHouse",
+      "import_learnhouse": "Імпортувати курс Mentora",
+      "import_learnhouse_description": "Імпорт курсу, експортованого з Mentora",
       "import_select_type": "Виберіть тип курсу для імпорту",
       "no_courses": "Курсів ще немає",
       "create_course_placeholder": "Створіть курс, щоб додати вміст",
@@ -2599,8 +2599,8 @@
         "footer_text_desc": "Спеціальний текст, який відображається внизу сторінок вашої організації",
         "default_language": "Мова за замовчуванням",
         "default_language_desc": "Мова, яку бачать нові відвідувачі за умовчанням, і мова, яка використовується для електронних листів, надісланих від імені цієї організації. Учасники можуть перемикати власну мову інтерфейсу користувача.",
-        "watermark_label": "Водяний знак \"Made with LearnHouse\".",
-        "watermark_desc": "Розмістіть фірмовий водяний знак LearnHouse на сторінках вашої організації",
+        "watermark_label": "Водяний знак \"Made with Mentora\".",
+        "watermark_desc": "Розмістіть фірмовий водяний знак Mentora на сторінках вашої організації",
         "watermark_free_plan": "Водяний знак завжди відображається на вільному плані",
         "watermark_ee": "Приховано вашою ліцензією Enterprise Edition"
       },
@@ -5094,10 +5094,10 @@
       },
       "teach_the_world": {
         "title": "Навчайтеся й розвивайтеся",
-        "description": "Ресурси, які допоможуть вам отримати максимум від LearnHouse.",
+        "description": "Ресурси, які допоможуть вам отримати максимум від Mentora.",
         "classroom": "Класна кімната",
         "classroom_desc": "Дізнайтеся, як розвивати та керувати своїми курсами",
-        "university": "Університет LearnHouse",
+        "university": "Університет Mentora",
         "university_desc": "Посібники, поради та найкращі практики"
       },
       "add_content": {
@@ -5127,7 +5127,7 @@
       }
     },
     "welcome": {
-      "title": "Ласкаво просимо до LearnHouse",
+      "title": "Ласкаво просимо до Mentora",
       "subtitle": "Створюйте курси, запрошуйте учнів і діліться знаннями зі світом.",
       "get_started": "Почати роботу",
       "features_title": "Усе, що вам потрібно",
@@ -5634,7 +5634,7 @@
         "title": "Хочете протестувати?",
         "body": "Перейдіть на",
         "link": "сторінку для розробників",
-        "suffix": "щоб спробувати LearnHouse."
+        "suffix": "щоб спробувати Mentora."
       },
       "validation": {
         "required": "Обов’язкове поле",

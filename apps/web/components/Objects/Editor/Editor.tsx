@@ -720,7 +720,7 @@ const EditorLearnHouseLogo = () => {
       >
         <Image
           src="/lrn.svg"
-          alt="LearnHouse"
+          alt="Mentora"
           width={14}
           height={14}
           className="invert"

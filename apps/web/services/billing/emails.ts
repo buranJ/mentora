@@ -64,7 +64,7 @@ export async function sendPurchaseCompleteMail(args: {
   await send(email, `Welcome to ${prettyPlan(plan)} 🎉`, {
     accentColor: planColor(plan),
     heading: "Payment received — you're all set!",
-    subtitle: `Your ${prettyPlan(plan)} plan is now active. Thanks for supporting LearnHouse.`,
+    subtitle: `Your ${prettyPlan(plan)} plan is now active. Thanks for supporting Mentora.`,
     card: {
       label: "Your plan",
       title: prettyPlan(plan),
