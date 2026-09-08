@@ -543,7 +543,12 @@ async def ensure_capcut_course(
                 name=f"Видео · {module['name'].split(' · ', 1)[1]}",
                 activity_type=ActivityTypeEnum.TYPE_VIDEO,
                 activity_sub_type=ActivitySubTypeEnum.SUBTYPE_VIDEO_YOUTUBE,
-                content={"uri": module["video"], "type": "youtube", "activity_uuid": video_uuid},
+                content={
+                    "uri": module["video"],
+                    "type": "youtube",
+                    "activity_uuid": video_uuid,
+                    "poster_url": f"/course-assets/capcut/{module_number:02d}.png",
+                },
                 details={"duration_minutes": 18, "autoplay": False, "muted": False},
                 published=True,
                 org_id=org.id,
@@ -559,7 +564,12 @@ async def ensure_capcut_course(
             video.name = f"Видео · {module['name'].split(' · ', 1)[1]}"
             video.activity_type = ActivityTypeEnum.TYPE_VIDEO
             video.activity_sub_type = ActivitySubTypeEnum.SUBTYPE_VIDEO_YOUTUBE
-            video.content = {"uri": module["video"], "type": "youtube", "activity_uuid": video_uuid}
+            video.content = {
+                "uri": module["video"],
+                "type": "youtube",
+                "activity_uuid": video_uuid,
+                "poster_url": f"/course-assets/capcut/{module_number:02d}.png",
+            }
             video.details = {"duration_minutes": 18, "autoplay": False, "muted": False}
             video.published = True
             video.update_date = timestamp

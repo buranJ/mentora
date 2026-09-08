@@ -23,6 +23,7 @@ interface VideoActivityProps {
     content: {
       filename?: string
       uri?: string
+      poster_url?: string
     }
     details?: VideoDetails
     extra_metadata?: {
@@ -53,13 +54,18 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
   const org = useOrg() as any
   const resolvedOrgUuid = orgUuid || org?.org_uuid
   const [videoId, setVideoId] = React.useState('')
+  const [isPlaying, setIsPlaying] = React.useState(false)
 
   React.useEffect(() => {
     if (activity?.content?.uri) {
       var getYouTubeID = require('get-youtube-id')
       setVideoId(getYouTubeID(activity.content.uri))
     }
-  }, [activity, org])
+  }, [activity?.content?.uri])
+
+  React.useEffect(() => {
+    setIsPlaying(false)
+  }, [activity?.activity_uuid])
 
   // Prefer adaptive HLS once transcoding is ready; otherwise fall back to the
   // (optimized) progressive MP4 so playback always works.
@@ -125,28 +131,48 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
           {activity.activity_sub_type === 'SUBTYPE_VIDEO_YOUTUBE' && (
             <div className="my-0 sm:my-3 md:my-5 w-full">
               <div className="relative w-full aspect-video sm:rounded-lg overflow-hidden ring-0 sm:ring-1 sm:ring-gray-200/10 sm:dark:ring-gray-700/20 shadow-none">
-                <YouTube
-                  className="w-full h-full"
-                  opts={{
-                    width: '100%',
-                    height: '100%',
-                    playerVars: {
-                      autoplay: activity.details?.autoplay ? 1 : 0,
-                      mute: activity.details?.muted ? 1 : 0,
-                      start: activity.details?.startTime || 0,
-                      end: activity.details?.endTime || undefined,
-                      controls: 1,
-                      modestbranding: 1,
-                      rel: 0
-                    },
-                  }}
-                  videoId={videoId}
-                  onReady={(event) => {
-                    if (activity.details?.startTime) {
-                      event.target.seekTo(activity.details.startTime, true)
-                    }
-                  }}
-                />
+                {activity.content.poster_url && !isPlaying ? (
+                  <button
+                    type="button"
+                    aria-label="Воспроизвести видео"
+                    onClick={() => setIsPlaying(true)}
+                    className="group relative block h-full w-full bg-black"
+                  >
+                    <img
+                      src={activity.content.poster_url}
+                      alt=""
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/10 transition-colors group-hover:bg-black/20">
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 pl-1 shadow-xl transition-transform group-hover:scale-105">
+                        <span className="h-0 w-0 border-y-[12px] border-l-[19px] border-y-transparent border-l-black" />
+                      </span>
+                    </span>
+                  </button>
+                ) : (
+                  <YouTube
+                    className="w-full h-full"
+                    opts={{
+                      width: '100%',
+                      height: '100%',
+                      playerVars: {
+                        autoplay: isPlaying || activity.details?.autoplay ? 1 : 0,
+                        mute: activity.details?.muted ? 1 : 0,
+                        start: activity.details?.startTime || 0,
+                        end: activity.details?.endTime || undefined,
+                        controls: 1,
+                        modestbranding: 1,
+                        rel: 0
+                      },
+                    }}
+                    videoId={videoId}
+                    onReady={(event) => {
+                      if (activity.details?.startTime) {
+                        event.target.seekTo(activity.details.startTime, true)
+                      }
+                    }}
+                  />
+                )}
               </div>
             </div>
           )}
