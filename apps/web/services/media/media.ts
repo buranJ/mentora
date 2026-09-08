@@ -123,6 +123,9 @@ export function getCourseThumbnailMediaDirectory(
   courseUUID: string,
   fileId: string
 ) {
+  // Development/demo courses may deliberately use a checked-in public asset.
+  // Keep uploaded thumbnails on the configured media backend as before.
+  if (fileId.startsWith('/')) return fileId
   let uri = `${getMediaUrl()}content/orgs/${orgUUID}/courses/${courseUUID}/thumbnails/${fileId}`
   return uri
 }

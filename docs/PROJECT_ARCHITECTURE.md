@@ -57,15 +57,16 @@ cd apps/api
 uv run python scripts/seed_mentora_dev.py --confirm-development --reset-demo-passwords
 ```
 
-The command is idempotent and creates three published courses, two instructors,
-three students, three modules per course, and two lessons per module. Its
-development-only password is `MentoraDevOnly!2026`.
+The command is idempotent and creates four published courses, three instructors,
+and three students. The CapCut course contains six modules with a video,
+illustrated lesson, and assignment in each module. Its development-only password
+is `MentoraDevOnly!2026`.
 
 Development accounts are `admin@school.dev`, `irina.instructor@school.dev`,
-`denis.instructor@school.dev`, and `anna.student@school.dev` (plus two more
-students). They use that development-only password. The seed also sets the
-default organization's locale to Russian and updates its own demo data; it
-does not delete user data.
+`denis.instructor@school.dev`, `zhibek.instructor@school.dev`, and
+`anna.student@school.dev` (plus two more students). They use that
+development-only password. The seed also sets the default organization's locale
+to Russian and updates its own demo data; it does not delete user data.
 
 The explicit reset flag also repairs older local demo password hashes and clears
 demo-account login lockouts. It is accepted only together with the script's

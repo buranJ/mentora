@@ -51,6 +51,7 @@ from src.db.trails import Trail
 from src.db.trail_runs import TrailRun, StatusEnum
 from src.db.trail_steps import TrailStep
 from src.security.security import security_hash_password
+from src.services.demo.content import compile_document
 
 
 DEV_PASSWORD = "MentoraDevOnly!2026"
@@ -96,6 +97,7 @@ COURSES = (
 INSTRUCTORS = (
     ("irina.instructor@school.dev", "irina-instructor", "Ирина", "Соколова"),
     ("denis.instructor@school.dev", "denis-instructor", "Денис", "Орлов"),
+    ("zhibek.instructor@school.dev", "zhibek-instructor", "Жибек", ""),
 )
 
 STUDENTS = (
@@ -103,6 +105,101 @@ STUDENTS = (
     ("mikhail.student@school.dev", "mikhail-student", "Михаил", "Петров"),
     ("olga.student@school.dev", "olga-student", "Ольга", "Смирнова"),
 )
+
+CAPCUT_COURSE = {
+    "slug": "capcut-mobile-editing",
+    "name": "Монтаж в CapCut: от первого кадра до готового ролика",
+    "description": (
+        "Практический курс Жибек по мобильному монтажу: от настройки проекта "
+        "и чистой склейки до цветокоррекции, звука и экспорта без потери качества."
+    ),
+    "modules": (
+        {
+            "name": "01 · Основные функции CapCut",
+            "intro": (
+                "Модуль-фундамент: после него вы сможете на одном телефоне провести "
+                "ролик от импорта до экспорта и не потерять качество по дороге."
+            ),
+            "topics": (
+                "Проект и формат — 9:16 для рилсов, 16:9 для YouTube и выбор формата до монтажа.",
+                "Таймлайн — обрезка, разделение, порядок кадров, скорость и фризы.",
+                "Звук — музыка, озвучка, громкость по слоям, автосубтитры и их вычитка.",
+                "Текст и стикеры — читаемый шрифт и безопасная зона интерфейса соцсети.",
+                "Экспорт — разрешение, FPS и битрейт без «мыла» после загрузки.",
+            ),
+            "homework": "Соберите базовый ролик на 40 секунд из 10 кадров и экспортируйте его в форматах 9:16 и 16:9.",
+            "video": "https://www.youtube.com/watch?v=lKC4f1hJ5h0",
+        },
+        {
+            "name": "02 · Цветокоррекция",
+            "intro": "Учимся делать картинку цельной, выразительной и ровной по цвету во всех кадрах.",
+            "topics": (
+                "База — экспозиция, контраст, тени и света в правильном порядке.",
+                "Баланс белого — убираем желтизну с лица и синеву от окна.",
+                "Кожа — оттенок лица как главный ориентир, HSL и выборочный цвет.",
+                "Пресеты и фильтры — где они уместны и почему 100% интенсивности почти всегда много.",
+                "Единый цвет — перенос настроек на все кадры без заметного «мигания» на склейках.",
+            ),
+            "homework": "Подготовьте один кадр «до/после», затем примените тот же приём ко всем кадрам ролика.",
+            "video": "https://www.youtube.com/watch?v=HooGD_qGGKQ",
+        },
+        {
+            "name": "03 · Основы склейки",
+            "intro": "Разбираем ритм монтажа: где резать, чтобы удержать внимание и сохранить естественную речь.",
+            "topics": (
+                "Длина кадра — ритм ролика, первые три секунды и осмысленные паузы.",
+                "Точка реза — монтаж по движению и действию, а не по случайной паузе.",
+                "J- и L-склейки — звук начинается раньше или заканчивается позже изображения.",
+                "Говорящая голова — jump cut, перебивки, чистка слов-паразитов и вдохов.",
+                "Переходы — почему в большинстве сцен достаточно аккуратной прямой склейки.",
+            ),
+            "homework": "Пересоберите один материал в двух версиях: динамичной и спокойной.",
+            "video": "https://www.youtube.com/watch?v=gDIEdxnPFBg",
+        },
+        {
+            "name": "04 · Мои фишки в CapCut",
+            "intro": "Набор приёмов Жибек, которые ускоряют монтаж и делают результат визуально дороже.",
+            "topics": (
+                "Шаблон проекта — готовые настройки, шрифты и музыка вместо старта с нуля.",
+                "Keyframes — плавный зум, движение текста и оживление статичного кадра.",
+                "Маски — клонирование, локальная замена фона и аккуратные вырезы.",
+                "Скорость и фризы — рампа скорости под бит и стоп-кадр как акцент.",
+                "Работа группами — перенос эффектов сразу на несколько клипов.",
+                "Мелочи — чистка автосубтитров, привязка к сетке и дубли вместо переделок.",
+            ),
+            "homework": "Соберите собственный шаблон проекта и примените в коротком ролике keyframe, маску и один акцент скоростью.",
+            "video": "https://www.youtube.com/watch?v=TO9F6U1YhQc",
+        },
+        {
+            "name": "05 · Система моей обработки",
+            "intro": "Выстраиваем повторяемый конвейер монтажа, чтобы каждый ролик не ощущался как первый.",
+            "topics": (
+                "Сборка — черновая нарезка по смыслу без эффектов.",
+                "Цвет — общая коррекция и обязательная проверка на телефоне.",
+                "Звук — уровни, музыка по смыслу и вычитанные субтитры.",
+                "Экспорт и проверка — тестовая загрузка и финальный просмотр.",
+                "Правило одного прохода — цвет только после полной сборки ролика.",
+                "Чек-лист — финальная проверка перед публикацией без лишних переделок.",
+            ),
+            "homework": "Пройдите все четыре шага по чек-листу на своём материале и засеките время.",
+            "video": "https://www.youtube.com/watch?v=HooGD_qGGKQ",
+        },
+        {
+            "name": "06 · Монтаж видео со штатива",
+            "intro": "Превращаем один длинный статичный дубль с телефона в динамичный короткий ролик.",
+            "topics": (
+                "Съёмка с запасом — оставляем пространство для кадрирования на монтаже.",
+                "Кадрирование в кадре — общий, средний и крупный планы из одного дубля.",
+                "Ритм статики — монтаж монолога без ощущения длинной лекции.",
+                "Перебивки — пять–семь коротких кадров, закрывающих склейки.",
+                "Речь — чистка вдохов и пауз без заметного рывка головы.",
+                "Внимание зрителя — текст, зумы и движение как замена смене плана.",
+            ),
+            "homework": "Снимите двухминутный дубль и соберите ролик на 40 секунд минимум с тремя крупностями.",
+            "video": "https://www.youtube.com/watch?v=lKC4f1hJ5h0",
+        },
+    ),
+}
 
 
 def now() -> str:
@@ -270,6 +367,246 @@ async def ensure_course(session, *, org_id: int, instructor: User, spec: tuple) 
                 session.add(activity)
 
 
+def capcut_lesson_document(module_number: int, module: dict) -> dict:
+    document = compile_document([
+        f"h2:{module['name']}",
+        f"p:{module['intro']}",
+        {"info": "Сначала посмотрите видео, затем пройдите конспект по пунктам и выполните практику."},
+        "h3:Что разберём",
+        {"ul": list(module["topics"])},
+        "h3:Практика",
+        {"p": module["homework"]},
+        {"warn": "Перед сдачей посмотрите экспортированный ролик на телефоне целиком — со звуком и без ускорения."},
+    ])
+    document["content"].insert(0, {
+        "type": "blockImage",
+        "attrs": {
+            "blockObject": None,
+            "size": {"width": 960},
+            "alignment": "center",
+            "unsplash_url": f"/course-assets/capcut/{module_number:02d}.png",
+            "unsplash_photographer_name": "",
+            "unsplash_photographer_url": "",
+            "unsplash_photo_url": "",
+        },
+    })
+    return document
+
+
+async def ensure_chapter_activity_link(
+    session, *, chapter: Chapter, activity: Activity, course: Course, org_id: int, order: int,
+) -> None:
+    link = (await session.exec(select(ChapterActivity).where(
+        ChapterActivity.chapter_id == chapter.id,
+        ChapterActivity.activity_id == activity.id,
+    ))).first()
+    if link is None:
+        session.add(ChapterActivity(
+            chapter_id=chapter.id, activity_id=activity.id, course_id=course.id,
+            org_id=org_id, order=order, creation_date=now(), update_date=now(),
+        ))
+    elif link.order != order:
+        link.order = order
+        link.update_date = now()
+        session.add(link)
+
+
+async def ensure_capcut_course(
+    session, *, org: Organization, instructor: User,
+) -> Course:
+    slug = CAPCUT_COURSE["slug"]
+    course_uuid = f"course_mentora_{slug}"
+    course = (await session.exec(select(Course).where(
+        Course.course_uuid == course_uuid
+    ))).first()
+    timestamp = now()
+    if course is None:
+        course = Course(
+            name=CAPCUT_COURSE["name"],
+            description=CAPCUT_COURSE["description"],
+            about=(
+                "Шесть последовательных модулей для тех, кто снимает и монтирует на телефон. "
+                "Каждый модуль соединяет короткую теорию, видеоразбор и практическое задание."
+            ),
+            learnings=(
+                "Собрать ролик с нуля; выровнять цвет и звук; управлять ритмом склеек; "
+                "работать с keyframes и масками; экспортировать видео без потери качества."
+            ),
+            tags="capcut,видеомонтаж,мобильный монтаж,рилс",
+            public=True,
+            published=True,
+            open_to_contributors=False,
+            thumbnail_type=ThumbnailType.IMAGE,
+            thumbnail_image="",
+            thumbnail_video="",
+            org_id=org.id,
+            course_uuid=course_uuid,
+            creation_date=timestamp,
+            update_date=timestamp,
+            seo={
+                "title": "Монтаж в CapCut — практический курс Жибек",
+                "description": CAPCUT_COURSE["description"],
+                "keywords": "CapCut, мобильный монтаж, монтаж видео, рилс",
+                "robots_noindex": False,
+                "robots_nofollow": False,
+                "enable_jsonld": True,
+            },
+        )
+        session.add(course)
+        await session.flush()
+    else:
+        course.name = CAPCUT_COURSE["name"]
+        course.description = CAPCUT_COURSE["description"]
+        course.about = (
+            "Шесть последовательных модулей для тех, кто снимает и монтирует на телефон. "
+            "Каждый модуль соединяет короткую теорию, видеоразбор и практическое задание."
+        )
+        course.learnings = (
+            "Собрать ролик с нуля; выровнять цвет и звук; управлять ритмом склеек; "
+            "работать с keyframes и масками; экспортировать видео без потери качества."
+        )
+        course.tags = "capcut,видеомонтаж,мобильный монтаж,рилс"
+        course.public = True
+        course.published = True
+        course.update_date = timestamp
+        session.add(course)
+
+    author = (await session.exec(select(ResourceAuthor).where(
+        ResourceAuthor.resource_uuid == course.course_uuid,
+        ResourceAuthor.user_id == instructor.id,
+    ))).first()
+    if author is None:
+        session.add(ResourceAuthor(
+            resource_uuid=course.course_uuid,
+            user_id=instructor.id,
+            authorship=ResourceAuthorshipEnum.CREATOR,
+            authorship_status=ResourceAuthorshipStatusEnum.ACTIVE,
+            creation_date=timestamp,
+            update_date=timestamp,
+        ))
+
+    cover_path = Path(__file__).resolve().parents[2] / "web/public/course-assets/capcut/01.png"
+    if not cover_path.exists():
+        raise RuntimeError(f"CapCut course cover is missing: {cover_path}")
+    course.thumbnail_image = "/course-assets/capcut/01.png"
+    session.add(course)
+
+    for module_number, module in enumerate(CAPCUT_COURSE["modules"], start=1):
+        chapter_uuid = f"chapter_mentora_{slug}_{module_number}"
+        chapter = (await session.exec(select(Chapter).where(
+            Chapter.chapter_uuid == chapter_uuid
+        ))).first()
+        if chapter is None:
+            chapter = Chapter(
+                name=module["name"],
+                description=module["intro"],
+                thumbnail_image=f"/course-assets/capcut/{module_number:02d}.png",
+                org_id=org.id,
+                course_id=course.id,
+                chapter_uuid=chapter_uuid,
+                creation_date=timestamp,
+                update_date=timestamp,
+            )
+            session.add(chapter)
+            await session.flush()
+        else:
+            chapter.name = module["name"]
+            chapter.description = module["intro"]
+            chapter.thumbnail_image = f"/course-assets/capcut/{module_number:02d}.png"
+            chapter.update_date = timestamp
+            session.add(chapter)
+
+        course_chapter = (await session.exec(select(CourseChapter).where(
+            CourseChapter.course_id == course.id,
+            CourseChapter.chapter_id == chapter.id,
+        ))).first()
+        if course_chapter is None:
+            session.add(CourseChapter(
+                course_id=course.id,
+                chapter_id=chapter.id,
+                org_id=org.id,
+                order=module_number,
+                creation_date=timestamp,
+                update_date=timestamp,
+            ))
+        elif course_chapter.order != module_number:
+            course_chapter.order = module_number
+            course_chapter.update_date = timestamp
+            session.add(course_chapter)
+
+        video_uuid = f"activity_mentora_{slug}_{module_number}_video"
+        video = (await session.exec(select(Activity).where(
+            Activity.activity_uuid == video_uuid
+        ))).first()
+        if video is None:
+            video = Activity(
+                name=f"Видео · {module['name'].split(' · ', 1)[1]}",
+                activity_type=ActivityTypeEnum.TYPE_VIDEO,
+                activity_sub_type=ActivitySubTypeEnum.SUBTYPE_VIDEO_YOUTUBE,
+                content={"uri": module["video"], "type": "youtube", "activity_uuid": video_uuid},
+                details={"duration_minutes": 18, "autoplay": False, "muted": False},
+                published=True,
+                org_id=org.id,
+                course_id=course.id,
+                activity_uuid=video_uuid,
+                creation_date=timestamp,
+                update_date=timestamp,
+                last_modified_by_id=instructor.id,
+            )
+            session.add(video)
+            await session.flush()
+        else:
+            video.name = f"Видео · {module['name'].split(' · ', 1)[1]}"
+            video.activity_type = ActivityTypeEnum.TYPE_VIDEO
+            video.activity_sub_type = ActivitySubTypeEnum.SUBTYPE_VIDEO_YOUTUBE
+            video.content = {"uri": module["video"], "type": "youtube", "activity_uuid": video_uuid}
+            video.details = {"duration_minutes": 18, "autoplay": False, "muted": False}
+            video.published = True
+            video.update_date = timestamp
+            video.last_modified_by_id = instructor.id
+            session.add(video)
+        await ensure_chapter_activity_link(
+            session, chapter=chapter, activity=video, course=course, org_id=org.id, order=1
+        )
+
+        lesson_uuid = f"activity_mentora_{slug}_{module_number}_guide"
+        lesson = (await session.exec(select(Activity).where(
+            Activity.activity_uuid == lesson_uuid
+        ))).first()
+        if lesson is None:
+            lesson = Activity(
+                name=f"Конспект · {module['name'].split(' · ', 1)[1]}",
+                activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+                activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
+                content=capcut_lesson_document(module_number, module),
+                details={"duration_minutes": 12},
+                published=True,
+                org_id=org.id,
+                course_id=course.id,
+                activity_uuid=lesson_uuid,
+                creation_date=timestamp,
+                update_date=timestamp,
+                last_modified_by_id=instructor.id,
+            )
+            session.add(lesson)
+            await session.flush()
+        else:
+            lesson.name = f"Конспект · {module['name'].split(' · ', 1)[1]}"
+            lesson.activity_type = ActivityTypeEnum.TYPE_DYNAMIC
+            lesson.activity_sub_type = ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE
+            lesson.content = capcut_lesson_document(module_number, module)
+            lesson.details = {"duration_minutes": 12}
+            lesson.published = True
+            lesson.update_date = timestamp
+            lesson.last_modified_by_id = instructor.id
+            session.add(lesson)
+        await ensure_chapter_activity_link(
+            session, chapter=chapter, activity=lesson, course=course, org_id=org.id, order=2
+        )
+
+    return course
+
+
 async def ensure_demo_assignment(
     session,
     *,
@@ -280,19 +617,21 @@ async def ensure_demo_assignment(
     due_in_days: int,
     student: User,
     state: str,
+    chapter_order: int = 1,
+    activity_suffix: str = "homework",
 ) -> None:
     """Create one stable Community assignment for local browser verification."""
     course = (await session.exec(select(Course).where(
         Course.course_uuid == f"course_mentora_{course_slug}"
     ))).first()
     chapter = (await session.exec(select(Chapter).where(
-        Chapter.chapter_uuid == f"chapter_mentora_{course_slug}_1"
+        Chapter.chapter_uuid == f"chapter_mentora_{course_slug}_{chapter_order}"
     ))).first()
     if course is None or chapter is None:
         raise RuntimeError(f"Demo course structure is missing for {course_slug}")
 
     timestamp = now()
-    activity_uuid = f"activity_mentora_{course_slug}_homework"
+    activity_uuid = f"activity_mentora_{course_slug}_{activity_suffix}"
     activity = (await session.exec(select(Activity).where(
         Activity.activity_uuid == activity_uuid
     ))).first()
@@ -317,7 +656,7 @@ async def ensure_demo_assignment(
         activity.update_date = timestamp
         session.add(activity)
 
-    assignment_uuid = f"assignment_mentora_{course_slug}_homework"
+    assignment_uuid = f"assignment_mentora_{course_slug}_{activity_suffix}"
     assignment = (await session.exec(select(Assignment).where(
         Assignment.assignment_uuid == assignment_uuid
     ))).first()
@@ -381,7 +720,7 @@ async def ensure_demo_assignment(
             user_id=student.id, creation_date=timestamp, update_date=timestamp,
         ))
 
-    task_uuid = f"assignmenttask_mentora_{course_slug}_homework"
+    task_uuid = f"assignmenttask_mentora_{course_slug}_{activity_suffix}"
     task = (await session.exec(select(AssignmentTask).where(
         AssignmentTask.assignment_task_uuid == task_uuid
     ))).first()
@@ -406,7 +745,7 @@ async def ensure_demo_assignment(
     ))).first()
     if task_submission is None:
         task_submission = AssignmentTaskSubmission(
-            assignment_task_submission_uuid=f"assignmenttasksubmission_mentora_{course_slug}_{student.id}",
+            assignment_task_submission_uuid=f"assignmenttasksubmission_mentora_{course_slug}_{activity_suffix}_{student.id}",
             task_submission={"answer": "Решение подготовлено и проверено на локальном примере."},
             grade=85 if state == "graded" else 0,
             task_submission_grade_feedback="Хорошая структура решения." if state == "graded" else "",
@@ -424,7 +763,7 @@ async def ensure_demo_assignment(
     ))).first()
     if user_submission is None:
         user_submission = AssignmentUserSubmission(
-            assignmentusersubmission_uuid=f"assignmentusersubmission_mentora_{course_slug}_{student.id}",
+            assignmentusersubmission_uuid=f"assignmentusersubmission_mentora_{course_slug}_{activity_suffix}_{student.id}",
             submission_status=(AssignmentUserSubmissionStatus.GRADED if state == "graded" else AssignmentUserSubmissionStatus.SUBMITTED),
             grade=85 if state == "graded" else 0,
             overall_feedback="Решение принято. Обратите внимание на обработку ошибок." if state == "graded" else None,
@@ -517,6 +856,7 @@ async def seed(*, reset_demo_passwords: bool = False) -> None:
             ))
         for spec in COURSES:
             await ensure_course(session, org_id=org.id, instructor=instructors[spec[3]], spec=spec)
+        await ensure_capcut_course(session, org=org, instructor=instructors[2])
         await session.flush()
         await ensure_demo_assignment(
             session, org_id=org.id, course_slug="python-backend",
@@ -536,9 +876,22 @@ async def seed(*, reset_demo_passwords: bool = False) -> None:
             instructions="Оцените пользу, риски и критерии успеха выбранного сценария автоматизации.",
             due_in_days=21, student=students[0], state="graded",
         )
+        for module_number, module in enumerate(CAPCUT_COURSE["modules"], start=1):
+            await ensure_demo_assignment(
+                session,
+                org_id=org.id,
+                course_slug=CAPCUT_COURSE["slug"],
+                title=f"Практика · {module['name'].split(' · ', 1)[1]}",
+                instructions=module["homework"],
+                due_in_days=7 + module_number * 3,
+                student=students[0],
+                state="todo",
+                chapter_order=module_number,
+                activity_suffix=f"module-{module_number}-homework",
+            )
         await session.commit()
 
-    print("Mentora development seed is ready: 3 courses, 2 instructors, 3 students, 3 assignments.")
+    print("Mentora development seed is ready: 4 courses, 3 instructors, 3 students, 9 assignments.")
 
 
 if __name__ == "__main__":
