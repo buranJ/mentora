@@ -56,7 +56,7 @@ function LandingClassic({ courses, orgslug, org_id }: LandingClassicProps) {
               </Link>
             </AuthenticatedClientElement>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="mentora-course-grid">
             {displayedCourses.map((course: any) => (
               <div key={course.course_uuid} className="flex">
                 <CourseThumbnail course={course} orgslug={orgslug} />

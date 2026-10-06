@@ -221,7 +221,7 @@ function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isS
             prefetch={false}
             href={courseLink}
             onClick={handleCardOpen}
-            className="text-base font-bold text-[var(--mentora-ink)] leading-tight hover:text-[var(--mentora-brand-strong)] transition-colors line-clamp-1"
+            className="text-base font-bold text-[var(--mentora-ink)] leading-tight hover:text-[var(--mentora-brand-strong)] transition-colors line-clamp-2 min-h-[2.5rem]"
            dir="auto">
             {course.name}
           </Link>

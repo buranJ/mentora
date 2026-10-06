@@ -564,17 +564,21 @@ const CourseClient = (props: any) => {
               <div className="mentora-surface overflow-hidden">
                 {(course.chapters ?? []).map((chapter: any, idx: number) => {
                   const isExpanded = expandedChapters[chapter.chapter_uuid] ?? (idx === 0); // Default to expanded for first chapter
+                  const chapterContentId = `chapter-content-${idx}`
                   return (
                     <div key={chapter.chapter_uuid || `chapter-${chapter.name}`} className="">
-                      <div 
-                        className="flex items-start py-4 px-4 outline outline-1 outline-neutral-200/40 font-bold bg-neutral-50 text-neutral-600 cursor-pointer hover:bg-neutral-100 transition-colors"
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        aria-controls={chapterContentId}
+                        className="flex w-full items-start py-4 px-4 border-b border-neutral-200/40 text-start font-bold bg-neutral-50 text-neutral-600 cursor-pointer hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--mentora-brand)] transition-colors"
                         onClick={() => setExpandedChapters(prev => ({
                           ...prev,
                           [chapter.chapter_uuid]: !isExpanded
                         }))}
                       >
                         {/* Chevron on the far left, vertically centered with the title */}
-                        <div className="flex flex-col justify-center me-3 pt-1">
+                        <span className="flex flex-col justify-center me-3 pt-1">
                           <svg 
                             className={`w-5 h-5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} 
                             fill="none" 
@@ -583,34 +587,34 @@ const CourseClient = (props: any) => {
                           >
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                           </svg>
-                        </div>
+                        </span>
                         {/* Title and badge column */}
-                        <div className="flex flex-col items-start w-full">
-                          <div className="flex items-center flex-wrap mb-1 w-full min-w-0">
+                        <span className="flex flex-col items-start w-full min-w-0">
+                          <span className="flex items-center flex-wrap mb-1 w-full min-w-0">
                             {/* Numbered badge */}
                             <span className="flex items-center justify-center w-5 h-5 rounded-full bg-neutral-200 text-neutral-600 text-xs font-semibold me-2 border border-neutral-300 flex-shrink-0">
                               {idx + 1}
                             </span>
-                            <h3 className="text-lg font-bold leading-tight truncate min-w-0 sm:text-base md:text-lg" style={{lineHeight: '1.2'}}>{chapter.name}</h3>
+                            <span className="text-base md:text-lg font-bold leading-tight min-w-0 break-words" dir="auto">{chapter.name}</span>
                             {chapter.is_locked && (
                               <span className="ms-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-[10px] font-semibold">
                                 <Lock size={10} />
                                 {t('course.locked', 'Locked')}
                               </span>
                             )}
-                          </div>
-                          <div className="flex items-center space-x-1 text-sm text-neutral-400 font-normal">
+                          </span>
+                          <span className="flex items-center space-x-1 text-sm text-neutral-400 font-normal">
                             <Layers size={16} className="me-1" />
                             <span>{chapter.activities.length} {t('activities.activities')}</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className={`transition-all duration-200 ${isExpanded ? 'block' : 'hidden'}`}>
+                          </span>
+                        </span>
+                      </button>
+                      <div id={chapterContentId} className={isExpanded ? 'block' : 'hidden'}>
                         <div className="">
                           {chapter.activities.map((activity: any) => {
                             const locked = !!activity.is_locked
                             const RowInner = (
-                              <div className="flex space-x-3 items-center">
+                              <div className="flex gap-3 items-center min-w-0">
                                 <div className="flex items-center">
                                   {locked ? (
                                     <div className="text-rose-400">
@@ -627,9 +631,9 @@ const CourseClient = (props: any) => {
                                     </div>
                                   )}
                                 </div>
-                                <div className="flex flex-col grow">
-                                  <div className="flex items-center space-x-2 w-full">
-                                    <p className={`font-semibold transition-colors ${locked ? 'text-neutral-400' : 'text-neutral-600 group-hover:text-neutral-800'}`}>{activity.name}</p>
+                                <div className="flex flex-col grow min-w-0">
+                                  <div className="flex items-center flex-wrap gap-2 w-full min-w-0">
+                                    <p className={`font-semibold break-words min-w-0 transition-colors ${locked ? 'text-neutral-400' : 'text-neutral-600 group-hover:text-neutral-800'}`}>{activity.name}</p>
                                     {locked && (
                                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-[10px] font-semibold">
                                         <Lock size={10} />
