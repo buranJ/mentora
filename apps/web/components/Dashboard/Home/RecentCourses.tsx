@@ -11,22 +11,27 @@ import { getCourseThumbnailMediaDirectory } from '@services/media/media'
 import { getOrgCourses } from '@services/courses/courses'
 import { SafeImage } from '@components/Objects/SafeImage'
 import { BookOpen, PlusCircle, Clock } from '@phosphor-icons/react'
+import useAdminStatus from '@components/Hooks/useAdminStatus'
+import { canManageCourse } from '@services/courses/courseCapabilities'
 
 export default function RecentCourses() {
   const { t, i18n } = useTranslation()
   const org = useOrg() as any
   const session = useLHSession() as any
   const token = session?.data?.tokens?.access_token
+  const userId = session?.data?.user?.id
+  const { rights } = useAdminStatus()
+  const canCreateCourse = rights?.courses?.action_create === true
   const orgslug = org?.slug
 
-  const { data: coursesData, isLoading } = useQuery({
+  const { data: coursesData, isLoading, isError, refetch } = useQuery({
     queryKey: [...queryKeys.courses.list(orgslug), 'recent', 8],
     queryFn: () => getOrgCourses(orgslug, null, token, true),
     enabled: !!token && !!orgslug,
     staleTime: 60_000,
   })
 
-  const courses: any[] = coursesData ?? []
+  const courses: any[] = (coursesData ?? []).filter((course: any) => canManageCourse(course, userId, rights?.courses))
   const publishedCount = courses.filter((c: any) => c.published).length
   const draftCount = courses.filter((c: any) => !c.published).length
 
@@ -70,6 +75,11 @@ export default function RecentCourses() {
             </div>
           ))}
         </div>
+      ) : isError ? (
+        <div className="px-5 pb-5 text-sm text-red-700" role="alert">
+          {t('common.load_failed')}
+          <button type="button" onClick={() => void refetch()} className="ms-2 font-semibold underline">{t('common.retry')}</button>
+        </div>
       ) : courses.length === 0 ? (
         <div className="px-5 pb-5">
           <div className="flex flex-col items-center justify-center py-8 text-center">
@@ -81,13 +91,13 @@ export default function RecentCourses() {
               />
             </div>
             <p className="text-xs text-gray-400 mb-3">{t('dashboard.home.no_courses_yet')}</p>
-            <Link
+            {canCreateCourse && <Link
               href="/dash/courses?new=true"
               className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-700"
             >
               <PlusCircle size={14} weight="bold" />
               {t('dashboard.home.create_your_first_course')}
-            </Link>
+            </Link>}
           </div>
         </div>
       ) : (

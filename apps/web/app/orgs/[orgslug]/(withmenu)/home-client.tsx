@@ -8,10 +8,12 @@ import { JsonLd } from '@components/SEO/JsonLd'
 import { getUriWithOrg } from '@services/config/config'
 import { getOrgLogoMediaDirectory } from '@services/media/media'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
+import { useTranslation } from 'react-i18next'
 
 export default function HomeClient({ orgslug }: { orgslug: string }) {
+  const { t } = useTranslation()
   const org = useOrg() as any
-  const { data: courses, isLoading: coursesLoading } = useCourses(orgslug)
+  const { data: courses, isLoading: coursesLoading, isError: coursesError, refetch: refetchCourses } = useCourses(orgslug)
 
   const landingConfig = org?.config?.config?.customization?.landing || org?.config?.config?.landing
   const hasCustomLanding = landingConfig?.enabled
@@ -48,6 +50,17 @@ export default function HomeClient({ orgslug }: { orgslug: string }) {
         </div>
       </GeneralWrapperStyled>
     )
+  }
+
+  if (!hasCustomLanding && coursesError) {
+    return <GeneralWrapperStyled>
+      <div className="mentora-surface mx-auto my-10 max-w-xl p-6 text-center" role="alert">
+        <p className="text-sm text-[var(--mentora-ink)]">{t('common.load_failed')}</p>
+        <button type="button" onClick={() => void refetchCourses()} className="mt-4 rounded-lg bg-[var(--mentora-ink)] px-4 py-2 text-sm font-semibold text-white">
+          {t('common.retry')}
+        </button>
+      </div>
+    </GeneralWrapperStyled>
   }
 
   return (

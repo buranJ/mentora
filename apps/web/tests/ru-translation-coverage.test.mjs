@@ -11,7 +11,6 @@ const EXCLUDED_PREFIXES = [
   'user.settings.security.mfa.',
   'dashboard.organization.usage.upsell.',
   'dashboard.organization.settings.pages.seo.',
-  'dashboard.organization.settings.email_sender_name',
   'dashboard.organization.danger_zone.delete_org_tooltip',
   'dashboard.organization.security.',
   'dashboard.courses.structure.',

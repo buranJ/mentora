@@ -18,7 +18,7 @@ export default function RecentMembers() {
   const token = session?.data?.tokens?.access_token
   const orgId = org?.id
 
-  const { data: membersData, isLoading } = useQuery({
+  const { data: membersData, isLoading, isError, refetch } = useQuery({
     queryKey: [...queryKeys.org.users(orgId), 1, 'recent', 8],
     queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/users?page=1&limit=8&sort_order=desc`, token),
     enabled: !!token && !!orgId,
@@ -60,6 +60,11 @@ export default function RecentMembers() {
               </div>
             </div>
           ))}
+        </div>
+      ) : isError ? (
+        <div className="px-5 pb-5 text-sm text-red-700" role="alert">
+          {t('common.load_failed')}
+          <button type="button" onClick={() => void refetch()} className="ms-2 font-semibold underline">{t('common.retry')}</button>
         </div>
       ) : members.length === 0 ? (
         <div className="px-5 pb-5">

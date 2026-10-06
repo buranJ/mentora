@@ -5,7 +5,7 @@ import FormLayout, {
 import * as Form from '@radix-ui/react-form'
 import { useFormik } from 'formik'
 import React, { useState, useEffect } from 'react'
-import { AlertTriangle, Info, Lock, Mail, Shield, X, Clock, Send, CheckCircle2 } from 'lucide-react'
+import { AlertTriangle, Info, Lock, Mail, Shield, X, Clock, Send, CheckCircle2, Eye, EyeOff } from 'lucide-react'
 import { checkSSOEnabled, redirectToSSOLogin } from '@services/auth/sso'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -28,6 +28,7 @@ const LoginClient = (props: LoginClientProps) => {
   const { signIn, completeMfaLogin, requestMagicLink } = useAuth()
   const { track } = useLHAnalytics('public')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const [ssoEnabled, setSsoEnabled] = useState(false)
   const [ssoLoading, setSsoLoading] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
@@ -362,7 +363,7 @@ const LoginClient = (props: LoginClientProps) => {
         // returning res.error. Without this, isSubmitting stays true and the submit
         // button is permanently disabled with a spinning loader until a reload.
         track(AnalyticsEvent.LoginFailed, { method: 'credentials', error_type: 'exception' })
-        setError(t('auth.wrong_email_password'))
+        setError(t('auth.network_error'))
         setShowErrorModal(true)
         setSubmitting(false)
         setIsSubmitting(false)
@@ -497,6 +498,8 @@ const LoginClient = (props: LoginClientProps) => {
             </div>
 
             <button
+              type="button"
+              aria-label={t('common.dismiss')}
               onClick={() => {
                 setShowErrorModal(false)
                 if (verificationResent) setVerificationResent(false)
@@ -749,6 +752,7 @@ const LoginClient = (props: LoginClientProps) => {
                       onBlur={formik.handleBlur}
                       value={formik.values.email}
                       type="email"
+                      autoComplete="email"
                       className="box-border w-full bg-neutral-50 text-black rounded-lg px-4 border border-neutral-200 inline-flex h-[44px] appearance-none items-center focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-neutral-400 transition-all placeholder:text-black/25 text-sm"
                     />
                   </Form.Control>
@@ -770,16 +774,26 @@ const LoginClient = (props: LoginClientProps) => {
                       {t('auth.forgot_password')}
                     </Link>
                   </div>
-                  <Form.Control asChild>
-                    <input
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      value={formik.values.password}
-                      type="password"
-                      autoComplete="current-password"
-                      className="box-border w-full bg-neutral-50 text-black rounded-lg px-4 border border-neutral-200 inline-flex h-[44px] appearance-none items-center focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-neutral-400 transition-all placeholder:text-black/25 text-sm"
-                    />
-                  </Form.Control>
+                  <div className="relative">
+                    <Form.Control asChild>
+                      <input
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                        value={formik.values.password}
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        className="box-border w-full bg-neutral-50 text-black rounded-lg ps-4 pe-12 border border-neutral-200 inline-flex h-[44px] appearance-none items-center focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-neutral-400 transition-all placeholder:text-black/25 text-sm"
+                      />
+                    </Form.Control>
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((visible) => !visible)}
+                      aria-label={t(showPassword ? 'auth.hide_password' : 'auth.show_password')}
+                      className="absolute end-3 top-1/2 -translate-y-1/2 rounded p-1 text-black/50 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
                 </FormField>
 
                 <TurnstileWidget

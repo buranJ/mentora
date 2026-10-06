@@ -19,12 +19,16 @@ import { getCommunities } from '@services/communities/communities'
 import { getBoards } from '@services/boards/boards'
 import { getOrgCourses } from '@services/courses/courses'
 import { getOrgPodcasts } from '@services/podcasts/podcasts'
+import useAdminStatus from '@components/Hooks/useAdminStatus'
+import { canManageCourse } from '@services/courses/courseCapabilities'
 
 export default function ContentOverview({ showMembers }: { showMembers: boolean }) {
   const { t } = useTranslation()
   const org = useOrg() as any
   const session = useLHSession() as any
   const token = session?.data?.tokens?.access_token
+  const userId = session?.data?.user?.id
+  const { rights } = useAdminStatus()
   const orgslug = org?.slug
   const orgId = org?.id
   const rf = org?.config?.config?.resolved_features
@@ -36,7 +40,7 @@ export default function ContentOverview({ showMembers }: { showMembers: boolean 
   }
 
   // Courses
-  const { data: coursesData, isLoading: coursesLoading } = useQuery({
+  const { data: coursesData, isLoading: coursesLoading, isError: coursesError, refetch: refetchCourses } = useQuery({
     queryKey: [...queryKeys.courses.list(orgslug), 'overview'],
     queryFn: () => getOrgCourses(orgslug, null, token, true),
     enabled: !!token && !!orgslug,
@@ -44,7 +48,7 @@ export default function ContentOverview({ showMembers }: { showMembers: boolean 
   })
 
   // Members
-  const { data: membersData, isLoading: membersLoading } = useQuery({
+  const { data: membersData, isLoading: membersLoading, isError: membersError, refetch: refetchMembers } = useQuery({
     queryKey: [...queryKeys.org.users(orgId), 'overview'],
     queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/users?page=1&limit=1`, token),
     enabled: showMembers && !!token && !!orgId,
@@ -53,7 +57,7 @@ export default function ContentOverview({ showMembers }: { showMembers: boolean 
 
   // Communities
   const communitiesEnabled = isEnabled('communities')
-  const { data: communitiesData } = useQuery({
+  const { data: communitiesData, isError: communitiesError, refetch: refetchCommunities } = useQuery({
     queryKey: queryKeys.community.list(orgId),
     queryFn: () => getCommunities(orgId, 1, 500, null, token),
     enabled: !!communitiesEnabled && !!token && !!orgId,
@@ -62,7 +66,7 @@ export default function ContentOverview({ showMembers }: { showMembers: boolean 
 
   // Podcasts
   const podcastsEnabled = isEnabled('podcasts', true)
-  const { data: podcastsData } = useQuery({
+  const { data: podcastsData, isError: podcastsError, refetch: refetchPodcasts } = useQuery({
     queryKey: [...queryKeys.podcasts.list(orgslug), 'overview'],
     queryFn: () => getOrgPodcasts(orgslug, null, token, true),
     enabled: !!podcastsEnabled && !!token && !!orgslug,
@@ -71,14 +75,14 @@ export default function ContentOverview({ showMembers }: { showMembers: boolean 
 
   // Boards
   const boardsEnabled = isEnabled('boards', true)
-  const { data: boardsData } = useQuery({
+  const { data: boardsData, isError: boardsError, refetch: refetchBoards } = useQuery({
     queryKey: [...queryKeys.boards.list(orgslug), 'overview'],
     queryFn: () => getBoards(orgId, token),
     enabled: !!boardsEnabled && !!token && !!orgId,
     staleTime: 60_000,
   })
 
-  const courses: any[] = coursesData ?? []
+  const courses: any[] = (coursesData ?? []).filter((course: any) => canManageCourse(course, userId, rights?.courses))
   const totalMembers = membersData?.total ?? 0
   const communities: any[] = communitiesData ?? []
   const podcasts: any[] = podcastsData ?? []
@@ -142,6 +146,8 @@ export default function ContentOverview({ showMembers }: { showMembers: boolean 
 
   const visibleCards = cards.filter((c) => c.show)
   const isLoading = coursesLoading || (showMembers && membersLoading)
+  const isError = coursesError || (showMembers && membersError) ||
+    (communitiesEnabled && communitiesError) || (podcastsEnabled && podcastsError) || (boardsEnabled && boardsError)
 
   if (isLoading) {
     return (
@@ -161,6 +167,19 @@ export default function ContentOverview({ showMembers }: { showMembers: boolean 
         ))}
       </div>
     )
+  }
+
+  if (isError) {
+    return <div className="mentora-surface p-5 text-sm text-red-700" role="alert">
+      {t('common.load_failed')}
+      <button type="button" onClick={() => {
+        void refetchCourses()
+        if (showMembers) void refetchMembers()
+        if (communitiesEnabled) void refetchCommunities()
+        if (podcastsEnabled) void refetchPodcasts()
+        if (boardsEnabled) void refetchBoards()
+      }} className="ms-2 font-semibold underline">{t('common.retry')}</button>
+    </div>
   }
 
   return (

@@ -36,25 +36,25 @@ import {
 const ITEMS_PER_PAGE = 10
 
 /** Render a custom signup field answer for the members table. */
-function formatCustomFieldValue(value: any): string {
+function formatCustomFieldValue(value: any, yes: string, no: string): string {
   if (value === undefined || value === null) return ''
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
+  if (typeof value === 'boolean') return value ? yes : no
   return String(value)
 }
 
-function formatShortDate(dateStr: string | null | undefined): string {
+function formatShortDate(dateStr: string | null | undefined, locale: string): string {
   if (!dateStr) return '—'
   try {
     const date = new Date(dateStr)
     if (isNaN(date.getTime())) return '—'
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    return date.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })
   } catch {
     return '—'
   }
 }
 
 function OrgUsers() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const org = useOrg() as any
   // The org's custom signup fields become extra members-table columns.
   const customFields = useMemo(() => readSignupFields(org), [org])
@@ -103,7 +103,7 @@ function OrgUsers() {
     [org?.id, page, sortOrder, searchValue, filterRole, filterStatus, filterGroupId]
   )
 
-  const { data, isFetching } = useQuery({
+  const { data, isFetching, isError, refetch } = useQuery({
     queryKey: usersQueryKey,
     queryFn: () => apiFetch(`${getAPIUrl()}orgs/${org?.id}/users?${buildQuery()}`, access_token),
     enabled: !!org?.id && !!access_token,
@@ -176,13 +176,13 @@ function OrgUsers() {
   }
 
   const handleRoleChange = async (user_id: any, newRoleUuid: string) => {
-    const toastId = toast.loading(t('dashboard.users.active_users.actions.updating_role') || 'Updating role...');
+    const toastId = toast.loading(t('dashboard.users.active_users.actions.updating_role'));
     const res = await updateUserRole(org.id, user_id, newRoleUuid, access_token)
     if (res.status === 200) {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.users(org.id) })
-      toast.success(t('dashboard.users.active_users.actions.role_update_success') || 'Role updated successfully', {id:toastId});
+      toast.success(t('dashboard.users.active_users.actions.role_update_success'), {id:toastId});
     } else {
-      toast.error(t('dashboard.users.active_users.actions.role_update_error') || 'Error updating role', {id:toastId});
+      toast.error(t('dashboard.users.active_users.actions.role_update_error'), {id:toastId});
     }
   }
 
@@ -199,14 +199,14 @@ function OrgUsers() {
 
   const handleBatchRemove = async () => {
     const ids = Array.from(selectedUserIds)
-    const toastId = toast.loading(`Removing ${ids.length} user(s)...`);
+    const toastId = toast.loading(t('dashboard.users.active_users.management.removing_selected', { count: ids.length }));
     const res = await removeUsersFromOrg(org.id, ids, access_token)
     if (res.status === 200) {
       setSelectedUserIds(new Set())
       queryClient.invalidateQueries({ queryKey: queryKeys.org.users(org.id) })
-      toast.success(`${ids.length} user(s) removed successfully`, {id:toastId});
+      toast.success(t('dashboard.users.active_users.management.removed_selected', { count: ids.length }), {id:toastId});
     } else {
-      toast.error('Error removing users', {id:toastId});
+      toast.error(t('dashboard.users.active_users.management.remove_selected_error'), {id:toastId});
     }
   }
 
@@ -232,7 +232,7 @@ function OrgUsers() {
   const handleExportCSV = async () => {
     if (!org || !access_token) return
     setIsExporting(true)
-    const toastId = toast.loading('Exporting users...')
+    const toastId = toast.loading(t('dashboard.users.active_users.management.exporting'))
 
     try {
       const params = new URLSearchParams()
@@ -264,9 +264,9 @@ function OrgUsers() {
       document.body.removeChild(link)
       URL.revokeObjectURL(downloadUrl)
 
-      toast.success('Users exported successfully', { id: toastId })
+      toast.success(t('dashboard.users.active_users.management.export_success'), { id: toastId })
     } catch {
-      toast.error('Failed to export users', { id: toastId })
+      toast.error(t('dashboard.users.active_users.management.export_error'), { id: toastId })
     } finally {
       setIsExporting(false)
     }
@@ -288,7 +288,7 @@ function OrgUsers() {
               <div className="flex items-center gap-2 flex-wrap">
                 {total > 0 && (
                   <div className="text-sm text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg font-medium">
-                    {total} {total === 1 ? 'user' : 'users'}
+                    {t('dashboard.users.active_users.management.user_count', { count: total })}
                   </div>
                 )}
                 {/* Only surfaces once the org holds more members than its plan
@@ -321,20 +321,21 @@ function OrgUsers() {
                 <div className="relative">
                   <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
-                    placeholder={t('dashboard.users.active_users.search_placeholder') || 'Search users...'}
+                    aria-label={t('dashboard.users.active_users.search_placeholder')}
+                    placeholder={t('dashboard.users.active_users.search_placeholder')}
                     className="ps-10 pe-4 py-2 w-full sm:w-[220px] border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
                     value={searchValue}
                     onChange={(e) => handleSearchChange(e.target.value)}
                   />
                 </div>
-                <ToolTip content={t('dashboard.users.active_users.actions.export_csv', { defaultValue: 'Export users (CSV)' })} side="top">
+                <ToolTip content={t('dashboard.users.active_users.actions.export_csv')} side="top">
                   <button
                     onClick={handleExportCSV}
                     disabled={isExporting || total === 0}
                     className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                   >
                     <Download className="w-4 h-4" />
-                    <span className="hidden sm:inline">Export</span>
+                    <span className="hidden sm:inline">{t('dashboard.users.active_users.management.export')}</span>
                   </button>
                 </ToolTip>
               </div>
@@ -343,15 +344,15 @@ function OrgUsers() {
             {/* Filter Bar */}
             <div className="flex flex-wrap items-center gap-2 px-4 sm:px-6 py-3 border-b border-gray-100 bg-gray-50/30">
               <Filter className="w-4 h-4 text-gray-400" />
-              <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Filters</span>
+              <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">{t('dashboard.users.active_users.management.filters')}</span>
 
               {/* Role filter */}
               <Select value={filterRole || 'all'} onValueChange={handleFilterChange(setFilterRole)}>
                 <SelectTrigger className="h-8 w-[140px] text-xs border-gray-200 bg-white">
-                  <SelectValue placeholder="All roles" />
+                  <SelectValue placeholder={t('dashboard.users.active_users.management.all_roles')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All roles</SelectItem>
+                  <SelectItem value="all">{t('dashboard.users.active_users.management.all_roles')}</SelectItem>
                   {roles?.map((role: any) => (
                     <SelectItem key={role.id} value={role.id.toString()}>
                       {role.name}
@@ -363,22 +364,22 @@ function OrgUsers() {
               {/* Status filter */}
               <Select value={filterStatus || 'all'} onValueChange={handleFilterChange(setFilterStatus)}>
                 <SelectTrigger className="h-8 w-[140px] text-xs border-gray-200 bg-white">
-                  <SelectValue placeholder="All statuses" />
+                  <SelectValue placeholder={t('dashboard.users.active_users.management.all_statuses')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All statuses</SelectItem>
-                  <SelectItem value="verified">Verified</SelectItem>
-                  <SelectItem value="unverified">Unverified</SelectItem>
+                  <SelectItem value="all">{t('dashboard.users.active_users.management.all_statuses')}</SelectItem>
+                  <SelectItem value="verified">{t('dashboard.users.active_users.management.verified')}</SelectItem>
+                  <SelectItem value="unverified">{t('dashboard.users.active_users.management.unverified')}</SelectItem>
                 </SelectContent>
               </Select>
 
               {/* Group filter */}
               <Select value={filterGroupId || 'all'} onValueChange={handleFilterChange(setFilterGroupId)}>
                 <SelectTrigger className="h-8 w-[160px] text-xs border-gray-200 bg-white">
-                  <SelectValue placeholder="All groups" />
+                  <SelectValue placeholder={t('dashboard.users.active_users.management.all_groups')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All groups</SelectItem>
+                  <SelectItem value="all">{t('dashboard.users.active_users.management.all_groups')}</SelectItem>
                   {usergroups?.map((group: any) => (
                     <SelectItem key={group.id} value={group.id.toString()}>
                       {group.name}
@@ -393,23 +394,23 @@ function OrgUsers() {
                   className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 font-medium px-2 py-1 rounded hover:bg-gray-100 transition-all"
                 >
                   <X className="w-3 h-3" />
-                  Clear filters
+                  {t('dashboard.users.active_users.management.clear_filters')}
                 </button>
               )}
             </div>
 
             {/* Selection Action Bar */}
             {selectedUserIds.size > 0 && (
-              <div className="flex items-center justify-between px-6 py-3 bg-indigo-50 border-b border-indigo-100">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-indigo-50 border-b border-indigo-100">
                 <span className="text-sm font-medium text-indigo-700">
-                  {selectedUserIds.size} user{selectedUserIds.size !== 1 ? 's' : ''} selected
+                  {t('dashboard.users.active_users.management.selected_count', { count: selectedUserIds.size })}
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => setSelectedUserIds(new Set())}
                     className="text-xs text-indigo-600 hover:text-indigo-800 font-medium px-3 py-1.5 rounded-md hover:bg-indigo-100 transition-all"
                   >
-                    Clear selection
+                    {t('dashboard.users.active_users.management.clear_selection')}
                   </button>
                   <button
                     onClick={() => setComparing(true)}
@@ -421,13 +422,13 @@ function OrgUsers() {
                   <UserAuditExport userIds={Array.from(selectedUserIds)} label={t('dashboard.users.analytics.export_selected', { count: selectedUserIds.size })} />
                   {canManageOrg && (
                     <ConfirmationModal
-                      confirmationButtonText={`Remove ${selectedUserIds.size} user${selectedUserIds.size !== 1 ? 's' : ''}`}
-                      confirmationMessage={`Are you sure you want to remove ${selectedUserIds.size} user${selectedUserIds.size !== 1 ? 's' : ''} from the organization? This action cannot be undone.`}
-                      dialogTitle="Remove selected users"
+                      confirmationButtonText={t('dashboard.users.active_users.management.remove_selected', { count: selectedUserIds.size })}
+                      confirmationMessage={t('dashboard.users.active_users.management.remove_selected_confirm', { count: selectedUserIds.size })}
+                      dialogTitle={t('dashboard.users.active_users.management.remove_selected_title')}
                       dialogTrigger={
                         <button className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 text-white hover:bg-rose-700 rounded-md text-xs font-medium transition-all">
                           <LogOut className="w-3.5 h-3.5" />
-                          <span>Remove selected</span>
+                          <span>{t('dashboard.users.active_users.management.remove_selected_short')}</span>
                         </button>
                       }
                       functionToExecute={handleBatchRemove}
@@ -478,6 +479,11 @@ function OrgUsers() {
                     </div>
                   ))}
                 </div>
+              ) : isError ? (
+                <div className="px-6 py-12 text-center text-sm text-red-700" role="alert">
+                  <p>{t('common.load_failed')}</p>
+                  <button type="button" onClick={() => void refetch()} className="mt-3 font-semibold underline">{t('common.retry')}</button>
+                </div>
               ) : orgUsers.length === 0 ? (
                 <div className="py-16 text-center">
                   <div className="flex flex-col items-center gap-3">
@@ -486,8 +492,8 @@ function OrgUsers() {
                     </div>
                     <p className="text-gray-400 text-sm font-medium">
                       {searchValue || hasActiveFilters
-                        ? t('dashboard.users.active_users.no_results') || 'No users found matching your filters'
-                        : t('dashboard.users.active_users.no_users') || 'No users in this organization yet'
+                        ? t('dashboard.users.active_users.no_results')
+                        : t('dashboard.users.active_users.no_users')
                       }
                     </p>
                     {hasActiveFilters && (
@@ -495,7 +501,7 @@ function OrgUsers() {
                         onClick={resetFilters}
                         className="text-xs text-indigo-600 hover:text-indigo-800 font-medium"
                       >
-                        Clear all filters
+                        {t('dashboard.users.active_users.management.clear_filters')}
                       </button>
                     )}
                   </div>
@@ -513,23 +519,24 @@ function OrgUsers() {
                       <th className="text-start px-6 py-3 w-10">
                         <input
                           type="checkbox"
+                          aria-label={t('dashboard.users.active_users.management.select_all')}
                           checked={allVisibleSelected}
                           onChange={toggleSelectAll}
                           className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
                         />
                       </th>
                       <th className="text-start text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-3">
-                        {t('dashboard.users.active_users.table.user') || 'User'}
+                        {t('dashboard.users.active_users.table.user')}
                       </th>
                       <th className="text-start text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-3">
-                        {t('dashboard.users.active_users.table.groups') || 'Groups'}
+                        {t('dashboard.users.active_users.table.groups')}
                       </th>
                       <th
                         className="text-start text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-3 cursor-pointer select-none hover:text-gray-700 transition-colors"
                         onClick={toggleSortOrder}
                       >
                         <div className="inline-flex items-center gap-1">
-                          Joined
+                          {t('dashboard.users.active_users.management.joined')}
                           {sortOrder === 'desc' ? (
                             <ArrowDown className="w-3.5 h-3.5" />
                           ) : (
@@ -538,10 +545,10 @@ function OrgUsers() {
                         </div>
                       </th>
                       <th className="text-start text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-3">
-                        Status
+                        {t('dashboard.users.active_users.management.status')}
                       </th>
                       <th className="text-start text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-3">
-                        {t('dashboard.users.active_users.table.role') || 'Role'}
+                        {t('dashboard.users.active_users.table.role')}
                       </th>
                       {/* One column per custom signup field the org collects. */}
                       {customFields.map((field) => (
@@ -553,7 +560,7 @@ function OrgUsers() {
                         </th>
                       ))}
                       <th className="text-end text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-3">
-                        {t('dashboard.users.active_users.table.actions') || 'Actions'}
+                        {t('dashboard.users.active_users.table.actions')}
                       </th>
                     </tr>
                   </thead>
@@ -567,6 +574,7 @@ function OrgUsers() {
                         <td className="px-6 py-4 w-10">
                           <input
                             type="checkbox"
+                            aria-label={t('dashboard.users.active_users.management.select_user', { name: user.user.username })}
                             checked={selectedUserIds.has(user.user.id)}
                             onChange={() => toggleSelectUser(user.user.id)}
                             className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
@@ -625,7 +633,7 @@ function OrgUsers() {
                         {/* Joined */}
                         <td className="px-6 py-4">
                           <span className="text-xs text-gray-500">
-                            {formatShortDate(user.joined_at)}
+                            {formatShortDate(user.joined_at, i18n.language)}
                           </span>
                         </td>
 
@@ -634,14 +642,14 @@ function OrgUsers() {
                           <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-2">
                               {user.user.email_verified ? (
-                                <span className="inline-flex items-center gap-1 text-xs text-emerald-600" title="Email verified">
+                                <span className="inline-flex items-center gap-1 text-xs text-emerald-600" title={t('dashboard.users.active_users.management.email_verified')}>
                                   <CheckCircle2 className="w-3.5 h-3.5" />
-                                  <span>Verified</span>
+                                  <span>{t('dashboard.users.active_users.management.verified')}</span>
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 text-xs text-amber-600" title="Email not verified">
+                                <span className="inline-flex items-center gap-1 text-xs text-amber-600" title={t('dashboard.users.active_users.management.email_unverified')}>
                                   <XCircle className="w-3.5 h-3.5" />
-                                  <span>Unverified</span>
+                                  <span>{t('dashboard.users.active_users.management.unverified')}</span>
                                 </span>
                               )}
                               {user.user.signup_method && (
@@ -655,13 +663,13 @@ function OrgUsers() {
                                   ) : (
                                     <Mail className="w-3 h-3" />
                                   )}
-                                  {user.user.signup_method === 'email' ? 'Email' : user.user.signup_method === 'google' ? 'Google' : user.user.signup_method.charAt(0).toUpperCase() + user.user.signup_method.slice(1)}
+                                  {user.user.signup_method === 'email' ? t('dashboard.users.active_users.management.email') : user.user.signup_method === 'google' ? 'Google' : user.user.signup_method.charAt(0).toUpperCase() + user.user.signup_method.slice(1)}
                                 </span>
                               )}
                             </div>
                             {user.user.last_login_at && (
                               <span className="text-xs text-gray-400">
-                                Last login: {formatShortDate(user.user.last_login_at)}
+                                {t('dashboard.users.active_users.management.last_login', { date: formatShortDate(user.user.last_login_at, i18n.language) })}
                               </span>
                             )}
                             {typeof user.visit_days === 'number' && (
@@ -671,9 +679,9 @@ function OrgUsers() {
                                     ? 'bg-emerald-50 text-emerald-600'
                                     : 'bg-gray-100 text-gray-500'
                                 }`}
-                                title={`Seen on ${user.visit_days} day${user.visit_days === 1 ? '' : 's'} this month${user.is_active ? ' — counts as an active user' : ''}`}
+                                title={t(user.is_active ? 'dashboard.users.active_users.management.active_days_hint' : 'dashboard.users.active_users.management.inactive_days_hint', { count: user.visit_days })}
                               >
-                                {user.is_active ? 'Active' : 'Inactive'} · {user.visit_days}d
+                                {t(user.is_active ? 'dashboard.users.active_users.management.active' : 'dashboard.users.active_users.management.inactive')} · {t('dashboard.users.active_users.management.days_count', { count: user.visit_days })}
                               </span>
                             )}
                           </div>
@@ -730,9 +738,9 @@ function OrgUsers() {
                           <td
                             key={field.key}
                             className="px-6 py-4 text-sm text-gray-600 max-w-[220px] truncate"
-                            title={formatCustomFieldValue(user.user.extra_metadata?.[field.key])}
+                            title={formatCustomFieldValue(user.user.extra_metadata?.[field.key], t('dashboard.users.active_users.management.yes'), t('dashboard.users.active_users.management.no'))}
                           >
-                            {formatCustomFieldValue(user.user.extra_metadata?.[field.key]) || (
+                            {formatCustomFieldValue(user.user.extra_metadata?.[field.key], t('dashboard.users.active_users.management.yes'), t('dashboard.users.active_users.management.no')) || (
                               <span className="text-gray-300">—</span>
                             )}
                           </td>
@@ -795,10 +803,10 @@ function OrgUsers() {
                     start: (page - 1) * ITEMS_PER_PAGE + 1,
                     end: Math.min(page * ITEMS_PER_PAGE, total),
                     total
-                  }) || `Showing ${(page - 1) * ITEMS_PER_PAGE + 1}-${Math.min(page * ITEMS_PER_PAGE, total)} of ${total}`}
+                  })}
                 </div>
                 <div className="flex items-center gap-2">
-                  <ToolTip content={t('dashboard.users.active_users.pagination.previous', { defaultValue: 'Previous page' })} side="top">
+                  <ToolTip content={t('dashboard.users.active_users.pagination.previous')} side="top">
                     <button
                       onClick={() => handlePageChange(page - 1)}
                       disabled={page === 1}
@@ -808,9 +816,9 @@ function OrgUsers() {
                     </button>
                   </ToolTip>
                   <span className="text-sm text-gray-600 font-medium min-w-[80px] text-center bg-white px-3 py-2 rounded-lg border border-gray-200">
-                    {t('dashboard.users.active_users.pagination.page', { current: page, total: Math.ceil(total / ITEMS_PER_PAGE) }) || `Page ${page} of ${Math.ceil(total / ITEMS_PER_PAGE)}`}
+                    {t('dashboard.users.active_users.pagination.page', { current: page, total: Math.ceil(total / ITEMS_PER_PAGE) })}
                   </span>
-                  <ToolTip content={t('dashboard.users.active_users.pagination.next', { defaultValue: 'Next page' })} side="top">
+                  <ToolTip content={t('dashboard.users.active_users.pagination.next')} side="top">
                     <button
                       onClick={() => handlePageChange(page + 1)}
                       disabled={page * ITEMS_PER_PAGE >= total}

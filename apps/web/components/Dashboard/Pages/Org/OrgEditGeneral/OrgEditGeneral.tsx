@@ -60,19 +60,6 @@ const ORG_LABELS = [
 // re-validates (and sanitizes) every submitted value server-side.
 const MAX_EMAIL_SENDER_NAME_LENGTH = 64
 
-const validationSchema = Yup.object().shape({
-  name: Yup.string()
-    .required('Name is required')
-    .max(60, 'Organization name must be 60 characters or less'),
-  description: Yup.string()
-    .required('Short description is required')
-    .max(100, 'Short description must be 100 characters or less'),
-  about: Yup.string()
-    .optional()
-    .max(400, 'About text must be 400 characters or less'),
-  label: Yup.string().required('Organization label is required'),
-})
-
 interface OrganizationValues {
   name: string
   description: string
@@ -82,6 +69,18 @@ interface OrganizationValues {
 
 const OrgEditGeneral: React.FC = () => {
   const { t } = useTranslation()
+  const validationSchema = Yup.object().shape({
+    name: Yup.string()
+      .required(t('dashboard.organization.settings.validation.name_required'))
+      .max(60, t('dashboard.organization.settings.validation.name_max')),
+    description: Yup.string()
+      .required(t('dashboard.organization.settings.validation.description_required'))
+      .max(100, t('dashboard.organization.settings.validation.description_max')),
+    about: Yup.string()
+      .optional()
+      .max(400, t('dashboard.organization.settings.validation.about_max')),
+    label: Yup.string().required(t('dashboard.organization.settings.validation.label_required')),
+  })
   const _router = useRouter()
   const session = useLHSession() as any
   const access_token = session?.data?.tokens?.access_token
@@ -166,7 +165,7 @@ const OrgEditGeneral: React.FC = () => {
                       <Label htmlFor="name">
                         {t('dashboard.organization.settings.name')}
                         <span className="text-gray-500 text-sm ms-2">
-                          ({60 - (values.name?.length || 0)} characters left)
+                          ({t('dashboard.organization.settings.characters_left', { count: 60 - (values.name?.length || 0) })})
                         </span>
                       </Label>
                       <Input
@@ -186,7 +185,7 @@ const OrgEditGeneral: React.FC = () => {
                       <Label htmlFor="description">
                         {t('dashboard.organization.settings.short_description')}
                         <span className="text-gray-500 text-sm ms-2">
-                          ({100 - (values.description?.length || 0)} characters left)
+                          ({t('dashboard.organization.settings.characters_left', { count: 100 - (values.description?.length || 0) })})
                         </span>
                       </Label>
                       <Input
@@ -228,7 +227,7 @@ const OrgEditGeneral: React.FC = () => {
                       <Label htmlFor="about">
                         {t('dashboard.organization.settings.about')}
                         <span className="text-gray-500 text-sm ms-2">
-                          ({400 - (values.about?.length || 0)} characters left)
+                          ({t('dashboard.organization.settings.characters_left', { count: 400 - (values.about?.length || 0) })})
                         </span>
                       </Label>
                       <Textarea
@@ -249,7 +248,7 @@ const OrgEditGeneral: React.FC = () => {
                       <Label htmlFor="footerText">
                         {t('dashboard.organization.settings.footer_text')}
                         <span className="text-gray-500 text-sm ms-2">
-                          ({100 - (footerText?.length || 0)} characters left)
+                          ({t('dashboard.organization.settings.characters_left', { count: 100 - (footerText?.length || 0) })})
                         </span>
                       </Label>
                       <Input
@@ -267,7 +266,7 @@ const OrgEditGeneral: React.FC = () => {
                       <Label htmlFor="emailSenderName">
                         {t('dashboard.organization.settings.email_sender_name')}
                         <span className="text-gray-500 text-sm ms-2">
-                          ({MAX_EMAIL_SENDER_NAME_LENGTH - (emailSenderName?.length || 0)} characters left)
+                          ({t('dashboard.organization.settings.characters_left', { count: MAX_EMAIL_SENDER_NAME_LENGTH - (emailSenderName?.length || 0) })})
                         </span>
                       </Label>
                       <Input

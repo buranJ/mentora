@@ -33,6 +33,7 @@ import { usePlan } from '@components/Hooks/usePlan'
 import { searchMatchesAny } from '@/lib/search/normalize'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import CatalogPagination, { useCatalogPagination } from '@components/Objects/Catalog/CatalogPagination'
+import { canManageCourse } from '@services/courses/courseCapabilities'
 
 type CourseProps = {
   orgslug: string
@@ -49,19 +50,20 @@ function CoursesHome(params: CourseProps) {
   const [creationType, setCreationType] = React.useState<'select' | 'scratch' | 'ai'>('select')
   const [aiCourseModalOpen, setAiCourseModalOpen] = React.useState(false)
   const orgslug = params.orgslug
-  const { isAdmin: isUserAdmin } = useAdminStatus()
+  const { isAdmin: isUserAdmin, rights } = useAdminStatus()
   const org = useOrg() as any
   const orgId = org?.id as number | undefined
   const currentPlan = usePlan()
   const session = useLHSession() as any
   const access_token = session.data?.tokens?.access_token
+  const userId = session.data?.user?.id
 
   // Check if courses feature is enabled
   const isCoursesEnabled = org?.config?.config?.resolved_features?.courses?.enabled ?? org?.config?.config?.features?.courses?.enabled !== false
   const queryClient = useQueryClient()
 
   // TanStack Query for courses — cached on the client, instant on return visits
-  const { data: coursesData, isLoading: isCoursesLoading } = useQuery({
+  const { data: coursesData, isLoading: isCoursesLoading, isError: isCoursesError, refetch: refetchCourses } = useQuery({
     queryKey: queryKeys.courses.list(orgslug),
     queryFn: async () => {
       const url = `${getAPIUrl()}courses/org_slug/${orgslug}/page/1/limit/500?include_unpublished=true`
@@ -82,7 +84,10 @@ function CoursesHome(params: CourseProps) {
     if (orgId) queryClient.invalidateQueries({ queryKey: queryKeys.org.usage(orgId) })
   }
 
-  const allCourses = coursesData ?? []
+  const manageableCourses = useMemo(
+    () => (coursesData ?? []).filter((course: any) => canManageCourse(course, userId, rights?.courses)),
+    [coursesData, userId, rights?.courses],
+  )
 
   // Fetch usage limits from backend
   const { data: usageData } = useQuery<OrgUsageResponse>({
@@ -153,7 +158,7 @@ function CoursesHome(params: CourseProps) {
 
   // Filter courses based on search and usergroup (client-side)
   const filteredCourses = useMemo(() => {
-    let courses = allCourses
+    let courses = manageableCourses
 
     // Usergroup filter
     if (usergroupResourceUuids) {
@@ -168,7 +173,7 @@ function CoursesHome(params: CourseProps) {
     }
 
     return courses
-  }, [allCourses, searchQuery, usergroupResourceUuids])
+  }, [manageableCourses, searchQuery, usergroupResourceUuids])
 
   const {
     currentPage,
@@ -510,7 +515,7 @@ function CoursesHome(params: CourseProps) {
       </div>
 
       {/* Search, Usergroup Filter, and Selection Controls */}
-      {allCourses.length > 0 && (
+      {manageableCourses.length > 0 && (
         <div className="mb-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
           <div className="flex items-center gap-3 w-full sm:w-auto">
             {/* Search Input */}
@@ -638,6 +643,10 @@ function CoursesHome(params: CourseProps) {
         </div>
       )}
 
+      {isCoursesError && <div className="mentora-surface mb-4 p-5 text-sm text-red-700" role="alert">
+        {t('common.load_failed')}
+        <button type="button" onClick={() => void refetchCourses()} className="ms-2 font-semibold underline">{t('common.retry')}</button>
+      </div>}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {paginatedCourses.map((course: any) => (
           <CourseThumbnail
@@ -663,7 +672,7 @@ function CoursesHome(params: CourseProps) {
             </div>
           </div>
         )}
-        {allCourses.length === 0 && !searchQuery && (
+        {!isCoursesLoading && !isCoursesError && manageableCourses.length === 0 && !searchQuery && (
           <div className="col-span-full flex justify-center items-center py-8">
             <div className="text-center">
               <div className="mb-4">
@@ -688,7 +697,7 @@ function CoursesHome(params: CourseProps) {
                   t('dashboard.courses.no_courses_available')
                 )}
               </p>
-              {isUserAdmin && !courseLimitReached && (
+              {rights?.courses?.action_create && !courseLimitReached && (
                 <div className="mt-6">
                   <AuthenticatedClientElement
                     action="create"
