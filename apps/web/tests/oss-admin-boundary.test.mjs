@@ -72,7 +72,7 @@ describe('Mentora OSS organization administration boundary', () => {
     expect(home).toContain('!singleTenancy &&')
   })
 
-  test('Russian organization-admin copy and existing empty states resolve', async () => {
+  test('Russian admin heading and existing empty states resolve', async () => {
     const [ruText, home, courses, members] = await Promise.all([
       source('locales/ru.json'),
       source('components/Dashboard/Home/DashboardHome.tsx'),
@@ -81,8 +81,9 @@ describe('Mentora OSS organization administration boundary', () => {
     ])
     const ru = JSON.parse(ruText)
 
-    expect(ru.dashboard.home.school_admin_eyebrow).toContain('Управление школой')
-    expect(home).toContain("t('dashboard.home.school_admin_description')")
+    expect(ru.dashboard.home.welcome_back).toBe('С возвращением')
+    expect(home).toContain("t('dashboard.home.welcome_back')")
+    expect(home).not.toContain("t('dashboard.home.school_admin_description')")
     expect(courses).toContain("t('dashboard.home.no_courses_yet')")
     expect(members).toContain("t('dashboard.home.no_members_yet')")
   })

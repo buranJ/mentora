@@ -25,7 +25,7 @@ export default function AuthMobileHeader({ org }: AuthMobileHeaderProps) {
   const getBackgroundStyle = (): React.CSSProperties => {
     if (background_type === 'gradient' || !background_image) {
       return {
-        background: 'linear-gradient(041.61deg, #202020 7.15%, #000000 90.96%)',
+        background: '#172033',
       }
     }
     if (background_type === 'custom' && background_image) {
@@ -43,7 +43,7 @@ export default function AuthMobileHeader({ org }: AuthMobileHeaderProps) {
       }
     }
     return {
-      background: 'linear-gradient(041.61deg, #202020 7.15%, #000000 90.96%)',
+      background: '#172033',
     }
   }
 

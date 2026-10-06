@@ -43,7 +43,8 @@ describe('Phase 4B management and classroom presentation', () => {
     ])
 
     expect(route).toContain('DashboardHome')
-    expect(home).toContain('school_admin_eyebrow')
+    expect(home).toContain("t('dashboard.home.welcome_back')")
+    expect(home).toContain('ContentOverview')
     expect(home).toContain('canManageOrg')
     expect(menu).not.toContain('href="/admin')
   })

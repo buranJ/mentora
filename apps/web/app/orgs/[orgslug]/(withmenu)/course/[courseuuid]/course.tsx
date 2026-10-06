@@ -350,7 +350,7 @@ const CourseClient = (props: any) => {
               ]} />
             </div>
             <div className="pb-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-              <div><p className="mentora-eyebrow">{t('courses.course_progress')}</p><h1 className="mentora-title mt-1" dir="auto">{course.name}</h1></div>
+              <h1 className="mentora-title" dir="auto">{course.name}</h1>
               <CourseShare
                 courseName={course.name}
                 courseUrl={getUriWithOrg(orgslug, `/course/${courseuuid}`)}
@@ -365,7 +365,7 @@ const CourseClient = (props: any) => {
 
                   if (showVideo && course.thumbnail_video) {
                     return (
-                      <div className="relative inset-0 ring-1 ring-inset ring-black/10 rounded-2xl shadow-xl w-full h-[220px] md:h-[440px] overflow-hidden">
+                      <div className="relative inset-0 ring-1 ring-inset ring-black/10 rounded-2xl w-full h-[220px] md:h-[360px] overflow-hidden">
                         {course.thumbnail_type === 'both' && (
                           <div className="absolute top-3 end-3 z-10">
                             <div className="bg-black/20 backdrop-blur-sm rounded-lg p-1 flex space-x-1">
@@ -413,7 +413,7 @@ const CourseClient = (props: any) => {
                     );
                   } else if (showImage && course.thumbnail_image) {
                     return (
-                      <div className="relative inset-0 ring-1 ring-inset ring-black/10 rounded-2xl shadow-xl w-full h-[220px] md:h-[440px] bg-cover bg-center"
+                      <div className="relative inset-0 ring-1 ring-inset ring-black/10 rounded-2xl w-full h-[220px] md:h-[360px] bg-cover bg-center"
                         style={{
                           backgroundImage: `url(${getCourseThumbnailMediaDirectory(
                             org?.org_uuid,
@@ -464,7 +464,7 @@ const CourseClient = (props: any) => {
                   } else {
                     return (
                       <div
-                        className="inset-0 ring-1 ring-inset ring-black/10 rounded-2xl shadow-xl relative w-full h-[440px] bg-cover bg-center"
+                        className="inset-0 ring-1 ring-inset ring-black/10 rounded-2xl relative w-full h-[220px] md:h-[360px] bg-cover bg-center"
                         style={{
                           backgroundImage: `url('/empty_thumbnail.png')`,
                           backgroundSize: 'auto',

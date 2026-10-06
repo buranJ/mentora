@@ -11,26 +11,13 @@ interface AuthLayoutProps {
   // No-org (apex) branding copy — platform-style title + subtitle.
   title?: string
   subtitle?: string
+  showIllustrationCopy?: boolean
   children: React.ReactNode
 }
 
-export default function AuthLayout({ org, welcomeText, title, subtitle, children }: AuthLayoutProps) {
+export default function AuthLayout({ org, welcomeText, title, subtitle, showIllustrationCopy = true, children }: AuthLayoutProps) {
   return (
     <div className="min-h-screen lg:h-screen bg-white flex flex-col lg:flex-row relative overflow-hidden">
-      {/* Page-level blueprint grid, bottom-anchored */}
-      <div
-        className="absolute inset-0 pointer-events-none z-0"
-        style={{
-          backgroundImage: `
-            linear-gradient(rgba(0,0,0,0.035) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(0,0,0,0.035) 1px, transparent 1px),
-            linear-gradient(rgba(0,0,0,0.018) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(0,0,0,0.018) 1px, transparent 1px)`,
-          backgroundSize: '80px 80px, 80px 80px, 16px 16px, 16px 16px',
-          maskImage: 'linear-gradient(to top, black 0%, transparent 60%)',
-          WebkitMaskImage: 'linear-gradient(to top, black 0%, transparent 60%)',
-        }}
-      />
 
       {/* Language switcher — must sit ABOVE the right-hand branding panel
           (z-10), otherwise the panel intercepts its clicks. `z-dropdown`
@@ -58,6 +45,7 @@ export default function AuthLayout({ org, welcomeText, title, subtitle, children
           welcomeText={welcomeText}
           title={title}
           subtitle={subtitle}
+          showIllustrationCopy={showIllustrationCopy}
         />
       </div>
     </div>

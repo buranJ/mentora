@@ -2532,8 +2532,8 @@
   --mentora-radius-sm: .625rem;
   --mentora-radius-md: 1rem;
   --mentora-radius-lg: 1.5rem;
-  --mentora-shadow-sm: 0 1px 2px rgb(23 32 51 / .05), 0 8px 22px rgb(23 32 51 / .06);
-  --mentora-shadow-md: 0 16px 40px rgb(31 41 65 / .10);
+  --mentora-shadow-sm: 0 2px 10px rgb(23 32 51 / .04);
+  --mentora-shadow-md: 0 8px 24px rgb(23 32 51 / .07);
   --mentora-elevated: #ffffff;
   --mentora-sidebar: #151a29;
   --mentora-sidebar-muted: #aeb8ce;
@@ -2555,11 +2555,9 @@
 }
 
 .mentora-eyebrow {
-  color: var(--mentora-brand-strong);
+  color: var(--mentora-ink-soft);
   font-size: .75rem;
-  font-weight: 750;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  font-weight: 650;
 }
 
 .mentora-title {
@@ -2579,9 +2577,7 @@
 
 .mentora-catalog {
   min-height: 100%;
-  background:
-    radial-gradient(circle at 8% -8%, rgb(109 93 252 / .11), transparent 30rem),
-    var(--mentora-canvas);
+  background: var(--mentora-canvas);
 }
 
 .mentora-catalog .nice-shadow,
@@ -2600,15 +2596,14 @@
   background: var(--mentora-surface);
   border: 1px solid var(--mentora-line);
   border-radius: var(--mentora-radius-md);
-  box-shadow: 0 8px 24px rgb(23 32 51 / .06);
+  box-shadow: var(--mentora-shadow-sm);
   overflow: hidden;
-  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  transition: box-shadow .2s ease, border-color .2s ease;
 }
 
 .mentora-course-card:hover {
   border-color: color-mix(in srgb, var(--mentora-brand) 35%, var(--mentora-line));
   box-shadow: var(--mentora-shadow-md);
-  transform: translateY(-3px);
 }
 
 .mentora-course-card .mentora-course-cover {
@@ -2658,9 +2653,7 @@
    explicit through hierarchy and density rather than a separate role palette. */
 .mentora-dashboard-shell,
 .mentora-management-page {
-  background:
-    radial-gradient(circle at 100% -20%, rgb(109 93 252 / .10), transparent 34rem),
-    var(--mentora-canvas);
+  background: var(--mentora-canvas);
   color: var(--mentora-ink);
 }
 
@@ -2699,9 +2692,7 @@
 }
 
 .mentora-dashboard-shell [data-mentora-sidebar='true'] {
-  background:
-    radial-gradient(circle at 10% 0%, rgb(109 93 252 / .22), transparent 18rem),
-    var(--mentora-sidebar);
+  background: var(--mentora-sidebar);
   border-inline-end-color: rgb(255 255 255 / .10);
 }
 

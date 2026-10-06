@@ -440,10 +440,7 @@ const LoginClient = (props: LoginClientProps) => {
     <AuthLayout
       org={props.org}
       welcomeText={t('auth.login_to')}
-      title={t('auth.image_title_login', { defaultValue: 'Welcome back to Mentora.' })}
-      subtitle={t('auth.image_subtitle_login', {
-        defaultValue: 'Pick up where you left off — your courses, students, and tools are waiting.',
-      })}
+      showIllustrationCopy={false}
     >
         {/* Error Top Bar */}
         {showErrorModal && (
@@ -724,14 +721,10 @@ const LoginClient = (props: LoginClientProps) => {
             ) : (
               <>
             {/* Header */}
-            <h1 className="text-[28px] md:text-[32px] font-black text-black tracking-tight leading-tight">{t('auth.welcome_back')}</h1>
-            <p className="mt-2 text-black/45 text-[15px] font-medium">
-              {passwordAllowed
-                ? t('auth.enter_credentials')
-                : t('auth.choose_sign_in_method', {
-                    defaultValue: 'Choose how you’d like to sign in.',
-                  })}
-            </p>
+            <h1 className="text-[28px] md:text-[32px] font-bold text-black tracking-tight leading-tight">{t('auth.welcome_back')}</h1>
+            {!passwordAllowed && <p className="mt-2 text-black/55 text-sm">
+              {t('auth.choose_sign_in_method', { defaultValue: 'Choose how you’d like to sign in.' })}
+            </p>}
 
             <div className="mt-8">
               {passwordAllowed && (

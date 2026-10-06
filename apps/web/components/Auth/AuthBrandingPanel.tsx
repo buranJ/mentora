@@ -15,9 +15,10 @@ interface AuthBrandingPanelProps {
   // of the illustration. Falls back to the login wording when omitted.
   title?: string
   subtitle?: string
+  showIllustrationCopy?: boolean
 }
 
-export default function AuthBrandingPanel({ org, welcomeText, title, subtitle }: AuthBrandingPanelProps) {
+export default function AuthBrandingPanel({ org, welcomeText, title, subtitle, showIllustrationCopy = true }: AuthBrandingPanelProps) {
   const authBranding = org?.config?.config?.customization?.auth_branding || org?.config?.config?.general?.auth_branding || {}
   const {
     welcome_message = '',
@@ -51,7 +52,7 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle }:
     if (background_type === 'gradient' || !background_image) {
       // Keep the original black gradient
       return {
-        background: 'linear-gradient(041.61deg, #202020 7.15%, #000000 90.96%)',
+        background: '#172033',
       }
     }
     if (background_type === 'custom' && background_image) {
@@ -69,7 +70,7 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle }:
       }
     }
     return {
-      background: 'linear-gradient(041.61deg, #202020 7.15%, #000000 90.96%)',
+      background: '#172033',
     }
   }
 
@@ -85,32 +86,9 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle }:
   return (
     <div className="relative h-full w-full">
       {/* Inset rounded card (platform-style) */}
-      <div className="absolute inset-16 rounded-2xl overflow-hidden">
+      <div className="absolute inset-8 xl:inset-12 rounded-2xl overflow-hidden">
         {/* Base layer: org's chosen background (gradient | custom | unsplash) */}
         <div className="absolute inset-0" style={getBackgroundStyle()} />
-
-        {/* Blueprint + dot overlays — ONLY for gradient fallback (no photo) */}
-        {!hasCustomBackground && (
-          <>
-            <div
-              className="absolute inset-0 opacity-[0.14]"
-              style={{
-                backgroundImage: `linear-gradient(rgba(120,165,255,0.6) 1px, transparent 1px),
-                  linear-gradient(90deg, rgba(120,165,255,0.6) 1px, transparent 1px),
-                  linear-gradient(rgba(120,165,255,0.3) 0.5px, transparent 0.5px),
-                  linear-gradient(90deg, rgba(120,165,255,0.3) 0.5px, transparent 0.5px)`,
-                backgroundSize: '120px 120px, 120px 120px, 24px 24px, 24px 24px',
-              }}
-            />
-            <div
-              className="absolute inset-0 opacity-[0.18]"
-              style={{
-                backgroundImage: 'radial-gradient(circle, rgba(120,165,255,0.9) 1.5px, transparent 1.5px)',
-                backgroundSize: '120px 120px',
-              }}
-            />
-          </>
-        )}
 
         {/* Dark scrim for org photo backgrounds (centered text needs it).
             The no-org illustration stays vivid — it's darkened only at the top. */}
@@ -159,7 +137,7 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle }:
             </div>
           )}
 
-          {noOrg ? (
+          {noOrg && showIllustrationCopy ? (
             /* No-org apex panel — platform layout: heading at the TOP, no logo
                box, platform copy. */
             <div className="max-w-md text-white">
@@ -170,6 +148,8 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle }:
                 {noOrgSubtitle}
               </p>
             </div>
+          ) : noOrg ? (
+            <div className="mt-auto text-lg font-semibold tracking-tight text-white">Mentora</div>
           ) : (
             /* Org panel — centered logo + name (unchanged). */
             <>
