@@ -109,17 +109,19 @@ STUDENTS = (
 
 CAPCUT_COURSE = {
     "slug": "capcut-mobile-editing",
-    "name": "Монтаж в CapCut: от первого кадра до готового ролика",
+    "name": "Монтаж в CapCut",
     "description": (
-        "Практический курс Жибек по мобильному монтажу: от настройки проекта "
-        "и чистой склейки до цветокоррекции, звука и экспорта без потери качества."
+        "Курс Жибек по монтажу на телефоне: склейка, цвет, звук и экспорт."
     ),
+    "about": "В каждом модуле есть видео, короткий конспект и практика. Для занятий нужен телефон с CapCut.",
     "modules": (
         {
-            "name": "01 · Основные функции CapCut",
+            "name": "Основные функции CapCut",
+            "video_title": "Проект, монтаж и экспорт",
+            "notes_title": "Настройки и чек-лист",
+            "practice_title": "Первый ролик",
             "intro": (
-                "Модуль-фундамент: после него вы сможете на одном телефоне провести "
-                "ролик от импорта до экспорта и не потерять качество по дороге."
+                "Настройка проекта, таймлайн, звук, текст и экспорт."
             ),
             "topics": (
                 "Проект и формат — 9:16 для рилсов, 16:9 для YouTube и выбор формата до монтажа.",
@@ -132,8 +134,11 @@ CAPCUT_COURSE = {
             "video": "https://www.youtube.com/watch?v=lKC4f1hJ5h0",
         },
         {
-            "name": "02 · Цветокоррекция",
-            "intro": "Учимся делать картинку цельной, выразительной и ровной по цвету во всех кадрах.",
+            "name": "Цветокоррекция",
+            "video_title": "Цвет и баланс белого",
+            "notes_title": "Работа с цветом",
+            "practice_title": "Цвет до и после",
+            "intro": "Экспозиция, баланс белого и единый цвет для всех кадров.",
             "topics": (
                 "База — экспозиция, контраст, тени и света в правильном порядке.",
                 "Баланс белого — убираем желтизну с лица и синеву от окна.",
@@ -145,8 +150,11 @@ CAPCUT_COURSE = {
             "video": "https://www.youtube.com/watch?v=HooGD_qGGKQ",
         },
         {
-            "name": "03 · Основы склейки",
-            "intro": "Разбираем ритм монтажа: где резать, чтобы удержать внимание и сохранить естественную речь.",
+            "name": "Основы склейки",
+            "video_title": "Ритм и чистые склейки",
+            "notes_title": "Точки реза",
+            "practice_title": "Два ритма монтажа",
+            "intro": "Ритм, точки реза и монтаж речи без заметных рывков.",
             "topics": (
                 "Длина кадра — ритм ролика, первые три секунды и осмысленные паузы.",
                 "Точка реза — монтаж по движению и действию, а не по случайной паузе.",
@@ -158,8 +166,11 @@ CAPCUT_COURSE = {
             "video": "https://www.youtube.com/watch?v=gDIEdxnPFBg",
         },
         {
-            "name": "04 · Мои фишки в CapCut",
-            "intro": "Набор приёмов Жибек, которые ускоряют монтаж и делают результат визуально дороже.",
+            "name": "Мои фишки в CapCut",
+            "video_title": "Приёмы быстрого монтажа",
+            "notes_title": "Шаблоны и приёмы",
+            "practice_title": "Свой шаблон",
+            "intro": "Шаблоны, ключевые кадры, маски и работа с несколькими клипами.",
             "topics": (
                 "Шаблон проекта — готовые настройки, шрифты и музыка вместо старта с нуля.",
                 "Keyframes — плавный зум, движение текста и оживление статичного кадра.",
@@ -172,8 +183,11 @@ CAPCUT_COURSE = {
             "video": "https://www.youtube.com/watch?v=TO9F6U1YhQc",
         },
         {
-            "name": "05 · Система моей обработки",
-            "intro": "Выстраиваем повторяемый конвейер монтажа, чтобы каждый ролик не ощущался как первый.",
+            "name": "Система моей обработки",
+            "video_title": "Порядок работы над роликом",
+            "notes_title": "Чек-лист обработки",
+            "practice_title": "Монтаж по чек-листу",
+            "intro": "Сборка, цвет, звук и проверка перед публикацией.",
             "topics": (
                 "Сборка — черновая нарезка по смыслу без эффектов.",
                 "Цвет — общая коррекция и обязательная проверка на телефоне.",
@@ -186,8 +200,11 @@ CAPCUT_COURSE = {
             "video": "https://www.youtube.com/watch?v=HooGD_qGGKQ",
         },
         {
-            "name": "06 · Монтаж видео со штатива",
-            "intro": "Превращаем один длинный статичный дубль с телефона в динамичный короткий ролик.",
+            "name": "Монтаж видео со штатива",
+            "video_title": "Один дубль со штатива",
+            "notes_title": "Кадрирование и перебивки",
+            "practice_title": "Ролик из одного дубля",
+            "intro": "Кадрирование, перебивки и монтаж речи из одного дубля.",
             "topics": (
                 "Съёмка с запасом — оставляем пространство для кадрирования на монтаже.",
                 "Кадрирование в кадре — общий, средний и крупный планы из одного дубля.",
@@ -425,10 +442,7 @@ async def ensure_capcut_course(
         course = Course(
             name=CAPCUT_COURSE["name"],
             description=CAPCUT_COURSE["description"],
-            about=(
-                "Шесть последовательных модулей для тех, кто снимает и монтирует на телефон. "
-                "Каждый модуль соединяет короткую теорию, видеоразбор и практическое задание."
-            ),
+            about=CAPCUT_COURSE["about"],
             learnings=(
                 "Собрать ролик с нуля; выровнять цвет и звук; управлять ритмом склеек; "
                 "работать с keyframes и масками; экспортировать видео без потери качества."
@@ -458,10 +472,7 @@ async def ensure_capcut_course(
     else:
         course.name = CAPCUT_COURSE["name"]
         course.description = CAPCUT_COURSE["description"]
-        course.about = (
-            "Шесть последовательных модулей для тех, кто снимает и монтирует на телефон. "
-            "Каждый модуль соединяет короткую теорию, видеоразбор и практическое задание."
-        )
+        course.about = CAPCUT_COURSE["about"]
         course.learnings = (
             "Собрать ролик с нуля; выровнять цвет и звук; управлять ритмом склеек; "
             "работать с keyframes и масками; экспортировать видео без потери качества."
@@ -541,7 +552,7 @@ async def ensure_capcut_course(
         ))).first()
         if video is None:
             video = Activity(
-                name=f"Видео · {module['name'].split(' · ', 1)[1]}",
+                name=module["video_title"],
                 activity_type=ActivityTypeEnum.TYPE_VIDEO,
                 activity_sub_type=ActivitySubTypeEnum.SUBTYPE_VIDEO_YOUTUBE,
                 content={
@@ -562,7 +573,7 @@ async def ensure_capcut_course(
             session.add(video)
             await session.flush()
         else:
-            video.name = f"Видео · {module['name'].split(' · ', 1)[1]}"
+            video.name = module["video_title"]
             video.activity_type = ActivityTypeEnum.TYPE_VIDEO
             video.activity_sub_type = ActivitySubTypeEnum.SUBTYPE_VIDEO_YOUTUBE
             video.content = {
@@ -586,7 +597,7 @@ async def ensure_capcut_course(
         ))).first()
         if lesson is None:
             lesson = Activity(
-                name=f"Конспект · {module['name'].split(' · ', 1)[1]}",
+                name=module["notes_title"],
                 activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
                 activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
                 content=capcut_lesson_document(module_number, module),
@@ -602,7 +613,7 @@ async def ensure_capcut_course(
             session.add(lesson)
             await session.flush()
         else:
-            lesson.name = f"Конспект · {module['name'].split(' · ', 1)[1]}"
+            lesson.name = module["notes_title"]
             lesson.activity_type = ActivityTypeEnum.TYPE_DYNAMIC
             lesson.activity_sub_type = ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE
             lesson.content = capcut_lesson_document(module_number, module)
@@ -892,7 +903,7 @@ async def seed(*, reset_demo_passwords: bool = False) -> None:
                 session,
                 org_id=org.id,
                 course_slug=CAPCUT_COURSE["slug"],
-                title=f"Практика · {module['name'].split(' · ', 1)[1]}",
+                title=module["practice_title"],
                 instructions=module["homework"],
                 due_in_days=7 + module_number * 3,
                 student=students[0],
