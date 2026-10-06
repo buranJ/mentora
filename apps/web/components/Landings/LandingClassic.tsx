@@ -14,6 +14,7 @@ import { BookCopy, LogIn } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import LiveAgendaPanel from '@components/LiveLearning/LiveAgendaPanel'
 import HomeworkPanel from '@components/Homework/HomeworkPanel'
+import ContinueLearningPanel from '@components/Landings/ContinueLearningPanel'
 
 interface LandingClassicProps {
   courses: any[]
@@ -33,7 +34,7 @@ function LandingClassic({ courses, orgslug, org_id }: LandingClassicProps) {
   return (
     <div className="w-full">
       <GeneralWrapperStyled>
-        {isAuthenticated && <div className="mb-6 space-y-6"><LiveAgendaPanel orgslug={orgslug} /><HomeworkPanel orgslug={orgslug} /></div>}
+        {isAuthenticated && <div className="mb-6 space-y-6"><ContinueLearningPanel orgslug={orgslug} orgId={Number(org_id)} /><LiveAgendaPanel orgslug={orgslug} /><HomeworkPanel orgslug={orgslug} /></div>}
         {/* Courses */}
         <div className="flex flex-col space-y-2">
           <div className="flex items-center justify-between">

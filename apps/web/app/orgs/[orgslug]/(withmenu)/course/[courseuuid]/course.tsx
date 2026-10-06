@@ -3,6 +3,7 @@ import Link from 'next/link'
 import React, { useEffect, useState, Suspense } from 'react'
 import { getUriWithOrg } from '@services/config/config'
 import { getCourseMetadata } from '@services/courses/courses'
+import { isActivityCompleted } from '@services/courses/courseProgress'
 import { useTrail } from '@/hooks/queries/useTrail'
 import ActivityIndicators from '@components/Pages/Courses/ActivityIndicators'
 import { useRouter } from 'next/navigation'
@@ -281,8 +282,8 @@ const CourseClient = (props: any) => {
       const cleanRunCourseUuid = run.course?.course_uuid?.replace('course_', '')
       return cleanRunCourseUuid === cleanCourseUuid
     })
-    if (!run || !Array.isArray(run.steps)) return false
-    return !!run.steps.find((step: any) => step.activity_id == activity.id)
+    if (!run) return false
+    return isActivityCompleted(run.steps, activity.id)
   }
 
   const isActivityCurrent = (activity: any) => {

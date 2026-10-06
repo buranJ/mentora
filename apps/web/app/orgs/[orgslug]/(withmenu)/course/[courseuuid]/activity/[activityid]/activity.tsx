@@ -20,6 +20,7 @@ import toast from 'react-hot-toast'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { useTrail } from '@/hooks/queries/useTrail'
+import { countCompletedSteps, findCourseRun, isActivityCompleted as isTrailActivityCompleted } from '@services/courses/courseProgress'
 import { useCourseMeta } from '@/hooks/queries/useCourses'
 import { useActivity } from '@/hooks/queries/useActivity'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
@@ -294,6 +295,8 @@ function ActivityClient(props: ActivityClientProps) {
 
   // Memoize activity position calculation
   const { allActivities, currentIndex } = useActivityPosition(course, activityid);
+  const completedActivityCount = countCompletedSteps(findCourseRun(trailData?.runs, course?.course_uuid)?.steps)
+  const totalActivityCount = allActivities.length
   
   // Get previous and next activities
   const prevActivity = currentIndex > 0 ? allActivities[currentIndex - 1] : null;
@@ -593,17 +596,17 @@ function ActivityClient(props: ActivityClientProps) {
                                 fill="none"
                                 strokeLinecap="round"
                                 strokeDasharray={2 * Math.PI * 14}
-                                strokeDashoffset={2 * Math.PI * 14 * (1 - (trailData?.runs?.find((run: any) => run.course_uuid === course.course_uuid)?.steps?.filter((step: any) => step.complete)?.length || 0) / (course.chapters?.reduce((acc: number, chapter: any) => acc + chapter.activities.length, 0) || 1))}
+                                strokeDashoffset={2 * Math.PI * 14 * (1 - Math.min(completedActivityCount / (totalActivityCount || 1), 1))}
                               />
                             </svg>
                             <div className="absolute inset-0 flex items-center justify-center">
                               <span className="text-xs font-bold text-gray-800">
-                                {Math.round(((trailData?.runs?.find((run: any) => run.course_uuid === course.course_uuid)?.steps?.filter((step: any) => step.complete)?.length || 0) / (course.chapters?.reduce((acc: number, chapter: any) => acc + chapter.activities.length, 0) || 1)) * 100)}%
+                                {Math.round(Math.min(completedActivityCount / (totalActivityCount || 1), 1) * 100)}%
                               </span>
                             </div>
                           </div>
                           <div className="text-xs text-gray-600">
-                            {trailData?.runs?.find((run: any) => run.course_uuid === course.course_uuid)?.steps?.filter((step: any) => step.complete)?.length || 0} {t('common.of')} {course.chapters?.reduce((acc: number, chapter: any) => acc + chapter.activities.length, 0) || 0}
+                            {completedActivityCount} {t('common.of')} {totalActivityCount}
                           </div>
                         </motion.div>
                         
@@ -1127,27 +1130,12 @@ export function MarkStatus(props: {
   );
 
   const areAllActivitiesCompleted = () => {
-    const run = props.trailData?.runs?.find(
-      (run: any) => run.course_uuid === props.course.course_uuid
-    );
+    const run = findCourseRun(props.trailData?.runs, props.course.course_uuid);
     if (!run) return false;
-
-    let totalActivities = 0;
-    let completedActivities = 0;
-
-    props.course.chapters.forEach((chapter: any) => {
-      chapter.activities.forEach((activity: any) => {
-        totalActivities++;
-        const isCompleted = run.steps.find(
-          (step: any) => step.activity_uuid === activity.activity_uuid && step.complete === true
-        );
-        if (isCompleted) {
-          completedActivities++;
-        }
-      });
-    });
-
-    return completedActivities >= totalActivities - 1;
+    const activities = props.course.chapters.flatMap((chapter: any) => chapter.activities ?? []);
+    return activities.length > 0 && activities.every((activity: any) =>
+      activity.id === props.activity.id || isTrailActivityCompleted(run.steps, activity.id)
+    );
   };
 
   const findNextActivity = () => {

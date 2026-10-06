@@ -18,7 +18,7 @@ export function useTrail(orgId: number | undefined) {
   return useQuery({
     queryKey: queryKeys.trail.org(orgId!),
     queryFn: () => fetchTrail(orgId!, accessToken),
-    enabled: !!orgId,
+    enabled: !!orgId && !!accessToken,
     staleTime: 30_000,
   })
 }

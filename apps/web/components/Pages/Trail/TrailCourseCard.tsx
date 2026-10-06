@@ -16,6 +16,7 @@ import { queryKeys } from '@/lib/query/keys'
 import { Award, ExternalLink, BookOpen, MoreVertical, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
+import { countCompletedSteps } from '@services/courses/courseProgress'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,7 +39,7 @@ function TrailCourseCard(props: TrailCourseCardProps) {
   const course = props.course
   const router = useRouter()
   const course_total_steps = props.run.course_total_steps
-  const course_completed_steps = props.run.steps.length
+  const course_completed_steps = countCompletedSteps(props.run.steps)
   const orgID = org?.id
   const course_progress = course_total_steps > 0
     ? Math.round((course_completed_steps / course_total_steps) * 100)

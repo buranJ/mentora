@@ -14,6 +14,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { Award, ExternalLink } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { countCompletedSteps } from '@services/courses/courseProgress'
 
 interface TrailCourseElementProps {
   course: any
@@ -30,7 +31,7 @@ function TrailCourseElement(props: TrailCourseElementProps) {
   const course = props.course
   const router = useRouter()
   const course_total_steps = props.run.course_total_steps
-  const course_completed_steps = props.run.steps.length
+  const course_completed_steps = countCompletedSteps(props.run.steps)
   const orgID = org?.id
   const course_progress = course_total_steps > 0
     ? Math.round((course_completed_steps / course_total_steps) * 100)
