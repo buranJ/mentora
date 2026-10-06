@@ -244,7 +244,11 @@ class TestRecordActivity:
         async def _spy_insert(*a, **k):
             called["db"] = True
 
-        with _mode("ee"), patch.object(activity, "_insert_activity_row", _spy_insert):
+        with (
+            _mode("ee"),
+            patch.object(activity, "get_redis_client", return_value=None),
+            patch.object(activity, "_insert_activity_row", _spy_insert),
+        ):
             await activity.record_user_activity(1, org_id=ORG)
         assert called["db"] is True
 

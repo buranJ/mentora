@@ -390,7 +390,7 @@ class TestAuth:
         token = create_access_token({"sub": "test@example.com", "iat": past_iat})
 
         # Set password_changed_at as a naive datetime after the token iat
-        mock_user.password_changed_at = datetime.now()
+        mock_user.password_changed_at = datetime.now(timezone.utc).replace(tzinfo=None)
 
         mock_request.headers = Mock()
         mock_request.headers.get = Mock(return_value="")

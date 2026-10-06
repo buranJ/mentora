@@ -41,7 +41,9 @@ class TestAccountLockoutService:
         assert remaining is not None
         assert remaining > 3500
 
-        naive_future_until = (datetime.now() + timedelta(hours=1)).isoformat()
+        naive_future_until = (
+            datetime.now(timezone.utc) + timedelta(hours=1)
+        ).replace(tzinfo=None).isoformat()
         locked, remaining = check_account_locked(
             SimpleNamespace(locked_until=naive_future_until)
         )
@@ -152,7 +154,9 @@ class TestAccountLockoutService:
     async def test_record_failed_login_naive_locked_until_is_treated_as_utc(self):
         """Line 101: naive locked_until datetime is given tzinfo=utc, so a
         future naive timestamp is still detected as a live lockout."""
-        future = (datetime.now() + timedelta(hours=1)).isoformat()
+        future = (
+            datetime.now(timezone.utc) + timedelta(hours=1)
+        ).replace(tzinfo=None).isoformat()
         user = SimpleNamespace(id=1, locked_until=future)
         db_session = AsyncMock()
         db_session.execute.return_value = MagicMock()

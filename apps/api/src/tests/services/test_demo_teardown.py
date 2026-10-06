@@ -72,6 +72,16 @@ _SET_NULL_ALLOWED = {
     # The demo state row deliberately outlives its organization so the next
     # provision can read last_error and bundle_version off it.
     ("demo_state", "org_id"),
+    # Attendance receipts remain with the classroom after a participant is removed.
+    ("live_attendance_event", "user_id"),
+}
+
+# These rows belong to a course/org and cascade when that org is torn down.
+# A direct user deletion is intentionally blocked while they own a classroom
+# or a recording, so the historical ownership cannot be silently erased.
+_RESTRICT_ALLOWED = {
+    ("live_session", "instructor_id"),
+    ("live_recording", "created_by_user_id"),
 }
 
 
@@ -88,6 +98,12 @@ def test_every_foreign_key_cascades_or_is_explicitly_allowed(parent):
         if (child_table, column) in _SET_NULL_ALLOWED:
             assert fk.ondelete == "SET NULL", (
                 f"{child_table}.{column} is allowlisted as SET NULL but "
+                f"declares ondelete={fk.ondelete!r}"
+            )
+            continue
+        if (child_table, column) in _RESTRICT_ALLOWED:
+            assert parent == "user" and fk.ondelete == "RESTRICT", (
+                f"{child_table}.{column} is allowlisted as RESTRICT but "
                 f"declares ondelete={fk.ondelete!r}"
             )
             continue
