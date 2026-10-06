@@ -2,6 +2,7 @@
 
 Run from ``apps/api``:
     uv run python scripts/seed_mentora_dev.py --confirm-development
+    uv run python scripts/seed_mentora_dev.py --confirm-development --refresh-demo-deadlines
 """
 
 import argparse
@@ -904,6 +905,36 @@ async def seed(*, reset_demo_passwords: bool = False) -> None:
     print("Mentora development seed is ready: 4 courses, 3 instructors, 3 students, 9 assignments.")
 
 
+async def refresh_demo_deadlines() -> None:
+    """Move only the nine namespaced demo assignments into the coming weeks."""
+    deadlines = {
+        "assignment_mentora_python-backend_homework": 7,
+        "assignment_mentora_frontend-react_homework": 14,
+        "assignment_mentora_ai-business_homework": 21,
+        **{
+            f"assignment_mentora_{CAPCUT_COURSE['slug']}_module-{number}-homework": 7 + number * 3
+            for number in range(1, len(CAPCUT_COURSE['modules']) + 1)
+        },
+    }
+    async with _async_session_factory() as session:
+        org = (await session.exec(select(Organization).where(Organization.slug == "default"))).first()
+        if org is None:
+            raise RuntimeError("Default organization does not exist")
+        assignments = (await session.exec(select(Assignment).where(
+            Assignment.org_id == org.id,
+            Assignment.assignment_uuid.in_(deadlines),
+        ))).all()
+        if len(assignments) != len(deadlines):
+            raise RuntimeError(f"Expected {len(deadlines)} demo assignments, found {len(assignments)}; no deadlines changed")
+        for assignment in assignments:
+            assignment.due_date = (datetime.now() + timedelta(days=deadlines[assignment.assignment_uuid])).replace(
+                hour=18, minute=0, second=0, microsecond=0
+            ).isoformat()
+            session.add(assignment)
+        await session.commit()
+    print(f"Refreshed {len(deadlines)} Mentora demo assignment deadlines; other seed data was not changed.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Seed local Mentora development data")
     parser.add_argument("--confirm-development", action="store_true")
@@ -912,7 +943,17 @@ if __name__ == "__main__":
         action="store_true",
         help="Synchronize local demo account passwords and clear demo lockouts",
     )
+    parser.add_argument(
+        "--refresh-demo-deadlines",
+        action="store_true",
+        help="Update only existing namespaced demo assignment deadlines",
+    )
     args = parser.parse_args()
     if not args.confirm_development:
         parser.error("Refusing to seed without --confirm-development")
-    asyncio.run(seed(reset_demo_passwords=args.reset_demo_passwords))
+    if args.refresh_demo_deadlines:
+        if args.reset_demo_passwords:
+            parser.error("--refresh-demo-deadlines cannot be combined with --reset-demo-passwords")
+        asyncio.run(refresh_demo_deadlines())
+    else:
+        asyncio.run(seed(reset_demo_passwords=args.reset_demo_passwords))
