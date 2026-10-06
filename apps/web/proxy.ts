@@ -216,11 +216,12 @@ export const config = {
      * 5. /examples (inside /public)
      * 6. all root files inside /public (e.g. /favicon.ico)
      * 7. /course-assets (checked-in course artwork)
-     * 8. /embed (activity embeds)
-     * 9. /ingest (PostHog reverse proxy — must reach the next.config rewrite
+     * 8. /content (backend media rewrite)
+     * 9. /embed (activity embeds)
+     * 10. /ingest (PostHog reverse proxy — must reach the next.config rewrite
      *    untouched; otherwise the middleware mis-routes it and ingestion 404s)
      */
-    '/((?!api|_next|fonts|umami|ingest|examples|course-assets|embed|monitoring|[\\w-]+\\.\\w+).*)',
+    '/((?!api|_next|fonts|umami|ingest|examples|course-assets|content|embed|monitoring|[\\w-]+\\.\\w+).*)',
     '/sitemap.xml',
     '/robots.txt',
     '/payments/stripe/connect/oauth',

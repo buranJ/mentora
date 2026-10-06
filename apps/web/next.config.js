@@ -7,6 +7,10 @@ const nextConfig = {
   skipTrailingSlashRedirect: true,
   async rewrites() {
     return [
+      {
+        source: '/content/:path*',
+        destination: `${(process.env.NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL || 'http://localhost').replace(/\/+$/, '')}/content/:path*`,
+      },
       // PostHog reverse proxy (EU cloud) — served same-origin so adblockers
       // don't strip ingestion. The client SDK points at api_host: '/ingest'.
       {
