@@ -1,8 +1,7 @@
 'use client'
 import React from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
-import learnhouseIcon from 'public/learnhouse_bigicon_1.png'
+import MentoraLogo from '@components/Brand/MentoraLogo'
 import { getOrgLogoMediaDirectory, getOrgAuthBackgroundMediaDirectory } from '@services/media/media'
 import { getUriWithOrg } from '@services/config/config'
 import { cn } from '@/lib/utils'
@@ -124,13 +123,13 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle, s
             <div className="login-topbar">
               <Link prefetch href="/">
                 <img
-                  src="/lrn.svg"
+                  src="/mentora-mark.svg"
                   alt="Mentora"
                   width={30}
                   height={30}
                   className={cn(
                     "transition-opacity hover:opacity-100",
-                    text_color === 'light' ? "opacity-60 invert" : "opacity-40"
+                    text_color === 'light' ? "bg-white rounded-md p-1" : ""
                   )}
                 />
               </Link>
@@ -138,9 +137,9 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle, s
           )}
 
           {noOrg && showIllustrationCopy ? (
-            /* No-org apex panel — platform layout: heading at the TOP, no logo
-               box, platform copy. */
+            /* No-org apex panel with the product mark and a short heading. */
             <div className="max-w-md text-white">
+              <MentoraLogo className="mb-6" iconClassName="rounded bg-white p-1" wordmarkClassName="text-xl" />
               <h1 className="font-black text-[28px] leading-tight tracking-tight">
                 {noOrgTitle}
               </h1>
@@ -149,7 +148,7 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle, s
               </p>
             </div>
           ) : noOrg ? (
-            <div className="mt-auto text-lg font-semibold tracking-tight text-white">Mentora</div>
+            <MentoraLogo className="mt-auto text-white" iconClassName="rounded bg-white p-1" wordmarkClassName="text-xl" />
           ) : (
             /* Org panel — centered logo + name (unchanged). */
             <>
@@ -168,14 +167,7 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle, s
                           className="w-full h-full object-contain p-3"
                         />
                       ) : (
-                        <Image
-                          quality={100}
-                          width={96}
-                          height={96}
-                          src={learnhouseIcon}
-                          alt="Mentora"
-                          className="object-contain"
-                        />
+                        <img src="/mentora-mark.svg" alt="Mentora" className="h-16 w-20 object-contain" />
                       )}
                     </div>
                   </Link>

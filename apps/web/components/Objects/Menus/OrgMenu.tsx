@@ -35,6 +35,7 @@ import { FeedbackModal } from '@components/Objects/Modals/FeedbackModal'
 import { DASHBOARD_MENU_ITEMS, DashboardMenuItem } from '@/lib/dashboard-menu-items'
 import { isFeatureAvailable } from '@services/plans/plans'
 import { getMenuColorClasses } from '@services/utils/ts/colorUtils'
+import MentoraLogo from '@components/Brand/MentoraLogo'
 import AuthenticatedClientElement from '@components/Security/AuthenticatedClientElement'
 import { useJoinBannerVisible, JOIN_BANNER_HEIGHT } from '@components/Objects/Banners/OrgJoinBanner'
 import {
@@ -160,7 +161,7 @@ export const OrgMenu = (props: any) => {
                       className="rounded-md"
                     />
                   ) : (
-                    <MentoraLogo logoFilter={colors.logoFilter} />
+                    <MentoraLogo className={colors.text} wordmarkClassName="text-[19px]" iconClassName={`h-7 w-9 ${colors.logoFilter === 'none' ? '' : 'rounded bg-white p-0.5'}`} />
                   )}
                 </div>
               </Link>
@@ -517,14 +518,5 @@ const CopilotMenuButton = ({
         </button>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
-}
-
-const MentoraLogo = ({ logoFilter }: { logoFilter: string }) => {
-  return (
-    <span className="inline-flex items-center gap-2 text-[19px] font-extrabold tracking-[-0.055em] text-[#172033]" style={{ filter: logoFilter }} aria-label="Mentora">
-      <span className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--mentora-brand)] text-sm tracking-normal text-white">M</span>
-      Mentora
-    </span>
   )
 }

@@ -1,6 +1,7 @@
 import '../styles/globals.css'
 import '@livekit/components-styles'
 import React from 'react'
+import type { Metadata } from 'next'
 import Providers from '@components/Providers'
 import { Wix_Madefor_Text, Tajawal } from 'next/font/google'
 import { directionForLanguage } from '@/lib/direction'
@@ -30,6 +31,10 @@ const tajawal = Tajawal({
   display: 'swap',
   variable: '--font-arabic',
 })
+
+export const metadata: Metadata = {
+  icons: { icon: '/mentora-mark.svg', shortcut: '/favicon.ico', apple: '/mentora-apple-icon.png' },
+}
 
 export default async function RootLayout({
   children,

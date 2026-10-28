@@ -259,7 +259,7 @@ function DashLeftMenu() {
               className="h-9 w-9 object-contain rounded-lg"
             />
           ) : (
-            <span aria-label="Mentora" className="grid h-8 w-8 place-items-center rounded-lg bg-[var(--mentora-brand)] text-xs font-extrabold text-white">M</span>
+            <img src="/mentora-mark.svg" alt="Mentora" className="h-8 w-9 rounded bg-white p-0.5 object-contain" />
           )}
           {!isCollapsed && (
             <div className="flex flex-col min-w-0">

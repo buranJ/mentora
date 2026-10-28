@@ -99,7 +99,7 @@ function DashMobileMenu() {
             className="flex items-center justify-center px-2.5 py-2.5 rounded-full transition-all duration-200"
             aria-label={t('common.home')}
           >
-            <span aria-label="Mentora" className="grid h-[22px] w-[22px] place-items-center rounded-md bg-[var(--mentora-brand)] text-[10px] font-extrabold text-white">M</span>
+            <img src="/mentora-mark.svg" alt="Mentora" className="h-[22px] w-[27px] rounded bg-white p-0.5 object-contain" />
           </Link>
           {/* Progressive reveal — more icons as viewport widens */}
           <PillLink href="/dash/courses" icon={<BookOpen size={18} weight="fill" />} active={isActive('/dash/courses')} className="hidden min-[340px]:flex" />
@@ -191,7 +191,7 @@ function DashMobileMenu() {
                     className="h-7 w-7 object-contain rounded-lg"
                   />
                 ) : (
-                  <div aria-label="Mentora" className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--mentora-brand)] text-xs font-extrabold text-white">M</div>
+                  <img src="/mentora-mark.svg" alt="Mentora" className="h-7 w-8 rounded bg-white p-0.5 object-contain" />
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-white truncate leading-none mb-0.5">{org?.name}</p>

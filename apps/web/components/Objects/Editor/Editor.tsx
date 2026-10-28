@@ -719,11 +719,11 @@ const EditorLearnHouseLogo = () => {
         transition={animation.transition}
       >
         <Image
-          src="/lrn.svg"
+          src="/mentora-mark.svg"
           alt="Mentora"
           width={14}
           height={14}
-          className="invert"
+          className="rounded-sm bg-white p-0.5"
         />
       </motion.div>
     </div>

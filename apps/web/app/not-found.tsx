@@ -1,22 +1,16 @@
 import { ArrowRight } from 'lucide-react'
-import Image from 'next/image'
 import Link from 'next/link'
-import learnhouseIcon from 'public/black_logo.png'
+import MentoraLogo from '@components/Brand/MentoraLogo'
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen w-full flex-col items-center justify-center 
+    <div className="flex min-h-screen w-full flex-col items-center justify-center
    bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-zinc-200 to-slate-300">
     {/* The nx-* classes here were left over from a Nextra template and never
         existed in this project's Tailwind build, so they rendered nothing.
         Only pb-20 was ever doing anything. */}
     <div className="pb-20">
-        <Image quality={100}
-          width={270}
-          height={100}
-          src={learnhouseIcon}
-          alt="logo"
-        />
+        <MentoraLogo iconClassName="h-12 w-16" wordmarkClassName="text-3xl" />
         </div>
       <div className="space-y-6 text-center">
         <h1 className="text-8xl leading-7 font-bold text-black drop-shadow-md">

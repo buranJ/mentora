@@ -5,7 +5,6 @@ import {
   Heading,
   Hr,
   Html,
-  Img,
   Preview,
   Section,
   Text,
@@ -46,8 +45,6 @@ export interface LearnHouseEmailProps {
   cta?: { label: string; href: string }
 }
 
-const LOGO_URL = 'https://www.learnhouse.io/learnhouse-dark.svg'
-
 export function LearnHouseEmail({
   accentColor,
   heading,
@@ -68,7 +65,7 @@ export function LearnHouseEmail({
           <div style={{ height: 6, backgroundColor: accentColor }} />
 
           <Section style={{ padding: '32px 40px 8px' }}>
-            <Img src={LOGO_URL} alt="Mentora" height={28} style={{ marginBottom: 24 }} />
+            <Text style={{ color: '#172033', fontSize: 22, fontWeight: 800, letterSpacing: '-0.04em', margin: '0 0 24px' }}>Mentora</Text>
             <Heading style={{ fontSize: 24, fontWeight: 800, color: '#171717', margin: '0 0 8px', lineHeight: 1.25 }}>
               {heading}
             </Heading>

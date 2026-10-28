@@ -103,7 +103,7 @@ function HomeClient() {
             <div className="flex flex-col items-center mb-10">
               { }
               <img
-                src="/lrn.svg"
+                src="/mentora-mark.svg"
                 alt="Mentora"
                 width={44}
                 height={44}

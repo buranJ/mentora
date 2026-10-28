@@ -251,11 +251,11 @@ export default function CommandPalette() {
                 />
               </div>
               <img
-                src="/lrn-dash.svg"
+                src="/mentora-mark.svg"
                 alt=""
                 aria-hidden="true"
                 draggable={false}
-                className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 select-none opacity-90"
+                className="h-8 w-9 sm:h-9 sm:w-10 shrink-0 select-none rounded bg-white p-1"
               />
             </div>
 

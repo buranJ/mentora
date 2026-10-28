@@ -1,8 +1,6 @@
 'use client'
 import React from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
-import learnhouseIcon from 'public/learnhouse_bigicon_1.png'
 import { getOrgLogoMediaDirectory, getOrgAuthBackgroundMediaDirectory } from '@services/media/media'
 import { getUriWithOrg } from '@services/config/config'
 
@@ -67,14 +65,7 @@ export default function AuthMobileHeader({ org }: AuthMobileHeaderProps) {
               className="w-full h-full object-contain p-1.5"
             />
           ) : (
-            <Image
-              quality={100}
-              width={40}
-              height={40}
-              src={learnhouseIcon}
-              alt="Mentora"
-              className="object-contain"
-            />
+            <img src="/mentora-mark.svg" alt="Mentora" className="h-7 w-9 object-contain" />
           )}
         </div>
       </Link>

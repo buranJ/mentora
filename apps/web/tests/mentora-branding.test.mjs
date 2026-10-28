@@ -6,6 +6,26 @@ const root = process.cwd()
 const read = (path) => readFileSync(join(root, path), 'utf8')
 
 describe('Mentora product branding', () => {
+  test('the chosen book mark is shared across primary product surfaces', () => {
+    const mark = read('public/mentora-mark.svg')
+    expect(mark).toContain('viewBox="0 0 176 140"')
+    expect(mark).toContain('#172033')
+    expect(mark).toContain('#6D5DFC')
+
+    const surfaces = [
+      'components/Brand/MentoraLogo.tsx',
+      'components/Auth/AuthBrandingPanel.tsx',
+      'components/Dashboard/Menus/DashLeftMenu.tsx',
+      'components/Dashboard/Menus/DashMobileMenu.tsx',
+      'app/admin/login/page.tsx',
+      'app/layout.tsx',
+    ].map(read).join('\n')
+
+    expect(surfaces).toContain('/mentora-mark.svg')
+    expect(surfaces).not.toContain('/lrn.svg')
+    expect(surfaces).not.toContain('/lrn-dash.svg')
+  })
+
   test('student and auth shells do not render upstream branding links', () => {
     const surfaces = [
       'app/orgs/[orgslug]/(withmenu)/layout.tsx',
