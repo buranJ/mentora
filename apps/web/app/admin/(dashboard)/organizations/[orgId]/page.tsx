@@ -167,8 +167,8 @@ export default function OrgDetailPage() {
               }}
             />
           ) : (
-            <div className="h-12 w-12 rounded-xl bg-white/[0.08] flex items-center justify-center">
-              <Buildings size={24} weight="fill" className="text-white/30" />
+            <div className="h-12 w-12 rounded-xl bg-white flex items-center justify-center">
+              <img src="/mentora-mark.svg" alt="Mentora" className="h-9 w-10 object-contain" />
             </div>
           )}
           <div>

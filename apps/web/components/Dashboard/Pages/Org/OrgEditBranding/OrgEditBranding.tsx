@@ -529,7 +529,7 @@ export default function OrgEditBranding() {
                           "border-2 border-gray-100 hover:border-blue-200 transition-all duration-300",
                           isLogoUploading && "opacity-50"
                         )}
-                        style={{ backgroundImage: `url(${localLogo || getOrgLogoMediaDirectory(org?.org_uuid, org?.logo_image)})` }}
+                        style={{ backgroundImage: `url(${localLogo || (org?.logo_image ? getOrgLogoMediaDirectory(org?.org_uuid, org?.logo_image) : '/mentora-mark.svg')})` }}
                       />
                     </div>
 
@@ -579,7 +579,7 @@ export default function OrgEditBranding() {
                           "border-2 border-gray-100 hover:border-blue-200 transition-all duration-300",
                           isFaviconUploading && "opacity-50"
                         )}
-                        style={{ backgroundImage: `url(${localFavicon || ((org?.config?.config?.customization?.general?.favicon_image || org?.config?.config?.general?.favicon_image) ? getOrgFaviconMediaDirectory(org?.org_uuid, org?.config?.config?.customization?.general?.favicon_image || org?.config?.config?.general?.favicon_image) : '')})` }}
+                        style={{ backgroundImage: `url(${localFavicon || ((org?.config?.config?.customization?.general?.favicon_image || org?.config?.config?.general?.favicon_image) ? getOrgFaviconMediaDirectory(org?.org_uuid, org?.config?.config?.customization?.general?.favicon_image || org?.config?.config?.general?.favicon_image) : '/mentora-mark.svg')})` }}
                       />
                       <p className="text-xs text-gray-400">{t('dashboard.organization.images.favicon_preview')}</p>
                     </div>

@@ -22,8 +22,8 @@ import {
   Type,
   Box,
 } from 'lucide-react'
-import learnhouseAI_icon from 'public/learnhouse_ai_simple.png'
-import learnhouseAI_logo_black from 'public/learnhouse_ai_black_logo.png'
+import mentoraAIIcon from 'public/mentora-ai-icon.png'
+import MentoraLogo from '@components/Brand/MentoraLogo'
 import {
   AIEditorStateTypes,
   useAIEditor,
@@ -1028,7 +1028,7 @@ function AIEditorSidePanel(props: AIEditorSidePanelProps) {
                 isInputDisabled ? 'animate-pulse' : ''
               }`}
               width={24}
-              src={learnhouseAI_icon}
+              src={mentoraAIIcon}
               alt=""
             />
             <span className="text-sm font-semibold text-white/80">
@@ -1485,12 +1485,7 @@ const AIEditorSidePanelPlaceholder = (props: { sendMessage: (_msg: string) => vo
               delay: 0.17,
             }}
           >
-            <Image
-              width={80}
-              className="mx-auto"
-              src={learnhouseAI_logo_black}
-              alt=""
-            />
+            <MentoraLogo className="mx-auto text-white text-xl" iconClassName="rounded bg-white p-0.5" />
             <p className="pt-3 text-lg font-semibold text-white/70 flex flex-col justify-center items-center">
               <span className="flex items-center space-x-2">
                 <span>{t('common.hello')}</span>

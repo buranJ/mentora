@@ -92,7 +92,7 @@ const OrgEditAI: React.FC = () => {
         {/* Header */}
         <div className="flex items-center gap-3">
           <Image
-            src="/learnhouse_ai_simple_colored.png"
+            src="/mentora-ai-icon.svg"
             alt="Mentora AI"
             width={28}
             height={28}

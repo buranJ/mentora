@@ -321,8 +321,8 @@ export default function OrganizationList() {
   const isSaaS = getDeploymentMode() === 'saas'
   const [createOpen, setCreateOpen] = useState(false)
   const logoFallback = (
-    <div className="h-8 w-8 rounded-lg bg-white/[0.08] flex items-center justify-center shrink-0">
-      <Buildings size={16} weight="fill" className="text-white/30" />
+    <div className="h-8 w-8 rounded-lg bg-white flex items-center justify-center shrink-0">
+      <img src="/mentora-mark.svg" alt="Mentora" className="h-6 w-7 object-contain" />
     </div>
   )
 

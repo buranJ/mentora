@@ -69,7 +69,6 @@ function StatusPill({ subscription, t }: { subscription: any; t: any }) {
 
 function OrgSubscriptionRow({ org, enabled }: { org: any; enabled: boolean }) {
   const { t } = useTranslation()
-  const initial = (org.name || org.slug || '?').trim().charAt(0).toUpperCase()
 
   const { data: subscription, isLoading: subLoading } = useQuery({
     queryKey: ['billing', 'subscription', org.id],
@@ -96,9 +95,7 @@ function OrgSubscriptionRow({ org, enabled }: { org: any; enabled: boolean }) {
           className="w-11 h-11 rounded-xl object-cover flex-shrink-0 ring-1 ring-inset ring-black/5"
         />
       ) : (
-        <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center text-gray-700 font-bold text-lg flex-shrink-0 ring-1 ring-inset ring-black/5">
-          {initial}
-        </div>
+        <img src="/mentora-mark.svg" alt="Mentora" className="w-11 h-11 rounded-xl bg-white p-1.5 object-contain flex-shrink-0 ring-1 ring-inset ring-black/5" />
       )}
 
       <div className="ms-3 flex-1 min-w-0">

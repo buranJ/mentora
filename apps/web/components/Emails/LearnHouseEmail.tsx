@@ -65,7 +65,15 @@ export function LearnHouseEmail({
           <div style={{ height: 6, backgroundColor: accentColor }} />
 
           <Section style={{ padding: '32px 40px 8px' }}>
-            <Text style={{ color: '#172033', fontSize: 22, fontWeight: 800, letterSpacing: '-0.04em', margin: '0 0 24px' }}>Mentora</Text>
+            <div style={{ margin: '0 0 24px' }}>
+              <svg width="174" height="35" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mentora">
+                <g transform="translate(0 1) scale(.30)">
+                  <path fill="#172033" d="M1 14C1 5 7 0 16 0c38 0 68 29 68 67v72c-18-23-43-32-69-33-8 0-14-6-14-14V14Z" />
+                  <path fill="#6D5DFC" d="M92 67C92 29 122 0 160 0c9 0 15 5 15 14v78c0 8-6 14-14 14-26 1-51 10-69 33V67Z" />
+                </g>
+                <text x="60" y="33" fill="#172033" fontFamily="Arial,sans-serif" fontSize="31" fontWeight="800" letterSpacing="-1.5">Mentora</text>
+              </svg>
+            </div>
             <Heading style={{ fontSize: 24, fontWeight: 800, color: '#171717', margin: '0 0 8px', lineHeight: 1.25 }}>
               {heading}
             </Heading>

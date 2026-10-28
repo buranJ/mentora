@@ -454,7 +454,7 @@ export default function OrgEditImages() {
                       "border-2 border-gray-100 hover:border-blue-200 transition-all duration-300",
                       isLogoUploading && "opacity-50"
                     )}
-                    style={{ backgroundImage: `url(${localLogo || getOrgLogoMediaDirectory(org?.org_uuid, org?.logo_image)})` }}
+                    style={{ backgroundImage: `url(${localLogo || (org?.logo_image ? getOrgLogoMediaDirectory(org?.org_uuid, org?.logo_image) : '/mentora-mark.svg')})` }}
                   />
                 </div>
 

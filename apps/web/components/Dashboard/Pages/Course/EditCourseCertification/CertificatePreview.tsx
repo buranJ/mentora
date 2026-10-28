@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Award, CheckCircle, QrCode, Building, User, Calendar, Hash } from 'lucide-react';
+import { Award, CheckCircle, QrCode, User, Calendar, Hash } from 'lucide-react';
 import { useOrg } from '@components/Contexts/OrgContext';
 import { getOrgLogoMediaDirectory } from '@services/media/media';
 
@@ -567,9 +567,7 @@ const CertificatePreview: React.FC<CertificatePreviewProps> = ({
                     className="w-full h-full object-contain"
                   />
                 ) : (
-                  <div className={`w-full h-full ${theme.icon.replace('text-', 'bg-')}-100 rounded-full flex items-center justify-center`}>
-                    <Building className={`w-4 h-4 sm:w-5 sm:h-5 ${theme.icon}`} />
-                  </div>
+                  <img src="/mentora-mark.svg" alt="Mentora" className="w-full h-full object-contain" />
                 )}
               </div>
               <div className={`text-xs ${theme.secondary} font-medium`} dir="auto">

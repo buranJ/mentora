@@ -288,9 +288,7 @@ function BillingClient() {
                         className="w-8 h-8 rounded-lg object-cover flex-shrink-0 ring-1 ring-inset ring-black/5"
                       />
                     ) : (
-                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center text-gray-700 font-bold text-sm flex-shrink-0 ring-1 ring-inset ring-black/5">
-                        {(org.name || org.slug || '?').trim().charAt(0).toUpperCase()}
-                      </div>
+                      <img src="/mentora-mark.svg" alt="Mentora" className="w-8 h-8 rounded-lg bg-white p-1 object-contain flex-shrink-0 ring-1 ring-inset ring-black/5" />
                     )}
                     <span className="text-sm font-semibold text-gray-900 truncate">{org.name}</span>
                   </div>

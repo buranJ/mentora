@@ -335,8 +335,8 @@ export default function AuthBrandingTab() {
                     style={{
                       backgroundImage: org?.logo_image
                         ? `url(${getOrgLogoMediaDirectory(org?.org_uuid, org?.logo_image)})`
-                        : undefined,
-                      backgroundColor: org?.logo_image ? 'white' : 'rgba(255,255,255,0.2)'
+                        : 'url(/mentora-mark.svg)',
+                      backgroundColor: 'white'
                     }}
                   />
                   {/* Organization name */}

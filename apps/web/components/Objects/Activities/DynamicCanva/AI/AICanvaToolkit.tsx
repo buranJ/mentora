@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { Editor } from '@tiptap/core'
-import learnhouseAI_icon from 'public/learnhouse_ai_simple.png'
+import mentoraAIIcon from 'public/mentora-ai-icon.png'
 import Image from 'next/image'
 import { BookOpen, FormInput, Languages, MoreVertical } from 'lucide-react'
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
@@ -154,7 +154,7 @@ function AICanvaToolkit(props: AICanvaToolkitProps) {
           <Image
             className="outline-1 outline-neutral-200/10 rounded-lg"
             width={24}
-            src={learnhouseAI_icon}
+            src={mentoraAIIcon}
             alt=""
           />
           <div>AI</div>

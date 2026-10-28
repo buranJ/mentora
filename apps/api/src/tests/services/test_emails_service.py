@@ -68,7 +68,7 @@ class TestEmailsService:
 
     def test_send_account_creation_email_escapes_username(self):
         with patch("src.services.users.emails.send_email", return_value=True) as send_email:
-            result = send_account_creation_email(_user(), "user@test.com")
+            result = send_account_creation_email(_user(), "user@test.com", cta_url="https://platform.test/home")
 
         assert result is True
         body = send_email.call_args.kwargs["body"]
@@ -82,9 +82,8 @@ class TestEmailsService:
             )
         call = send_email.call_args.kwargs
         assert "https://platform.test/organizations" in call["body"]
-        # Org-less keeps the LearnHouse-branded subject + Academy footer, no org logo.
-        assert "Welcome to LearnHouse" in call["subject"]
-        assert "LearnHouse Academy" in call["body"]
+        assert "Welcome to Mentora" in call["subject"]
+        assert "university.learnhouse.io" not in call["body"]
         assert "<img" not in call["body"]
 
     def test_welcome_is_whitelabeled_when_org_supplied(self):
@@ -97,27 +96,27 @@ class TestEmailsService:
                 logo_url="https://api.test/content/orgs/org_uuid/logos/logo.png",
             )
         call = send_email.call_args.kwargs
-        # Subject/body name the org (html-escaped), not LearnHouse.
+        # Subject/body name the org (html-escaped), not the platform.
         assert "Acme &amp; Co" in call["subject"]
-        assert "Welcome to LearnHouse" not in call["subject"]
+        assert "Welcome to Mentora" not in call["subject"]
         assert "Acme &amp; Co" in call["body"]
-        # Org logo replaces the mark; Academy link is gone; powered-by remains.
+        # Org logo replaces the mark; platform credit remains.
         assert '<img src="https://api.test/content/orgs/org_uuid/logos/logo.png"' in call["body"]
-        assert "LearnHouse Academy" not in call["body"]
-        assert "Powered by LearnHouse" in call["body"]
+        assert "university.learnhouse.io" not in call["body"]
+        assert "Powered by Mentora" in call["body"]
         assert "https://acme.test/home" in call["body"]
 
-    def test_whitelabel_without_logo_falls_back_to_learnhouse_mark(self):
+    def test_whitelabel_without_logo_falls_back_to_mentora_mark(self):
         with patch("src.services.users.emails.send_email", return_value=True) as send_email:
             send_account_creation_email(
                 _user(), "user@test.com", org_name="Acme", logo_url=None
             )
         call = send_email.call_args.kwargs
-        # No org logo → LearnHouse wordmark (SVG), but text still white-labeled.
+        # No org logo → Mentora wordmark (SVG), but text still white-labeled.
         assert "<img" not in call["body"]
         assert "<svg" in call["body"]
         assert "Acme" in call["subject"]
-        assert "Powered by LearnHouse" in call["body"]
+        assert "Powered by Mentora" in call["body"]
 
     def test_role_changed_email_links_back_to_the_org(self):
         """Telling someone their permissions changed is useless without a way
