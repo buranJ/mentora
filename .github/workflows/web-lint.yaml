@@ -2,6 +2,7 @@ name: Web Lint
 on:
   push:
     branches:
+      - main
       - dev
     paths:
       - "apps/web/**"
@@ -49,15 +50,27 @@ jobs:
           fi
           echo "ESLint ran to completion (exit ${EXIT_CODE:-0}); lint debt is reported above but not enforced yet."
         working-directory: ./apps/web
-      # Strict gate: files changed in a PR must be lint-clean. This stops new
-      # debt while the backlog shrinks, without blocking on pre-existing issues.
-      - name: Strict lint on changed files (PRs)
-        if: github.event_name == 'pull_request'
+      # Strict gate: files changed in a PR — or in a direct push to a branch —
+      # must be lint-clean. This stops new debt while the backlog shrinks,
+      # without blocking on pre-existing issues.
+      - name: Strict lint on changed files
         working-directory: ./apps/web
+        env:
+          # Never interpolated into the script body.
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            RANGE="origin/${GITHUB_BASE_REF}...HEAD"
+          elif [ -n "$BEFORE_SHA" ] && ! echo "$BEFORE_SHA" | grep -q '^0*$' \
+              && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            RANGE="${BEFORE_SHA}..HEAD"
+          else
+            echo "No previous commit to compare against (new branch or force push); skipping."
+            exit 0
+          fi
           # Pathspecs are resolved relative to working-directory (apps/web),
           # while --name-only output stays repo-root-relative — hence the sed.
-          CHANGED=$(git diff --name-only --diff-filter=ACMR "origin/${GITHUB_BASE_REF}...HEAD" -- \
+          CHANGED=$(git diff --name-only --diff-filter=ACMR "$RANGE" -- \
             '**/*.ts' '**/*.tsx' '**/*.js' '**/*.jsx' '**/*.mjs' \
             | sed 's|^apps/web/||')
           if [ -z "$CHANGED" ]; then

@@ -24,8 +24,8 @@ describe('getCourseThumbnailMediaDirectory', () => {
   })
 
   test('ships every CapCut module cover and bypasses tenant rewriting', () => {
-    for (let module = 1; module <= 6; module += 1) {
-      const filename = `${String(module).padStart(2, '0')}.png`
+    for (let moduleNumber = 1; moduleNumber <= 6; moduleNumber += 1) {
+      const filename = `${String(moduleNumber).padStart(2, '0')}.png`
       expect(existsSync(join(process.cwd(), 'public/course-assets/capcut', filename))).toBe(true)
     }
     const proxy = readFileSync(join(process.cwd(), 'proxy.ts'), 'utf8')

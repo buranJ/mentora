@@ -36,6 +36,12 @@ os.environ["LEARNHOUSE_DISABLE_EE"] = "1"
 # and nowhere else. Tests that need the feature on enable it themselves.
 os.environ["LEARNHOUSE_DEMO_ENABLED"] = "0"
 
+# Pin content storage to the local filesystem for the same reason: a local
+# .env pointing at S3 (LEARNHOUSE_CONTENT_DELIVERY_TYPE=s3api) would otherwise
+# send the media-serving tests to a bucket and make them 404 on that machine
+# only. Tests that exercise the S3 branch patch it explicitly.
+os.environ["LEARNHOUSE_CONTENT_DELIVERY_TYPE"] = "filesystem"
+
 # Set a valid JWT secret key for tests (must be at least 32 characters)
 os.environ["LEARNHOUSE_AUTH_JWT_SECRET_KEY"] = (
     "test-secret-key-for-unit-tests-32chars!"

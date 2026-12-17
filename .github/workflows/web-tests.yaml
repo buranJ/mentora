@@ -1,0 +1,41 @@
+name: Web Tests
+permissions:
+  contents: read
+on:
+  push:
+    branches:
+      - main
+      - dev
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/web-tests.yaml"
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/web-tests.yaml"
+
+# See api-lint.yaml — one live run per PR, branch runs always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - name: Cache bun install cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-web-${{ runner.os }}-${{ hashFiles('apps/web/bun.lock') }}
+          restore-keys: bun-web-${{ runner.os }}-
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+        working-directory: ./apps/web
+      - name: Run unit tests
+        run: bun run test
+        working-directory: ./apps/web

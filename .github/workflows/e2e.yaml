@@ -14,9 +14,9 @@ permissions:
 # self-host. To gate a PR on E2E, run it against an image built from the
 # branch (future enhancement).
 on:
+  # Nightly schedule removed in Mentora: this suite checks the published
+  # upstream LearnHouse image, not this fork's code. Run it by hand if needed.
   workflow_dispatch:
-  schedule:
-    - cron: '0 3 * * *' # nightly at 03:00 UTC
 
 jobs:
   e2e:

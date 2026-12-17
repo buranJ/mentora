@@ -4,6 +4,7 @@ permissions:
 on:
   push:
     branches:
+      - main
       - dev
     paths:
       - "apps/api/**"
@@ -52,7 +53,10 @@ jobs:
         env:
           TESTING: "true"
 
+      # Codecov is configured for the upstream LearnHouse repository only; in
+      # this fork the HTML report below is the coverage record.
       - name: Upload API coverage to Codecov
+        if: github.repository == 'learnhouse/learnhouse'
         uses: codecov/codecov-action@v7
         with:
           files: apps/api/coverage.xml

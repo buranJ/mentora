@@ -24,6 +24,7 @@ on:
       - ".github/workflows/lockfiles.yaml"
   push:
     branches:
+      - main
       - dev
     paths:
       - "**/package.json"
