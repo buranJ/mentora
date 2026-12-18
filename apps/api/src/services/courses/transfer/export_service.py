@@ -96,7 +96,9 @@ async def export_courses_batch(
                 detail=f"Course not found: {course_uuid}",
             )
 
-        await check_resource_access(request, db_session, current_user, course.course_uuid, AccessAction.READ)
+        # SECURITY (ported from upstream): exporting packages the whole course
+        # tree, so it needs edit rights, not the read access every learner has.
+        await check_resource_access(request, db_session, current_user, course.course_uuid, AccessAction.UPDATE)
 
         if org is None:
             org_statement = select(Organization).where(Organization.id == course.org_id)
@@ -333,6 +335,23 @@ def _build_export_zip(
         raise
 
 
+def _is_private_assignment_file(rel_path: str) -> bool:
+    """Learner submissions and answer keys under an activity's assignments/.
+
+    Ported from upstream a6590c7cf. A course export is a content package:
+    other learners' work (``assignments/<a>/tasks/<t>/subs/``) and the
+    instructor's model answers (``assignments/<a>/solution/``) are per-user or
+    reveal-gated data that the regular endpoints withhold. Task reference
+    files stay.
+    """
+    parts = rel_path.split("/")
+    if len(parts) < 3 or parts[0] != "assignments":
+        return False
+    if parts[2] == "solution":
+        return True
+    return len(parts) >= 5 and parts[2] == "tasks" and parts[4] == "subs"
+
+
 def _export_directory_to_zip(
     zip_file: zipfile.ZipFile,
     source_path: str,
@@ -350,6 +369,8 @@ def _export_directory_to_zip(
         for filename in files:
             file_path = f"{root.rstrip('/')}/{filename}".replace("\\", "/")
             rel_path = file_path.removeprefix(source_prefix)
+            if _is_private_assignment_file(rel_path):
+                continue
             content = read_file_content(file_path)
             if content:
                 entry_path = f"{zip_path}/{rel_path}"

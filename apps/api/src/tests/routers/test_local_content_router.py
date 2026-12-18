@@ -202,6 +202,12 @@ class TestLocalContentRouter:
         )
         db.add(podcast)
         await db.commit()
+        from src.db.podcasts.episodes import PodcastEpisode
+        db.add(PodcastEpisode(
+            title="Ep", published=True, podcast_id=podcast.id, org_id=org.id,
+            episode_uuid="episode_x", creation_date="2024-01-01", update_date="2024-01-01",
+        ))
+        await db.commit()
 
         content_root = tmp_path / "content"
         file_path = (
@@ -228,7 +234,12 @@ class TestLocalContentRouter:
                 f"/content/orgs/{org.org_uuid}/podcasts/{podcast.podcast_uuid}/episodes/episode_x/audio.mp3"
             )
 
-            correct_token = APITokenUser(org_id=org.id, created_by_user_id=1)
+            # Episode files are gated like the podcast: the token needs the
+            # podcasts read right, not merely the right org.
+            correct_token = APITokenUser(
+                org_id=org.id, created_by_user_id=1,
+                rights={"podcasts": {"action_read": True}},
+            )
             app.dependency_overrides[get_current_user] = lambda: correct_token
             ok_response = await client.get(
                 f"/content/orgs/{org.org_uuid}/podcasts/{podcast.podcast_uuid}/episodes/episode_x/audio.mp3"
@@ -303,6 +314,13 @@ class TestLocalContentRouter:
             )
             db.add(public_podcast)
             db.add(private_podcast)
+            await db.commit()
+            from src.db.podcasts.episodes import PodcastEpisode
+            for pod in (public_podcast, private_podcast):
+                db.add(PodcastEpisode(
+                    title="Ep", published=True, podcast_id=pod.id, org_id=org.id,
+                    episode_uuid="episode_1", creation_date="2024-01-01", update_date="2024-01-01",
+                ))
             await db.commit()
 
             assert (
@@ -380,7 +398,8 @@ class TestLocalContentRouter:
                     regular_user,
                     db,
                 )
-            assert missing_podcast_exc.value.status_code == 403
+            # 404, not 403: the response must not reveal which podcasts exist.
+            assert missing_podcast_exc.value.status_code == 404
 
             with pytest.raises(HTTPException) as podcast_member_exc:
                 await local_content._check_content_access(

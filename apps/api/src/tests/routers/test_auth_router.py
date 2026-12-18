@@ -422,10 +422,10 @@ class TestAuthRouter:
             )
         assert response.status_code == 429
 
-        # SECURITY: a locked account only surfaces 423 once the caller has
-        # proven they know the password — otherwise the status leaks that the
-        # account exists (enumeration). authenticate_user is mocked to succeed
-        # here to simulate the correct-password branch.
+        # SECURITY (upstream a2558c55e): a locked account answers like a wrong
+        # password even when the password is right. A distinct 423 on the
+        # correct-password branch would confirm guesses during the lockout.
+        # authenticate_user is mocked to succeed to exercise that branch.
         with patch(
             "src.routers.auth.check_login_rate_limit",
             return_value=(True, None),
@@ -441,7 +441,8 @@ class TestAuthRouter:
                 "/api/v1/auth/login",
                 data={"username": auth_user.email, "password": "secret"},
             )
-        assert response.status_code == 423
+        assert response.status_code == 401
+        assert response.json()["detail"]["code"] == "INVALID_CREDENTIALS"
 
     async def test_login_failed_attempt_records_but_returns_generic_401(
         self, client, auth_user

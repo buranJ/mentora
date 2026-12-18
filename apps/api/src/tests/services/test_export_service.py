@@ -275,7 +275,7 @@ class TestExportCoursesBatchValidation:
             db,
             admin_user,
             course.course_uuid,
-            AccessAction.READ,
+            AccessAction.UPDATE,
         )
         mock_loader.assert_called_once_with(course, db)
         mock_to_thread.assert_awaited_once()
@@ -618,3 +618,15 @@ class TestStoredZipInfo:
 
         assert info.filename == "courses/course-1/thumbnails/thumb.jpg"
         assert info.compress_type == zipfile.ZIP_STORED
+
+
+
+def test_private_assignment_files_are_left_out_of_exports():
+    """Ported from upstream a6590c7cf: submissions and model answers are
+    per-learner / reveal-gated and must never go into a course package."""
+    from src.services.courses.transfer.export_service import _is_private_assignment_file
+
+    assert _is_private_assignment_file("assignments/a1/tasks/t1/subs/user_2/answer.pdf")
+    assert _is_private_assignment_file("assignments/a1/solution/key.py")
+    assert not _is_private_assignment_file("assignments/a1/tasks/t1/reference.pdf")
+    assert not _is_private_assignment_file("dynamic/blocks/imageBlock/x/cover.png")

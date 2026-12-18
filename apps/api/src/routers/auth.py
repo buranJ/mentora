@@ -44,7 +44,6 @@ from src.services.security.account_lockout import (
     record_failed_login,
     reset_failed_attempts,
     update_login_info,
-    format_lockout_message,
 )
 from src.services.users.email_verification import (
     verify_email_token,
@@ -514,13 +513,22 @@ async def login(
         request, username, password, db_session
     )
 
+    # SECURITY (ported from upstream a2558c55e/33ed0d293): a locked account
+    # answers exactly like a wrong password. Previously the 423 "locked"
+    # response appeared only when the password was right, so the lockout
+    # itself confirmed correct guesses.
+    if user and check_account_locked(user)[0]:
+        user = None
+
     if not user:
         # Unknown user OR wrong password — responses are indistinguishable.
         # The row lookup below runs behind that wall for lockout bookkeeping.
         user_record = (await db_session.execute(
             select(User).where(User.email == username)
         )).scalars().first()
-        if user_record:
+        # Failures during an active lock don't extend it (an attacker could
+        # otherwise keep the owner locked out indefinitely).
+        if user_record and not check_account_locked(user_record)[0]:
             await record_failed_login(
                 user_record,
                 db_session,
@@ -540,17 +548,7 @@ async def login(
     # state no longer enables enumeration since the caller has proven they
     # control the account.
 
-    # Step 3: Enforce lockout from prior failed attempts.
-    is_pre_locked, pre_lock_remaining = check_account_locked(user)
-    if is_pre_locked and pre_lock_remaining:
-        raise HTTPException(
-            status_code=status.HTTP_423_LOCKED,
-            detail={
-                "code": "ACCOUNT_LOCKED",
-                "message": format_lockout_message(pre_lock_remaining),
-                "retry_after": pre_lock_remaining,
-            },
-        )
+    # Step 3: lockout is enforced above, before the credentials branch.
 
     # Step 4: Check email verification (required for SaaS login only)
     if not user.email_verified and get_deployment_mode() == 'saas':

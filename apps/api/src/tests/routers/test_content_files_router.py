@@ -168,6 +168,14 @@ class TestContentFilesRouter:
         db.add(private_podcast)
         db.add(public_podcast)
         await db.commit()
+        # Episode files are only served for episodes that exist in the podcast.
+        from src.db.podcasts.episodes import PodcastEpisode
+        for pod in (private_podcast, public_podcast):
+            db.add(PodcastEpisode(
+                title="Ep", published=True, podcast_id=pod.id, org_id=org.id,
+                episode_uuid="a", creation_date="2024-01-01", update_date="2024-01-01",
+            ))
+        await db.commit()
 
         outsider = PublicUser(
             id=99,
@@ -246,7 +254,8 @@ class TestContentFilesRouter:
                 admin_user,
                 db,
             )
-        assert not_found_podcast.value.status_code == 403
+        # 404, not 403: the response must not reveal which podcasts exist.
+        assert not_found_podcast.value.status_code == 404
 
         await content_files._check_content_access(
             f"orgs/{org.org_uuid}/podcasts/{public_podcast.podcast_uuid}/episodes/a/audio.mp3",
@@ -270,9 +279,10 @@ class TestContentFilesRouter:
             )
         assert wrong_org_podcast_token.value.status_code == 403
 
+        # A same-org token needs the podcasts read right (gated like the podcast).
         await content_files._check_content_access(
             f"orgs/{org.org_uuid}/podcasts/{private_podcast.podcast_uuid}/episodes/a/audio.mp3",
-            APITokenUser(org_id=org.id),
+            APITokenUser(org_id=org.id, rights={"podcasts": {"action_read": True}}),
             db,
         )
 
@@ -495,3 +505,68 @@ class TestContentFilesRouter:
 
         assert anon_response.status_code == 401
         assert no_storage_response.status_code == 500
+
+
+class TestEpisodeFileAccessBackport:
+    """Ported from upstream a2558c55e: episode files follow the podcast's
+    publication state and must belong to the podcast/org in the path."""
+
+    async def _setup(self, db, org, *, podcast_published=True, episode_published=True):
+        from src.db.podcasts.episodes import PodcastEpisode
+        from src.db.podcasts.podcasts import Podcast
+
+        podcast = Podcast(
+            id=77, name="P", description="", public=True, published=podcast_published,
+            org_id=org.id, podcast_uuid="podcast_backport",
+            creation_date="2024-01-01", update_date="2024-01-01",
+        )
+        db.add(podcast)
+        await db.commit()
+        db.add(PodcastEpisode(
+            title="E", published=episode_published, podcast_id=podcast.id, org_id=org.id,
+            episode_uuid="episode_backport", creation_date="2024-01-01", update_date="2024-01-01",
+        ))
+        await db.commit()
+        return podcast
+
+    @pytest.mark.asyncio
+    async def test_unpublished_episode_of_public_podcast_is_hidden_from_anonymous(self, db, org):
+        from src.routers import content_files
+        await self._setup(db, org, episode_published=False)
+        with pytest.raises(Exception) as exc:
+            await content_files._check_content_access(
+                f"orgs/{org.org_uuid}/podcasts/podcast_backport/episodes/episode_backport/a.mp3",
+                AnonymousUser(), db,
+            )
+        assert exc.value.status_code == 404
+
+    @pytest.mark.asyncio
+    async def test_episode_must_belong_to_the_podcast(self, db, org):
+        from src.routers import content_files
+        await self._setup(db, org)
+        with pytest.raises(Exception) as exc:
+            await content_files._check_content_access(
+                f"orgs/{org.org_uuid}/podcasts/podcast_backport/episodes/episode_other/a.mp3",
+                AnonymousUser(), db,
+            )
+        assert exc.value.status_code == 404
+
+    @pytest.mark.asyncio
+    async def test_path_org_must_own_the_podcast(self, db, org):
+        from src.routers import content_files
+        await self._setup(db, org)
+        with pytest.raises(Exception) as exc:
+            await content_files._check_content_access(
+                "orgs/org_someone_else/podcasts/podcast_backport/episodes/episode_backport/a.mp3",
+                AnonymousUser(), db,
+            )
+        assert exc.value.status_code == 404
+
+    @pytest.mark.asyncio
+    async def test_published_episode_of_public_podcast_is_served(self, db, org):
+        from src.routers import content_files
+        await self._setup(db, org)
+        await content_files._check_content_access(
+            f"orgs/{org.org_uuid}/podcasts/podcast_backport/episodes/episode_backport/a.mp3",
+            AnonymousUser(), db,
+        )

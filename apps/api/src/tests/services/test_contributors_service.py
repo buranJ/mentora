@@ -322,9 +322,13 @@ class TestGetCourseContributors:
         contributor_user = await _make_user(db, user_id=31, username="chip")
         await _make_contributor(db, course, contributor_user.id)
 
+        from src.security.rbac.types import AccessDecision
+
         async def access(request, db_session, user, uuid, action, **kwargs):
-            # READ passes; UPDATE (manage) is denied.
-            return action.value == "read"
+            # READ passes; UPDATE (manage) is denied. Return the real decision
+            # type: a pydantic model is always truthy, so a bool mock would
+            # hide a missing `.allowed`.
+            return AccessDecision(allowed=action.value == "read", reason="test")
 
         with patch(
             "src.services.courses.contributors.check_resource_access",

@@ -184,10 +184,10 @@ async def get_course_contributors(
     # visitors of public courses, so contributors are returned as an author
     # chip only. Email is added for callers who can manage the course; the
     # full UserRead (email, extra_metadata, is_superadmin) is never exposed.
-    can_manage = bool(await check_resource_access(
+    can_manage = (await check_resource_access(
         request, db_session, current_user, course_uuid, AccessAction.UPDATE,
         raise_on_deny=False,
-    ))
+    )).allowed
 
     return [
         {

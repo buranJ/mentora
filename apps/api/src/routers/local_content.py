@@ -23,7 +23,6 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
 from src.db.courses.courses import Course
-from src.db.podcasts.podcasts import Podcast
 from src.db.users import AnonymousUser, PublicUser, APITokenUser
 from src.db.user_organizations import UserOrganization
 from src.security.auth import get_current_user
@@ -116,37 +115,18 @@ async def _check_content_access(
             raise HTTPException(status_code=403, detail="Access denied")
         return
 
-    # Podcast episode content: requires podcast to be public or user to be org member
+    # Podcast episode content: gated like the podcast itself (ported from
+    # upstream a2558c55e; see src/security/podcast_file_access.py).
     if (
         len(parts) >= 6
         and parts[0] == 'orgs'
         and parts[2] == 'podcasts'
         and parts[4] == 'episodes'
     ):
-        podcast_uuid = parts[3]
-        podcast = (await db_session.execute(
-            select(Podcast).where(Podcast.podcast_uuid == podcast_uuid)
-        )).scalars().first()
-        if not podcast:
-            raise HTTPException(status_code=403, detail="Access denied")
-        if podcast.public:
-            return  # Public podcast — allow anonymous
-        if isinstance(current_user, AnonymousUser):
-            raise HTTPException(status_code=401, detail="Authentication required")
-        # Verify API token is scoped to the correct org
-        if isinstance(current_user, APITokenUser):
-            if current_user.org_id != podcast.org_id:
-                raise HTTPException(status_code=403, detail="Access denied")
-            return
-        # Verify user belongs to the org that owns this podcast
-        membership = (await db_session.execute(
-            select(UserOrganization).where(
-                UserOrganization.user_id == current_user.id,
-                UserOrganization.org_id == podcast.org_id,
-            )
-        )).scalars().first()
-        if not membership:
-            raise HTTPException(status_code=403, detail="Access denied")
+        from src.security.podcast_file_access import verify_episode_file_access
+        await verify_episode_file_access(
+            parts[1], parts[3], parts[5], current_user, db_session, request,
+        )
         return
 
     # Library media content: enforce the media's (folder-aware) access. Closes
