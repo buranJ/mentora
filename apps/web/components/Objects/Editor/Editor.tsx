@@ -573,8 +573,8 @@ function Editor(props: EditorProps) {
                     className={`${
                       conflictInfo?.hasConflict
                         ? 'bg-amber-500 hover:bg-amber-600'
-                        : 'bg-sky-600 hover:bg-sky-700'
-                    } transition-all ease-linear px-3 py-2 font-black text-sm shadow-sm text-white rounded-lg hover:cursor-pointer flex items-center gap-1.5`}
+                        : 'bg-[var(--mentora-ink)] hover:bg-[#2a2a2a]'
+                    } transition-all ease-linear px-4 py-2 font-bold text-sm shadow-sm text-white rounded-full hover:cursor-pointer flex items-center gap-1.5`}
                     onClick={() => handleSave(false)}
                     onMouseEnter={handleSaveButtonHover}
                   >
@@ -601,7 +601,7 @@ function Editor(props: EditorProps) {
                       </div>
                       <div className="space-y-2">
                         <button
-                          className="w-full px-3 py-2.5 text-sm font-medium text-white bg-sky-600 hover:bg-sky-700 rounded-lg transition-colors"
+                          className="w-full px-3 py-2.5 text-sm font-medium text-white bg-[var(--mentora-ink)] hover:bg-[#2a2a2a] rounded-full transition-colors"
                           onClick={() => handleSave(true)}
                         >
                           {t('editor.versioning.conflict.overwrite_mine')}

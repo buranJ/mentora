@@ -3068,7 +3068,7 @@
 }
 
 .mentora-live-shell {
-  background: #101423;
+  background: var(--mentora-night);
   border: 1px solid rgb(255 255 255 / .12);
   border-radius: var(--mentora-radius-lg);
   box-shadow: 0 24px 56px rgb(8 12 24 / .25);
@@ -3128,12 +3128,12 @@
 
 .mentora-live-shell .lk-video-conference {
   min-height: calc(78vh - 10rem);
-  background: #101423;
+  background: var(--mentora-night);
 }
 
 .mentora-live-shell .lk-control-bar {
   border-radius: .875rem;
-  background: rgb(23 29 48 / .94);
+  background: color-mix(in srgb, var(--mentora-night-surface) 94%, transparent);
   border: 1px solid rgb(255 255 255 / .12);
   padding: .5rem;
 }
