@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 from typing import Optional
+from src.services.utils.ffmpeg_safety import SAFE_INPUT_ARGS
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +63,7 @@ async def probe_duration(src_path: str) -> float:
     rc, out, _ = await asyncio.to_thread(
         _run,
         [_ffprobe(), "-v", "error", "-show_entries", "format=duration",
-         "-of", "default=nw=1:nk=1", src_path],
+         "-of", "default=nw=1:nk=1", *SAFE_INPUT_ARGS, src_path],
         60,
     )
     if rc != 0:
@@ -82,7 +83,7 @@ async def extract_audio_chunks(src_path: str, out_dir: str) -> list[str]:
     pattern = os.path.join(out_dir, "chunk_%04d.mp3")
     rc, _, stderr = await asyncio.to_thread(
         _run,
-        [_ffmpeg(), "-y", "-loglevel", "error", "-i", src_path,
+        [_ffmpeg(), "-y", "-loglevel", "error", *SAFE_INPUT_ARGS, "-i", src_path,
          "-vn", "-ac", "1", "-ar", "16000", "-b:a", "64k",
          "-f", "segment", "-segment_time", str(CHUNK_SECONDS), pattern],
         AUDIO_EXTRACT_TIMEOUT_S,

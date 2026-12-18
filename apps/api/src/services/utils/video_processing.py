@@ -17,6 +17,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from src.services.utils.ffmpeg_safety import SAFE_INPUT_ARGS
 
 logger = logging.getLogger(__name__)
 
@@ -81,6 +82,7 @@ def ensure_faststart(path: str) -> bool:
                 "ffmpeg",
                 "-y",
                 "-loglevel", "error",
+                *SAFE_INPUT_ARGS,
                 "-i", path,
                 "-c", "copy",
                 "-map", "0",

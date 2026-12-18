@@ -19,6 +19,7 @@ import shutil
 import tempfile
 from dataclasses import dataclass
 from typing import Optional
+from src.services.utils.ffmpeg_safety import SAFE_INPUT_ARGS
 
 logger = logging.getLogger(__name__)
 
@@ -144,7 +145,7 @@ def build_ffmpeg_args(
         filters.append(f"[v{i}]scale=-2:{r.height}[v{i}out]")
     filter_complex = ";".join(filters)
 
-    args = [_ffmpeg() or "ffmpeg", "-y", "-loglevel", "error", "-i", src_path,
+    args = [_ffmpeg() or "ffmpeg", "-y", "-loglevel", "error", *SAFE_INPUT_ARGS, "-i", src_path,
             "-filter_complex", filter_complex]
     # Cap CPU so a transcode doesn't peg the whole pod (which spikes the API
     # autoscaler). Default 1 thread ≈ ~1 core instead of ~all cores; raise via
@@ -197,7 +198,7 @@ async def _probe(src_path: str) -> tuple[int, bool, float]:
         return 0, False, 0.0
     try:
         rc, out, _ = await _run_subprocess(
-            [probe, "-v", "error", "-show_streams", "-show_format", "-of", "json", src_path],
+            [probe, "-v", "error", "-show_streams", "-show_format", "-of", "json", *SAFE_INPUT_ARGS, src_path],
             PROBE_TIMEOUT_S,
         )
         if rc != 0:
@@ -289,7 +290,7 @@ async def generate_sprite_thumbnails(
     )
     try:
         rc, _, stderr = await _run_subprocess(
-            [_ffmpeg(), "-y", "-loglevel", "error", "-i", src_path,
+            [_ffmpeg(), "-y", "-loglevel", "error", *SAFE_INPUT_ARGS, "-i", src_path,
              "-vf", vf, "-frames:v", "1", "-an", sprite_path],
             SPRITE_TIMEOUT_S,
         )

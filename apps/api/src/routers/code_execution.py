@@ -94,7 +94,13 @@ def _wrap_sql_in_python(sql: str) -> str:
     """
     import base64
     encoded = base64.b64encode(sql.encode()).decode()
-    return f"""import sqlite3, base64
+    # The caller's additional files are unpacked next to this script, so drop
+    # the script directory from the import path first: a user-supplied
+    # sqlite3.py or base64.py must not stand in for the stdlib module
+    # (ported from upstream 447c74dbd).
+    return f"""import sys
+sys.path[:] = [p for p in sys.path[1:] if p not in ('', '.')]
+import sqlite3, base64
 
 sql = base64.b64decode('{encoded}').decode()
 conn = sqlite3.connect('db.sqlite3')
@@ -132,6 +138,61 @@ def _validate_storage_path(file_path: str) -> str:
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid file path")
     return full_path
+
+
+_PLAYGROUND_DB_DIR = ("dynamic", "blocks", "codePlayground")
+_SQLITE_DB_EXTENSIONS = (".sqlite3", ".sqlite", ".db")
+_SQLITE_HEADER = b"SQLite format 3\x00"
+
+
+def _canonical_sqlite_path(file_path: str) -> str:
+    """Bind course authorization and file reads to the same storage path.
+
+    Ported from upstream 11fb72f9d. A symlink inside ``content/`` can point
+    into another course without escaping the storage root; resolve it before
+    extracting the course UUID so access is checked for the file's real owner.
+    """
+    storage_path = _validate_storage_path(file_path)
+    config = get_learnhouse_config()
+    if config.hosting_config.content_delivery.type == "filesystem":
+        base_real = os.path.realpath("content")
+        resolved = os.path.realpath(storage_path)
+        return os.path.relpath(resolved, base_real).replace(os.sep, "/")
+    return storage_path.removeprefix("content/")
+
+
+def _require_playground_db_path(sqlite_path: str) -> None:
+    """Only a code block's uploaded database may be mounted for a SQL run.
+
+    Ported from upstream 447c74dbd. Any other file under the course
+    (assignment solutions, other learners' submissions, reference files)
+    would otherwise be shipped into the sandbox as ``db.sqlite3`` and read
+    back by the caller's code. Layout:
+    orgs/{org}/courses/{course}/activities/{activity}/dynamic/blocks/codePlayground/{block}/{file}
+    """
+    parts = sqlite_path.split('/')
+    if (
+        len(parts) != 11
+        or not all(parts)
+        or tuple(parts[6:9]) != _PLAYGROUND_DB_DIR
+        or not parts[10].lower().endswith(_SQLITE_DB_EXTENSIONS)
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="sqlite_db_path must reference a code block database",
+        )
+
+
+def _load_playground_db(sqlite_db_path: str) -> tuple[str, bytes]:
+    """Canonicalize, restrict and read a playground database.
+
+    Returns (course_uuid, bytes). Authorization must use the returned
+    course_uuid, which is derived from the resolved path.
+    """
+    canonical = _canonical_sqlite_path(sqlite_db_path)
+    _require_playground_db_path(canonical)
+    course_uuid = _course_uuid_from_sqlite_path(canonical)
+    return course_uuid, canonical
 
 
 def _course_uuid_from_sqlite_path(file_path: str) -> str:
@@ -286,11 +347,14 @@ async def execute_code(
         zip_files = [{"name": f.name, "content": f.content} for f in body.additional_files]
 
     if language_id == SQL_LANGUAGE_ID and body.sqlite_db_path:
-        # Authorize: caller must have read access to the course that owns the sqlite file.
-        course_uuid = _course_uuid_from_sqlite_path(body.sqlite_db_path)
+        # Authorize: caller must have read access to the course that owns the
+        # sqlite file, resolved through symlinks and limited to code-block DBs.
+        course_uuid, canonical_db_path = _load_playground_db(body.sqlite_db_path)
         await _require_course_access(request, current_user, course_uuid, "read", db_session)
 
-        db_bytes = _read_storage_file(body.sqlite_db_path)
+        db_bytes = _read_storage_file(canonical_db_path)
+        if not db_bytes.startswith(_SQLITE_HEADER):
+            raise HTTPException(status_code=400, detail="sqlite_db_path is not a SQLite database")
         language_id = PYTHON3_LANGUAGE_ID
         source_code = _wrap_sql_in_python(body.source_code)
         additional_files_b64 = _make_additional_files_zip(db_bytes=db_bytes, text_files=zip_files)
@@ -339,11 +403,14 @@ async def execute_batch(
         zip_files = [{"name": f.name, "content": f.content} for f in body.additional_files]
 
     if language_id == SQL_LANGUAGE_ID and body.sqlite_db_path:
-        # Authorize: caller must have read access to the course that owns the sqlite file.
-        course_uuid = _course_uuid_from_sqlite_path(body.sqlite_db_path)
+        # Authorize: caller must have read access to the course that owns the
+        # sqlite file, resolved through symlinks and limited to code-block DBs.
+        course_uuid, canonical_db_path = _load_playground_db(body.sqlite_db_path)
         await _require_course_access(request, current_user, course_uuid, "read", db_session)
 
-        db_bytes = _read_storage_file(body.sqlite_db_path)
+        db_bytes = _read_storage_file(canonical_db_path)
+        if not db_bytes.startswith(_SQLITE_HEADER):
+            raise HTTPException(status_code=400, detail="sqlite_db_path is not a SQLite database")
         language_id = PYTHON3_LANGUAGE_ID
         source_code = _wrap_sql_in_python(body.source_code)
         additional_files_b64 = _make_additional_files_zip(db_bytes=db_bytes, text_files=zip_files)
