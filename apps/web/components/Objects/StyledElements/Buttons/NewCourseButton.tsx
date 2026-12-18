@@ -9,12 +9,10 @@ function NewCourseButton({ disabled = false }: NewCourseButtonProps) {
   const { t } = useTranslation()
   return (
     <div
-      className={`rounded-lg bg-black transition-all duration-100 ease-linear antialiased p-2 px-5 my-auto font text-xs font-bold text-white nice-shadow flex space-x-2 items-center ${
-        disabled ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'
-      }`}
+      className={`mentora-btn mentora-btn--primary !min-h-10 !px-4 !py-2 my-auto text-sm ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
     >
       <div>{t('courses.new_course')} </div>
-      <div className="text-md bg-neutral-800 px-1 rounded-full">+</div>
+      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15 text-sm leading-none">+</div>
     </div>
   )
 }

@@ -222,7 +222,7 @@ const OrgEditAPIAccess: React.FC = () => {
           <TabsList>
             <TabsTrigger value="tokens" className="flex items-center gap-2">
               <Key size={16} />
-              API Tokens
+              {t('dashboard.organization.api_access.api_tokens')}
             </TabsTrigger>
             <TabsTrigger value="documentation" className="flex items-center gap-2">
               <BookOpen size={16} />

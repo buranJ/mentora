@@ -7,6 +7,12 @@ import { getUriWithOrg } from '@services/config/config'
 import { cn } from '@/lib/utils'
 import { usePlan } from '@components/Hooks/usePlan'
 
+// Default Mentora auth panel: the same warm night gradient as the home hero.
+const MENTORA_AUTH_GRADIENT =
+  'radial-gradient(60% 70% at 85% 10%, rgb(242 163 107 / .28) 0%, transparent 60%), ' +
+  'radial-gradient(50% 60% at 0% 100%, rgb(248 210 154 / .12) 0%, transparent 60%), ' +
+  'var(--mentora-night)'
+
 interface AuthBrandingPanelProps {
   org: any
   welcomeText?: string
@@ -49,9 +55,8 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle, s
       }
     }
     if (background_type === 'gradient' || !background_image) {
-      // Keep the original black gradient
       return {
-        background: '#172033',
+        background: MENTORA_AUTH_GRADIENT,
       }
     }
     if (background_type === 'custom' && background_image) {
@@ -69,7 +74,7 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle, s
       }
     }
     return {
-      background: '#172033',
+      background: MENTORA_AUTH_GRADIENT,
     }
   }
 
@@ -85,7 +90,7 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle, s
   return (
     <div className="relative h-full w-full">
       {/* Inset rounded card (platform-style) */}
-      <div className="absolute inset-8 xl:inset-12 rounded-2xl overflow-hidden">
+      <div className="absolute inset-8 xl:inset-12 rounded-[var(--mentora-radius-xl)] overflow-hidden">
         {/* Base layer: org's chosen background (gradient | custom | unsplash) */}
         <div className="absolute inset-0" style={getBackgroundStyle()} />
 
@@ -140,7 +145,7 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle, s
             /* No-org apex panel with the product mark and a short heading. */
             <div className="max-w-md text-white">
               <MentoraLogo className="mb-6" iconClassName="rounded bg-white p-1" wordmarkClassName="text-xl" />
-              <h1 className="font-black text-[28px] leading-tight tracking-tight">
+              <h1 className="mentora-display text-[32px]">
                 {noOrgTitle}
               </h1>
               <p className="mt-3 text-white/55 text-base font-medium leading-relaxed">
@@ -159,7 +164,7 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle, s
                 )}>
                   {/* Organization logo */}
                   <Link prefetch href={getUriWithOrg(org?.slug, '/')}>
-                    <div className="w-24 h-24 rounded-2xl ring-1 ring-inset ring-white/10 bg-white flex items-center justify-center overflow-hidden">
+                    <div className="w-24 h-24 rounded-[1.75rem] ring-1 ring-inset ring-white/10 bg-white flex items-center justify-center overflow-hidden">
                       {org?.logo_image ? (
                         <img
                           src={getOrgLogoMediaDirectory(org.org_uuid, org.logo_image)}
@@ -174,7 +179,7 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle, s
 
                   {/* Text content */}
                   <div className="space-y-1">
-                    <h1 className="font-black text-3xl tracking-tight">{org?.name || 'Mentora'}</h1>
+                    <h1 className="mentora-display text-4xl">{org?.name || 'Mentora'}</h1>
                     {displayMessage && (
                       <p className={cn(
                         "text-lg max-w-sm leading-relaxed",

@@ -1,5 +1,7 @@
 {
   "common": {
+    "open_menu": "فتح القائمة",
+    "close_menu": "إغلاق القائمة",
     "hello": "مرحباً",
     "home": "الرئيسية",
     "back_to_home": "العودة للرئيسية",
@@ -1182,6 +1184,7 @@
     "previous": "السابق",
     "next": "التالي",
     "types": {
+      "folders": "المجلدات",
       "all": "الكل",
       "courses": "دورات",
       "users": "أعضاء",
@@ -4882,6 +4885,12 @@
     "visit_activity": "زيارة صفحة النشاط"
   },
   "analytics": {
+    "range_days_zero": "{{count}} يوم",
+    "range_days_one": "يوم واحد",
+    "range_days_two": "يومان",
+    "range_days_few": "{{count}} أيام",
+    "range_days_many": "{{count}} يومًا",
+    "range_days_other": "{{count}} يوم",
     "title": "التحليلات",
     "subtitle": "رؤى حول المتعلمين والمحتوى",
     "tabs": {
@@ -6376,5 +6385,80 @@
     "recording_download": "تنزيل التسجيل",
     "recording_duration_minutes": "{{count}} دقيقة",
     "recording_video_unsupported": "متصفحك لا يدعم تشغيل الفيديو."
+  },
+  "copilot": {
+    "title": "مساعد الدورات",
+    "description": "اطرح أسئلة حول دوراتك واحصل على إجابات مبنية على محتوى الدورة مع الإشارة إلى المصدر.",
+    "description_short": "اطرح أسئلة حول دوراتك.",
+    "new_chat": "محادثة جديدة",
+    "no_conversations": "لا توجد محادثات بعد",
+    "loading": "جارٍ تحميل المحادثة…",
+    "thinking": "جارٍ التفكير…",
+    "ask_anything": "اسأل أي شيء…",
+    "ask_courses": "اسأل عن دوراتك",
+    "ask_courses_placeholder": "اسأل عن دوراتك…",
+    "mode_course": "الدورات فقط",
+    "mode_course_short": "الدورة",
+    "mode_general": "عام",
+    "mode_general_title": "وضع المعرفة العامة",
+    "mode_course_title": "وضع الدورات فقط",
+    "all_courses": "كل الدورات",
+    "selected_course": "الدورة المحددة",
+    "load_failed": "تعذّر تحميل المحادثة",
+    "favorite": "إضافة إلى المفضلة",
+    "unfavorite": "إزالة من المفضلة",
+    "unknown": "غير معروف",
+    "toggle_list": "إظهار أو إخفاء المحادثات",
+    "conversations": "المحادثات",
+    "close": "إغلاق المساعد",
+    "select_mode": "اختر الوضع",
+    "select_course": "اختر الدورة",
+    "send": "إرسال",
+    "open": "فتح المساعد",
+    "groups": {
+      "favorites": "المفضلة",
+      "today": "اليوم",
+      "previous_7_days": "آخر 7 أيام",
+      "older": "أقدم"
+    }
+  },
+  "store_page": {
+    "unavailable_title": "المتجر غير متاح",
+    "unavailable_text": "لم تقم هذه المؤسسة بتفعيل متجرها بعد."
+  },
+  "not_found": {
+    "title": "الصفحة غير موجودة",
+    "text": "ربما نُقلت الصفحة أو حُذفت، أو أن الرابط يحتوي على خطأ.",
+    "cta": "العودة إلى الرئيسية"
+  },
+  "mentora_home": {
+    "greeting": "مرحبًا، {{name}}!",
+    "greeting_anonymous": "مرحبًا بعودتك!",
+    "greeting_subtitle": "إليك ما يهم في تعلمك الآن.",
+    "hero_eyebrow": "مدرسة عبر الإنترنت",
+    "hero_title": "مهارات تفيدك من الغد",
+    "hero_subtitle": "دورات عملية وجلسات مباشرة مع المرشدين وواجبات مع ملاحظات حقيقية — كل ذلك في مكان واحد.",
+    "hero_cta_courses": "اختر دورة",
+    "hero_facts_label": "ما الذي ستحصل عليه",
+    "hero_courses_count_zero": "لا توجد دورات",
+    "hero_courses_count_one": "دورة واحدة",
+    "hero_courses_count_two": "دورتان",
+    "hero_courses_count_few": "{{count}} دورات",
+    "hero_courses_count_many": "{{count}} دورة",
+    "hero_courses_count_other": "{{count}} دورة",
+    "hero_fact_live": "جلسات مباشرة",
+    "hero_fact_homework": "مراجعة الواجبات",
+    "courses_eyebrow": "الكتالوج",
+    "features_eyebrow": "كيف يعمل",
+    "features_title": "تعلّم يحقق نتائج",
+    "features_subtitle": "كل ما تحتاجه للانتقال من الدرس الأول إلى نتيجة حقيقية.",
+    "feature_practice_title": "تطبيق من اليوم الأول",
+    "feature_practice_text": "دروس قصيرة تتبعها مهام عملية مباشرة.",
+    "feature_live_title": "مباشرة مع مرشد",
+    "feature_live_text": "انضم إلى الجلسات المباشرة واطرح أسئلتك وشاهد التسجيلات لاحقًا.",
+    "feature_homework_title": "واجبات مع ملاحظات",
+    "feature_homework_text": "يراجع المرشد عملك ويخبرك بما يمكن تحسينه.",
+    "feature_certificate_title": "التقدم والشهادة",
+    "feature_certificate_text": "تابع تقدمك واحصل على شهادة عند إتمام الدورة."
   }
 }

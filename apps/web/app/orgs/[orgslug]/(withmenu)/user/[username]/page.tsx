@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: UserPageProps): Promise<Metad
 
     const userData = await getUserByUsername(resolvedParams.username, access_token)
     return {
-      title: `${userData.first_name} ${userData.last_name} | Profile`,
+      title: `${[userData.first_name, userData.last_name].filter(Boolean).join(' ') || userData.username || 'Profile'}`,
       description: userData.bio || `Profile page of ${userData.first_name} ${userData.last_name}`,
     }
   } catch {

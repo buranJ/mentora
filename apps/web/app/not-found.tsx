@@ -1,36 +1,27 @@
+'use client'
+
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
 import MentoraLogo from '@components/Brand/MentoraLogo'
 
 export default function NotFound() {
+  const { t } = useTranslation()
+
   return (
-    <div className="flex min-h-screen w-full flex-col items-center justify-center
-   bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-zinc-200 to-slate-300">
-    {/* The nx-* classes here were left over from a Nextra template and never
-        existed in this project's Tailwind build, so they rendered nothing.
-        Only pb-20 was ever doing anything. */}
-    <div className="pb-20">
-        <MentoraLogo iconClassName="h-12 w-16" wordmarkClassName="text-3xl" />
-        </div>
-      <div className="space-y-6 text-center">
-        <h1 className="text-8xl leading-7 font-bold text-black drop-shadow-md">
-          404!
-        </h1>
-        <p className='text-lg pt-8 text-black tracking-tight font-medium leading-normal'>
-          We are very sorry for the inconvenience. It looks like you're trying to
-          <span className="block">access a page that has been deleted or never existed before</span>
+    <main className="flex min-h-screen w-full items-center justify-center bg-[var(--mentora-canvas)] p-4 sm:p-8">
+      <section className="mentora-hero flex w-full max-w-4xl flex-col items-center px-6 py-16 text-center sm:px-12 sm:py-20">
+        <MentoraLogo className="text-white" iconClassName="h-9 w-12 rounded bg-white p-1" wordmarkClassName="text-2xl" />
+        <p className="mentora-display mt-12 bg-[image:var(--mentora-accent-gradient)] bg-clip-text text-[clamp(5rem,16vw,10rem)] leading-none text-transparent">
+          404
         </p>
-      </div>
-      <div className='pt-8 flex flex-col items-center'>
-      <Link
-        href="/"
-        className="flex w-fit h-[50px] text-xl space-x-2 bg-black px-6 py-2 text-md rounded-lg font-bold text-white items-center shadow-md gap-2"
-      >
-        Go back to homepage
-        <ArrowRight className="tracking-tight transition-transform duration-150 ease-in-out ms-1" />
-      </Link>
-    </div>
-    </div>
+        <h1 className="mentora-display mt-6 text-2xl sm:text-3xl">{t('not_found.title')}</h1>
+        <p className="mt-4 max-w-md text-[var(--mentora-night-ink-soft)]">{t('not_found.text')}</p>
+        <Link href="/" className="mentora-btn mentora-btn--light mt-10">
+          {t('not_found.cta')}
+          <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+      </section>
+    </main>
   )
 }
-

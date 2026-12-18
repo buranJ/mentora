@@ -57,7 +57,7 @@ export default function LibraryHeader({
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <h1 className="pt-3 font-bold text-4xl">{t('library.library')}</h1>
         <AuthenticatedClientElement checkMethod="roles" action="create" ressourceType={'folders' as any} orgId={org_id}>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 [&>*]:whitespace-nowrap [&_button]:whitespace-nowrap">
             <Modal
               isDialogOpen={addContentOpen}
               onOpenChange={setAddContentOpen}

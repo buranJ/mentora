@@ -3,6 +3,7 @@ import { getUriWithOrg } from '@services/config/config'
 import { Books, FolderSimple, ChatsCircle, Headphones, Cube, ShoppingBag } from '@phosphor-icons/react'
 import { menuIcon } from '@components/Objects/Menus/menuIcons'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { getMenuColorClasses } from '@services/utils/ts/colorUtils'
@@ -21,10 +22,14 @@ const BUILTIN: Record<string, Builtin> = {
 // Default order when an org has no custom menu config.
 const DEFAULT_ORDER = ['courses', 'library', 'podcasts', 'communities', 'playgrounds', 'store']
 
-function MenuLinks(props: { orgslug: string; primaryColor?: string }) {
+function MenuLinks(props: { orgslug: string; primaryColor?: string; layout?: 'row' | 'stack' }) {
+  const stacked = props.layout === 'stack'
   const { t } = useTranslation()
   const org = useOrg() as any
   const colors = getMenuColorClasses(props.primaryColor || '')
+  const pathname = usePathname() || ''
+  // Paths reach the browser without the internal /orgs/:slug prefix.
+  const isActive = (link?: string) => !!link && link !== '/' && pathname.replace(/^\/orgs\/[^/]+/, '').startsWith(link)
 
   const rf = org?.config?.config?.resolved_features
   const isEnabled = (feature: string) => rf?.[feature]?.enabled === true
@@ -60,18 +65,25 @@ function MenuLinks(props: { orgslug: string; primaryColor?: string }) {
         label: item.label || t(meta.labelKey),
         Icon: meta.Icon,
         href: getUriWithOrg(props.orgslug, meta.link),
+        link: meta.link,
         external: false,
       }
     })
     .filter(Boolean) as any[]
 
   return (
-    <div className="ps-1">
-      <ul className="flex space-x-5">
+    <div className={stacked ? 'w-full' : 'ps-1'}>
+      <ul className={stacked ? 'grid w-full grid-cols-2 gap-2' : 'flex items-center gap-1'}>
         {rendered.map((it) => {
+          const active = !it.external && isActive(it.link)
           const content = (
-            <li className={`flex space-x-2 items-center ${colors.text} font-semibold`}>
-              <it.Icon size={20} weight="fill" /> <span>{it.label}</span>
+            <li
+              className={`flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.9rem] font-semibold transition-colors ${colors.text} ${
+                active ? 'bg-black/[.07]' : 'hover:bg-black/[.04]'
+              } ${stacked ? 'border border-[var(--mentora-line)] bg-[var(--mentora-surface)] px-4 py-3' : ''}`}
+              aria-current={active ? 'page' : undefined}
+            >
+              <it.Icon size={18} weight="fill" /> <span>{it.label}</span>
             </li>
           )
           return it.external ? (

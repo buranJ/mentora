@@ -179,7 +179,7 @@ const UpdatesSection = () => {
           <button
             onClick={() => setSelectedView(selectedView === 'new' ? 'list' : 'new')}
             className={`
-              inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-medium
+              inline-flex shrink-0 items-center space-x-1.5 whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium
               transition-colors duration-150
               ${selectedView === 'new' 
                 ? 'bg-neutral-200 text-neutral-700 hover:bg-neutral-300' 

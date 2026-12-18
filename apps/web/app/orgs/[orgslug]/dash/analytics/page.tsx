@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import { ChartBar, ChartLine, SquaresFour } from '@phosphor-icons/react'
 import { motion } from 'motion/react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { useAnalyticsStatus } from '@components/Dashboard/Analytics/useAnalyticsDashboard'
 import { planMeetsRequirement } from '@services/plans/plans'
 import { DashTabBar } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
@@ -100,7 +100,7 @@ export default function AnalyticsDashboard() {
                         : 'text-gray-500 hover:text-gray-700'
                     }`}
                   >
-                    {r.label}
+                    {t('analytics.range_days', { count: Number(r.value), defaultValue: r.label })}
                   </button>
                 ))}
               </div>
@@ -148,7 +148,10 @@ export default function AnalyticsDashboard() {
               <div className="text-4xl mb-4">📊</div>
               <h2 className="text-lg font-bold text-gray-900 mb-2">{t('analytics.not_configured.title')}</h2>
               <p className="text-sm text-gray-500 leading-relaxed">
-                {t('analytics.not_configured.description')}
+                <Trans
+                  i18nKey="analytics.not_configured.description"
+                  components={{ code: <code className="rounded bg-[var(--mentora-surface-muted)] px-1 py-0.5 text-[12px] text-[var(--mentora-ink)]" /> }}
+                />
               </p>
             </div>
           </div>

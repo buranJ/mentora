@@ -14,6 +14,10 @@ export function isValidMediaUrl(url: string): boolean {
   // blob: URLs from createObjectURL are safe
   if (url.startsWith('blob:')) return true
 
+  // Same-origin root-relative paths (e.g. bundled /course-assets/... covers)
+  // cannot carry a scheme. Protocol-relative //host URLs are not accepted here.
+  if (url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/\\')) return true
+
   try {
     const parsed = new URL(url)
     return SAFE_PROTOCOLS.includes(parsed.protocol as typeof SAFE_PROTOCOLS[number])

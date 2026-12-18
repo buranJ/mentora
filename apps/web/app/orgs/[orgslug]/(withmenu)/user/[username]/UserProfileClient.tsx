@@ -98,14 +98,14 @@ function UserProfileClient({ userData, profile }: UserProfileClientProps) {
   }
 
   return (
-    <div className="container mx-auto py-8">
+    <div className="container mx-auto px-4 py-8">
       {/* Banner */}
-      <div className="h-48 w-full bg-gray-100 rounded-t-xl mb-0 relative overflow-hidden">
+      <div className="mentora-hero h-48 w-full !rounded-b-none rounded-t-[var(--mentora-radius-lg)] mb-0 relative overflow-hidden">
         {/* Optional banner content */}
       </div>
       
       {/* Profile Content */}
-      <div className="bg-white rounded-b-xl nice-shadow p-8 relative">
+      <div className="bg-white rounded-b-[var(--mentora-radius-lg)] border border-t-0 border-[var(--mentora-line)] p-8 relative">
         {/* Avatar Positioned on the banner */}
         <div className="absolute -top-24 start-8">
           <div className="rounded-xl overflow-hidden shadow-lg border-4 border-white">
@@ -144,9 +144,12 @@ function UserProfileClient({ userData, profile }: UserProfileClientProps) {
             {/* Left column with details - aligned with avatar */}
             <div className="w-full md:w-1/6 ps-2">
               {/* Name */}
-              <h1 className="text-[32px] font-bold mb-8">
-                {userData.first_name} {userData.last_name}
+              <h1 className="mentora-display text-[28px] text-[var(--mentora-ink)]">
+                {[userData.first_name, userData.last_name].filter(Boolean).join(' ') || userData.username}
               </h1>
+              {userData.username && (
+                <p className="mt-1 mb-8 text-sm text-[var(--mentora-ink-soft)]">@{userData.username}</p>
+              )}
 
               {/* Details */}
               <div className="flex flex-col space-y-3">
@@ -164,7 +167,7 @@ function UserProfileClient({ userData, profile }: UserProfileClientProps) {
             {/* Right column with about and related content */}
             <div className="w-full md:w-4/6">
               <div className="mb-8">
-                <h2 className="text-xl font-semibold mb-4">{t('common.about')}</h2>
+                <h2 className="mentora-display text-xl mb-4 text-[var(--mentora-ink)]">{t('common.about')}</h2>
                 {userData.bio ? (
                   <p className="text-gray-700">{userData.bio}</p>
                 ) : (

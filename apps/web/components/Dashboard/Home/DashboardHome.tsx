@@ -36,10 +36,10 @@ export default function DashboardHome() {
           {/* Welcome Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="mentora-display text-3xl text-[var(--mentora-ink)]">
                 {t('dashboard.home.welcome_back')}{username ? `, ${username}` : ''}
               </h1>
-              {org?.name && <p className="mt-1 text-sm text-gray-500">{org.name}</p>}
+              {org?.name && <p className="mt-2 text-sm text-[var(--mentora-ink-soft)]">{org.name}</p>}
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               {canCreateCourse && (

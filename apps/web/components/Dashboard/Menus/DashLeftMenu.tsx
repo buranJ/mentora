@@ -291,13 +291,13 @@ function DashLeftMenu() {
         {showOnboarding && (
           <>
             {/* faint full-width track so the border reads as purple even at 0% */}
-            <div className="absolute -bottom-px start-0 end-0 h-[2px] bg-indigo-500/15" />
+            <div className="absolute -bottom-px start-0 end-0 h-[2px] bg-[#f2a36b]/15" />
             <motion.div
               className="absolute -bottom-px start-0 h-[2px] rounded-e-full"
               style={{
-                background: 'linear-gradient(90deg, #6366f1 0%, #8b5cf6 55%, #a855f7 100%)',
+                background: 'linear-gradient(90deg, #f8d29a 0%, #f2a36b 55%, #ec8a5e 100%)',
                 boxShadow:
-                  '0 0 6px rgba(139,92,246,0.85), 0 0 14px rgba(168,85,247,0.55), 0 0 2px rgba(99,102,241,0.9)',
+                  '0 0 6px rgba(242,163,107,0.85), 0 0 14px rgba(236,138,94,0.55), 0 0 2px rgba(248,210,154,0.9)',
               }}
               initial={false}
               animate={{ width: `${Math.max(onboarding.progress * 100, 6)}%` }}

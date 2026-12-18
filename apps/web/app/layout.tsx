@@ -3,12 +3,14 @@ import '@livekit/components-styles'
 import React from 'react'
 import type { Metadata } from 'next'
 import Providers from '@components/Providers'
-import { Wix_Madefor_Text, Tajawal } from 'next/font/google'
+import { Wix_Madefor_Text, Tajawal, Unbounded } from 'next/font/google'
 import { directionForLanguage } from '@/lib/direction'
 import { loadInitialLocaleResource, resolveInitialLocale } from '@/lib/locale.server'
 
+// The cyrillic subset is required: without it every Russian string fell back
+// to the operating system's font instead of the product typeface.
 const wixMadeforText = Wix_Madefor_Text({
-  subsets: ['latin'],
+  subsets: ['latin', 'cyrillic'],
   display: 'swap',
   variable: '--font-default',
 })
@@ -32,6 +34,16 @@ const tajawal = Tajawal({
   variable: '--font-arabic',
 })
 
+// Display face for marketing-scale headings (hero, section titles, course
+// cards). Used through the --font-display variable only; body copy stays on
+// Wix Madefor Text.
+const unbounded = Unbounded({
+  subsets: ['latin', 'cyrillic'],
+  weight: ['500', '600', '700'],
+  display: 'swap',
+  variable: '--font-display',
+})
+
 export const metadata: Metadata = {
   icons: { icon: '/mentora-mark.svg', shortcut: '/favicon.ico', apple: '/mentora-apple-icon.png' },
 }
@@ -46,7 +58,7 @@ export default async function RootLayout({
 
   return (
     <html
-      className={`${wixMadeforText.variable} ${tajawal.variable}`}
+      className={`${wixMadeforText.variable} ${tajawal.variable} ${unbounded.variable}`}
       lang={initialLocale}
       dir={directionForLanguage(initialLocale)}
     >

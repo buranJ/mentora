@@ -194,7 +194,7 @@ export default function ContentOverview({ showMembers }: { showMembers: boolean 
         <Link
           key={card.label}
           href={card.href}
-          className="bg-white rounded-xl nice-shadow px-5 py-4 hover:bg-gray-50 transition-colors group"
+          className="bg-white rounded-[var(--mentora-radius-md)] border border-[var(--mentora-line)] px-5 py-4 hover:shadow-[var(--mentora-shadow-md)] transition-shadow group"
         >
           <div className="flex items-center gap-2 mb-2">
             <div className={`p-1.5 rounded-lg ${card.iconBg}`}>
@@ -204,12 +204,12 @@ export default function ContentOverview({ showMembers }: { showMembers: boolean 
                 className={card.iconColor}
               />
             </div>
-            <span className="text-xs font-medium text-gray-400">
+            <span className="text-xs font-medium text-[var(--mentora-ink-soft)]">
               {card.label}
             </span>
           </div>
-          <div className="text-2xl font-bold text-gray-900">{card.value}</div>
-          <p className="text-[11px] text-gray-300 mt-0.5">{card.sub}</p>
+          <div className="mentora-display text-3xl text-[var(--mentora-ink)]">{card.value}</div>
+          <p className="text-xs text-[var(--mentora-ink-soft)] mt-1">{card.sub}</p>
         </Link>
       ))}
     </div>

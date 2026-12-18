@@ -141,7 +141,7 @@ export const OrgMenu = (props: any) => {
       <div className="backdrop-blur-lg h-[68px] blur-3xl" style={{ zIndex: 'var(--z-behind)', marginTop: topOffset }}></div>
       <nav
         aria-label={t('common.navigation')}
-        className={`mentora-student backdrop-blur-lg fixed start-0 end-0 h-[68px] border-b border-black/5 ${!primaryColor ? 'bg-white/90 nice-shadow' : ''}`}
+        className={`mentora-student backdrop-blur-lg fixed start-0 end-0 h-[68px] border-b border-black/5 ${!primaryColor ? 'bg-[var(--mentora-canvas)]/85' : ''}`}
         style={{
           zIndex: 'var(--z-nav)',
           backgroundColor: primaryColor || undefined,
@@ -149,8 +149,8 @@ export const OrgMenu = (props: any) => {
         }}
       >
         <div className="flex items-center justify-between w-full max-w-(--breakpoint-2xl) mx-auto px-4 sm:px-6 lg:px-8 h-full">
-          <div className="flex items-center space-x-5 md:w-auto w-full">
-            <div className="logo flex md:w-auto w-full justify-center">
+          <div className="flex items-center space-x-5 xl:w-auto w-full">
+            <div className="logo flex xl:w-auto w-full justify-center">
               <Link href={getUriWithOrg(orgslug, '/')}>
                 <div className="flex w-auto h-9 rounded-md items-center m-auto py-1 justify-center">
                   {org?.logo_image ? (
@@ -166,20 +166,20 @@ export const OrgMenu = (props: any) => {
                 </div>
               </Link>
             </div>
-            <div className="hidden md:flex">
+            <div className="hidden xl:flex">
               <MenuLinks orgslug={orgslug} primaryColor={primaryColor} />
             </div>
           </div>
 
           {/* Search Section */}
-          <div className="hidden md:flex flex-1 justify-center max-w-lg px-4">
+          <div className="hidden xl:flex flex-1 justify-center max-w-lg px-4">
             <SearchBar orgslug={orgslug} className="w-full" primaryColor={primaryColor} />
           </div>
 
           <div className="flex items-center space-x-2">
             {/* Progress / Trail */}
             <AuthenticatedClientElement checkMethod="authentication">
-              <div className="hidden md:flex">
+              <div className="hidden xl:flex">
                 <TooltipProvider delayDuration={0}>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -201,7 +201,7 @@ export const OrgMenu = (props: any) => {
             {/* Boards */}
             {rf?.boards?.enabled && (
               <AuthenticatedClientElement checkMethod="authentication">
-                <div className="hidden md:flex">
+                <div className="hidden xl:flex">
                   <TooltipProvider delayDuration={0}>
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -224,7 +224,7 @@ export const OrgMenu = (props: any) => {
             {/* AI Copilot */}
             {rf?.ai?.enabled && config?.admin_toggles?.ai?.copilot_enabled !== false && (
               <AuthenticatedClientElement checkMethod="authentication">
-                <div className="hidden md:flex">
+                <div className="hidden xl:flex">
                   <CopilotMenuButton
                     orgslug={orgslug}
                     iconBtnClass={colors.iconBtn}
@@ -238,7 +238,7 @@ export const OrgMenu = (props: any) => {
             )}
             {/* Dashboard Dropdown - Only visible to admins */}
             {session?.status === 'authenticated' && rights?.dashboard?.action_access && (
-              <div className="hidden md:flex">
+              <div className="hidden xl:flex">
                 <DropdownMenu>
                   <TooltipProvider delayDuration={0}>
                     <Tooltip>
@@ -285,7 +285,7 @@ export const OrgMenu = (props: any) => {
 
             {/* Help Dropdown - Only visible to admins/maintainers/instructors */}
             {session?.status === 'authenticated' && rights?.dashboard?.action_access && (
-              <div className="hidden md:flex">
+              <div className="hidden xl:flex">
                 <DropdownMenu>
                   <TooltipProvider delayDuration={0}>
                     <Tooltip>
@@ -322,12 +322,15 @@ export const OrgMenu = (props: any) => {
               </div>
             )}
 
-            <div className="hidden md:flex">
+            <div className="hidden xl:flex">
               <HeaderProfileBox primaryColor={primaryColor} />
             </div>
             <button
-              className={`md:hidden focus:outline-hidden ${colors.text}`}
+              type="button"
+              className={`xl:hidden -me-2 flex h-11 w-11 items-center justify-center rounded-full focus:outline-hidden hover:bg-black/[.05] ${colors.text}`}
               onClick={toggleMenu}
+              aria-label={isMenuOpen ? t('common.close_menu') : t('common.open_menu')}
+              aria-expanded={isMenuOpen}
             >
               {isMenuOpen ? (
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -343,7 +346,7 @@ export const OrgMenu = (props: any) => {
         </div>
       </nav>
       <div
-        className={`fixed inset-x-0 bg-white/80 backdrop-blur-lg md:hidden shadow-lg transition-all duration-300 ease-in-out ${
+        className={`fixed inset-x-0 bg-[var(--mentora-canvas)] border-b border-[var(--mentora-line)] xl:hidden shadow-[var(--mentora-shadow-md)] transition-all duration-300 ease-in-out ${
           isMenuOpen ? 'opacity-100' : '-top-full opacity-0'
         }`}
         style={{
@@ -356,8 +359,8 @@ export const OrgMenu = (props: any) => {
           <div className="w-full px-2">
             <SearchBar orgslug={orgslug} isMobile={true} />
           </div>
-          <div className='py-4'>
-            <MenuLinks orgslug={orgslug} />
+          <div className='w-full px-2 py-2'>
+            <MenuLinks orgslug={orgslug} layout="stack" />
           </div>
           <div className="border-t border-gray-200">
             <HeaderProfileBox />

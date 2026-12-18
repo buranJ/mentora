@@ -164,7 +164,7 @@ function ForgotPasswordClient({ org }: ForgotPasswordClientProps) {
 
                         {/* Back to Login */}
                         <p className="text-center text-sm text-black/35 mt-6">
-                            <Link href="/login" className="inline-flex items-center gap-2 text-black font-semibold hover:underline">
+                            <Link href="/login" className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-black font-semibold hover:bg-black/[.04]">
                                 <ArrowLeft size={16} />
                                 {t('auth.back_to_login')}
                             </Link>

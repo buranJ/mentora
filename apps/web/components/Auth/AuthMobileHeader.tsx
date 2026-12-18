@@ -23,7 +23,7 @@ export default function AuthMobileHeader({ org }: AuthMobileHeaderProps) {
   const getBackgroundStyle = (): React.CSSProperties => {
     if (background_type === 'gradient' || !background_image) {
       return {
-        background: '#172033',
+        background: 'var(--mentora-night)',
       }
     }
     if (background_type === 'custom' && background_image) {
@@ -41,7 +41,7 @@ export default function AuthMobileHeader({ org }: AuthMobileHeaderProps) {
       }
     }
     return {
-      background: '#172033',
+      background: 'var(--mentora-night)',
     }
   }
 

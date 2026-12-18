@@ -582,7 +582,7 @@ function OrgUsers() {
                         </td>
 
                         {/* User Info */}
-                        <td className="px-6 py-4">
+                        <td className="px-6 py-4 min-w-[15rem]">
                           <div className="flex items-center gap-3">
                             <UserAvatar
                               width={40}
@@ -593,11 +593,11 @@ function OrgUsers() {
                               showProfilePopup={true}
                             />
                             <div className="flex flex-col min-w-0">
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                                 <span className="font-semibold text-gray-800 text-sm truncate">
-                                  {user.user.first_name + ' ' + user.user.last_name}
+                                  {[user.user.first_name, user.user.last_name].filter(Boolean).join(' ') || user.user.username}
                                 </span>
-                                <span className="text-xs bg-gray-100 px-2 py-0.5 rounded-full text-gray-500 font-medium">
+                                <span className="text-xs bg-gray-100 px-2 py-0.5 rounded-full text-gray-500 font-medium whitespace-nowrap">
                                   @{user.user.username}
                                 </span>
                               </div>

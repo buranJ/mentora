@@ -795,11 +795,11 @@ function ActivityClient(props: ActivityClientProps) {
 
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center w-full gap-3">
                           <div className="flex flex-1 items-center space-x-3 min-w-0">
-                            <div className="flex flex-col -space-y-1 min-w-0">
-                              <p className="font-bold text-gray-700 text-xs sm:text-md">
+                            <div className="flex flex-col gap-1.5 min-w-0">
+                              <p className="mentora-pill self-start !text-xs">
                                 {getChapterNameByActivityId(course, activity?.id) ?? chapterNameFromCourse}
                               </p>
-                              <h1 className="font-bold text-gray-950 text-base sm:text-2xl first-letter:uppercase">
+                              <h1 className="mentora-display text-[var(--mentora-ink)] text-lg sm:text-3xl first-letter:uppercase">
                                 {displayName}
                               </h1>
                             </div>
@@ -1157,7 +1157,7 @@ export function MarkStatus(props: {
                 onClose={handleMarkedTooltipClose}
                 iconColor="text-teal-600"
                 iconSize={24}
-                width="w-64"
+                width="w-64 max-sm:hidden"
               />
             )}
           </div>
@@ -1210,7 +1210,7 @@ export function MarkStatus(props: {
                 onClose={handleUnmarkedTooltipClose}
                 iconColor="text-gray-600"
                 iconSize={24}
-                width="w-64"
+                width="w-64 max-sm:hidden"
               />
             )}
           </div>

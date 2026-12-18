@@ -7,8 +7,7 @@ import { getUriWithOrg } from '@services/config/config'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getCourseThumbnailMediaDirectory } from '@services/media/media'
 import Link from 'next/link'
-import Image from 'next/image'
-import EmptyThumbnailImage from '../../../public/empty_thumbnail.png'
+import GeneratedCourseCover from '@components/Objects/Thumbnails/GeneratedCourseCover'
 import { BookCopy, BrainCircuit, Eye, Globe, GlobeLock, Loader2, Check } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@components/ui/tooltip'
 import { useTranslation } from 'react-i18next'
@@ -168,17 +167,14 @@ export function CourseOverviewTop({
                 alt={courseStructure.name}
               />
             ) : (
-              <Image
-                width={100}
-                className="w-[72px] sm:w-[100px] h-[41px] sm:h-[57px] rounded-md drop-shadow-md"
-                src={EmptyThumbnailImage}
-                alt={courseStructure?.name || ''}
-              />
+              <div className="w-[72px] sm:w-[100px] h-[41px] sm:h-[57px] overflow-hidden rounded-md drop-shadow-md">
+                <GeneratedCourseCover seed={'course_' + params.courseuuid} title={courseStructure?.name || ''} size="mini" />
+              </div>
             )}
           </Link>
           <div className="flex flex-col course_metadata justify-center ps-3 sm:ps-5 min-w-0">
             <div className="text-gray-400 font-semibold text-xs sm:text-sm">{t('dashboard.courses.overview_top.course_label')}</div>
-            <div className="text-black font-bold text-base sm:text-xl -mt-0.5 first-letter:uppercase truncate">
+            <div className="mentora-display text-[var(--mentora-ink)] text-base sm:text-xl first-letter:uppercase truncate">
               {courseStructure.name}
             </div>
           </div>

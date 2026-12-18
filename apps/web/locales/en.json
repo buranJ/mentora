@@ -1,5 +1,7 @@
 {
   "common": {
+    "open_menu": "Open menu",
+    "close_menu": "Close menu",
     "hello": "Hello",
     "home": "Home",
     "back_to_home": "Back to Home",
@@ -1616,6 +1618,7 @@
     "previous": "Previous",
     "next": "Next",
     "types": {
+      "folders": "Folders",
       "all": "All",
       "courses": "Courses",
       "users": "Members",
@@ -5307,6 +5310,8 @@
     }
   },
   "analytics": {
+    "range_days_one": "{{count}} day",
+    "range_days_other": "{{count}} days",
     "title": "Analytics",
     "subtitle": "Insights about your learners and content",
     "tabs": {
@@ -6362,5 +6367,76 @@
     "recording_download": "Download recording",
     "recording_duration_minutes": "{{count}} min",
     "recording_video_unsupported": "Your browser does not support video playback."
+  },
+  "copilot": {
+    "title": "Course Copilot",
+    "description": "Ask questions about your courses and get answers grounded in course content, with references to the source material.",
+    "description_short": "Ask questions about your courses.",
+    "new_chat": "New chat",
+    "no_conversations": "No conversations yet",
+    "loading": "Loading conversation…",
+    "thinking": "Thinking…",
+    "ask_anything": "Ask anything…",
+    "ask_courses": "Ask about your courses",
+    "ask_courses_placeholder": "Ask about your courses…",
+    "mode_course": "Course only",
+    "mode_course_short": "Course",
+    "mode_general": "General",
+    "mode_general_title": "General knowledge mode",
+    "mode_course_title": "Course only mode",
+    "all_courses": "All courses",
+    "selected_course": "Selected course",
+    "load_failed": "Failed to load the conversation",
+    "favorite": "Add to favorites",
+    "unfavorite": "Remove from favorites",
+    "unknown": "Unknown",
+    "toggle_list": "Toggle conversations list",
+    "conversations": "Conversations",
+    "close": "Close copilot",
+    "select_mode": "Select chat mode",
+    "select_course": "Select course",
+    "send": "Send message",
+    "open": "Open copilot",
+    "groups": {
+      "favorites": "Favorites",
+      "today": "Today",
+      "previous_7_days": "Previous 7 days",
+      "older": "Older"
+    }
+  },
+  "store_page": {
+    "unavailable_title": "Store not available",
+    "unavailable_text": "This organization has not enabled its store yet."
+  },
+  "not_found": {
+    "title": "Page not found",
+    "text": "The page may have been moved or deleted, or the link has a typo.",
+    "cta": "Back to home"
+  },
+  "mentora_home": {
+    "greeting": "Hi, {{name}}!",
+    "greeting_anonymous": "Welcome back!",
+    "greeting_subtitle": "Here is what matters in your learning right now.",
+    "hero_eyebrow": "Online school",
+    "hero_title": "Skills you can use tomorrow",
+    "hero_subtitle": "Practical courses, live sessions with mentors and homework with real feedback — all in one place.",
+    "hero_cta_courses": "Choose a course",
+    "hero_facts_label": "What you get",
+    "hero_courses_count_one": "{{count}} course",
+    "hero_courses_count_other": "{{count}} courses",
+    "hero_fact_live": "Live sessions",
+    "hero_fact_homework": "Reviewed homework",
+    "courses_eyebrow": "Catalog",
+    "features_eyebrow": "How it works",
+    "features_title": "Learning that actually sticks",
+    "features_subtitle": "Everything you need to go from first lesson to real results.",
+    "feature_practice_title": "Practice from day one",
+    "feature_practice_text": "Short lessons followed straight away by hands-on tasks.",
+    "feature_live_title": "Live with a mentor",
+    "feature_live_text": "Join live sessions, ask questions and watch recordings later.",
+    "feature_homework_title": "Homework with feedback",
+    "feature_homework_text": "Mentors review your work and tell you what to improve.",
+    "feature_certificate_title": "Progress and certificate",
+    "feature_certificate_text": "Track your progress and earn a certificate when you finish."
   }
 }

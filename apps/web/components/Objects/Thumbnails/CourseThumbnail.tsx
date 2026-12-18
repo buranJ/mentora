@@ -12,12 +12,13 @@ import { getCourseThumbnailMediaDirectory, getUserAvatarMediaDirectory } from '@
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { getCourseMetadata } from '@services/courses/courses'
-import { BookMinus, FilePenLine, Settings2, MoreVertical, Copy, Download, CheckSquare, Square, Lock } from 'lucide-react'
+import { ArrowRight, BookMinus, FilePenLine, Settings2, MoreVertical, Copy, Download, CheckSquare, Square, Lock } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import Link from 'next/link'
 import React from 'react'
 import toast from 'react-hot-toast'
 import UserAvatar from '@components/Objects/UserAvatar'
+import GeneratedCourseCover from '@components/Objects/Thumbnails/GeneratedCourseCover'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -150,7 +151,7 @@ function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isS
 
   const thumbnailImage = course.thumbnail_image
     ? getCourseThumbnailMediaDirectory(org?.org_uuid, course.course_uuid, course.thumbnail_image)
-    : '/empty_thumbnail.png'
+    : null
 
   const courseLink = customLink ? customLink : getUriWithOrg(orgslug, `/course/${removeCoursePrefix(course.course_uuid)}`)
 
@@ -183,9 +184,9 @@ function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isS
         isDashboard={isDashboard}
       />
 
-      <Link prefetch={false} href={courseLink} onClick={handleCardOpen} className="mentora-course-cover block relative aspect-video overflow-hidden">
+      <Link prefetch={false} href={courseLink} onClick={handleCardOpen} tabIndex={-1} aria-hidden="true" className="mentora-course-cover block relative aspect-[16/10] overflow-hidden">
         {/* Hidden img gives the browser a real resource hint so it can fetch the background-image early as an LCP candidate */}
-        {isPriority && (
+        {thumbnailImage && isPriority && (
            
           <img
             src={thumbnailImage}
@@ -195,11 +196,19 @@ function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isS
             className="absolute w-0 h-0 opacity-0 pointer-events-none"
           />
         )}
-        <div
-          className="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
-          style={{ backgroundImage: `url(${thumbnailImage})` }}
-        />
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-300" />
+        {thumbnailImage ? (
+          <div
+            className="w-full h-full bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            style={{ backgroundImage: `url(${thumbnailImage})` }}
+          />
+        ) : (
+          <GeneratedCourseCover
+            seed={course.course_uuid}
+            title={course.name}
+            className="transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
         {isDashboard && (
           <div className="absolute bottom-2 start-2">
             {course.published ? (
@@ -215,31 +224,30 @@ function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isS
         )}
       </Link>
 
-      <div className="p-4 flex flex-col space-y-2">
-        <div className="flex items-start justify-between">
-          <Link
-            prefetch={false}
-            href={courseLink}
-            onClick={handleCardOpen}
-            className="text-base font-bold text-[var(--mentora-ink)] leading-tight hover:text-[var(--mentora-brand-strong)] transition-colors line-clamp-2 min-h-[2.5rem]"
-           dir="auto">
-            {course.name}
-          </Link>
-        </div>
-        
+      <div className="flex flex-1 flex-col gap-2 p-5 pt-4">
+        <Link
+          prefetch={false}
+          href={courseLink}
+          onClick={handleCardOpen}
+          className="mentora-course-title text-[var(--mentora-ink)] line-clamp-2 min-h-[2.65rem] after:absolute after:inset-0 after:content-['']"
+          dir="auto"
+        >
+          {course.name}
+        </Link>
+
         {course.description && (
-          <p className="text-sm text-[var(--mentora-ink-soft)] leading-relaxed line-clamp-2 min-h-[2.5rem]">
+          <p className="text-sm text-[var(--mentora-ink-soft)] leading-relaxed line-clamp-2 min-h-[2.5rem]" dir="auto">
             {course.description}
           </p>
         )}
 
-        <div className="pt-2 flex items-center justify-between border-t border-[var(--mentora-line)]">
-          <div className="flex items-center gap-2">
+        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+          <div className="relative z-10 flex min-w-0 items-center gap-2">
             {displayedAuthors.length > 0 && (
               <div className="flex -space-x-2 items-center">
                 {displayedAuthors.map((author, index) => (
-                  <div 
-                    key={author.user.user_uuid} 
+                  <div
+                    key={author.user.user_uuid}
                     className="relative"
                     style={{ zIndex: displayedAuthors.length - index }}
                   >
@@ -248,7 +256,7 @@ function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isS
                       rounded="rounded-full"
                       avatar_url={author.user.avatar_image ? getUserAvatarMediaDirectory(author.user.user_uuid, author.user.avatar_image) : ''}
                       predefined_avatar={author.user.avatar_image ? undefined : 'empty'}
-                      width={20}
+                      width={26}
                       showProfilePopup={true}
                       userId={author.user.id}
                     />
@@ -256,29 +264,24 @@ function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isS
                 ))}
                 {hasMoreAuthors && (
                   <div className="relative z-0">
-                    <div className="flex items-center justify-center w-[20px] h-[20px] text-[8px] font-bold text-gray-600 bg-gray-100 border-2 border-white rounded-full">
+                    <div className="flex items-center justify-center w-[26px] h-[26px] text-[9px] font-bold text-[var(--mentora-ink-soft)] bg-[var(--mentora-surface-muted)] border-2 border-white rounded-full">
                       +{remainingAuthorsCount}
                     </div>
                   </div>
                 )}
               </div>
             )}
-            
+
             {course.update_date && (
-              <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">
+              <span className="mentora-pill !px-2.5 !py-1 !text-xs">
                 {formatDate(course.update_date, i18n.language, { dateStyle: undefined, month: 'short', day: 'numeric' })}
               </span>
             )}
           </div>
-          
-          <Link
-            prefetch={false}
-            href={courseLink}
-            onClick={handleCardOpen}
-            className="mentora-course-cta hover:text-[var(--mentora-ink)] transition-colors"
-          >
-            {t('courses.start_learning')}
-          </Link>
+
+          <span className="mentora-arrow-btn" aria-hidden="true" title={t('courses.start_learning')}>
+            <ArrowRight size={20} />
+          </span>
         </div>
       </div>
     </div>

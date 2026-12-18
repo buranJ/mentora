@@ -31,11 +31,11 @@ function TypeOfContentTitle({ title, type }: TypeOfContentTitleProps) {
   }
 
   return (
-    <div className="flex items-center gap-2.5 my-4 group cursor-default">
-      <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-white nice-shadow">
+    <div className="mentora-section-title flex min-w-0 items-center gap-3 my-5 group cursor-default">
+      <div className="flex shrink-0 items-center justify-center w-10 h-10 rounded-full bg-[var(--mentora-surface)] border border-[var(--mentora-line)]">
         {getIcon()}
       </div>
-      <h1 className="text-xl font-bold text-gray-900 tracking-tight">
+      <h1 className="mentora-display min-w-0 text-[1.5rem] sm:text-3xl text-[var(--mentora-ink)]">
         {title}
       </h1>
     </div>

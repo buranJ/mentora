@@ -27,9 +27,10 @@ function OrgFooter() {
   const footerText = org?.config?.config?.customization?.general?.footer_text || org?.config?.config?.general?.footer_text || ''
 
   return (
-    <footer className="w-full py-8 mt-12">
-      <div className="flex flex-col items-center justify-center space-y-4">
-        {footerText && <p className="text-sm text-gray-500">{footerText}</p>}
+    <footer className="w-full mt-16 border-t border-[var(--mentora-line)]">
+      <div className="mx-auto flex max-w-(--breakpoint-2xl) flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-[var(--mentora-ink-soft)] sm:flex-row sm:px-6 lg:px-8">
+        <span>© {new Date().getFullYear()} {org?.name || 'Mentora'}</span>
+        {footerText && <p className="text-center sm:text-end">{footerText}</p>}
       </div>
     </footer>
   )
@@ -93,7 +94,7 @@ function LayoutContent({ children, orgslug }: { children: ReactNode; orgslug: st
       // target this element specifically.
       className="lh-org-font-root mentora-student flex flex-col min-h-screen"
       style={{
-        backgroundColor: primaryColor ? hexToRgba(primaryColor, 0.05) : 'transparent',
+        backgroundColor: primaryColor ? hexToRgba(primaryColor, 0.05) : 'var(--mentora-canvas)',
         ...(customFont ? { fontFamily: `'${customFont}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif` } : {}),
       }}
     >

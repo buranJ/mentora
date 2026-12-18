@@ -7,6 +7,7 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import AuthenticatedClientElement from '@components/Security/AuthenticatedClientElement'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { useTranslation } from 'react-i18next'
 import {
   startRAGChatStream,
   sendRAGChatStream,
@@ -88,6 +89,7 @@ export function groupSessionsByDate(sessions: RAGChatSession[]) {
 }
 
 export function CopilotChat({ orgslug }: CopilotProps) {
+  const { t } = useTranslation()
   const session = useLHSession() as any
   const org = useOrg() as any
   const accessToken = session?.data?.tokens?.access_token
@@ -145,8 +147,8 @@ export function CopilotChat({ orgslug }: CopilotProps) {
   const courses = coursesData?.data || coursesData || []
 
   const selectedCourseName = selectedCourse
-    ? courses.find?.((c: any) => c.course_uuid === selectedCourse)?.name || 'Selected Course'
-    : 'All courses'
+    ? courses.find?.((c: any) => c.course_uuid === selectedCourse)?.name || t('copilot.selected_course')
+    : t('copilot.all_courses')
 
   // Track viewport size for mobile behavior
   useEffect(() => {
@@ -221,7 +223,7 @@ export function CopilotChat({ orgslug }: CopilotProps) {
       setChatMode(sessionMeta.mode || 'course_only')
       isNewChatRef.current = false
     } catch {
-      setError('Failed to load session')
+      setError(t('copilot.load_failed'))
     } finally {
       setIsLoadingSession(false)
     }
@@ -391,10 +393,10 @@ export function CopilotChat({ orgslug }: CopilotProps) {
             <div className="flex items-center justify-between h-12 px-4 border-b border-neutral-100 dark:border-neutral-800/60">
               <button
                 onClick={handleNewChat}
-                className="flex items-center gap-2 px-3 py-1.5 text-[13px] font-medium rounded-lg bg-violet-600 hover:bg-violet-700 text-white transition-colors"
+                className="flex items-center gap-2 px-3 py-1.5 text-[13px] font-medium rounded-lg bg-[var(--mentora-ink)] hover:bg-[#2a2a2a] text-white transition-colors"
               >
                 <Plus size={14} weight="bold" />
-                <span>New Chat</span>
+                <span>{t('copilot.new_chat')}</span>
               </button>
               <button
                 onClick={() => setSidebarOpen(false)}
@@ -409,13 +411,13 @@ export function CopilotChat({ orgslug }: CopilotProps) {
               {sessions.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-32 text-center px-4">
                   <ChatCircleDots size={24} className="text-neutral-300 dark:text-neutral-600 mb-2" />
-                  <p className="text-xs text-neutral-400 dark:text-neutral-500">No conversations yet</p>
+                  <p className="text-xs text-neutral-400 dark:text-neutral-500">{t('copilot.no_conversations')}</p>
                 </div>
               ) : (
                 groupSessionsByDate(sessions).map((group) => (
                   <div key={group.label} className="mb-3">
                     <p className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider px-2 py-1.5">
-                      {group.label}
+                      {t(`copilot.groups.${group.label.toLowerCase().replace(/ /g, '_')}`, group.label)}
                     </p>
                     {group.sessions.map((s) => (
                       <SessionItem
@@ -473,15 +475,15 @@ export function CopilotChat({ orgslug }: CopilotProps) {
           {/* Loading session */}
           {isLoadingSession && (
             <div className="flex flex-col items-center justify-center h-full">
-              <SpinnerGap size={20} className="animate-spin text-violet-400 mb-2" />
-              <span className="text-sm text-neutral-400 dark:text-neutral-500">Loading conversation...</span>
+              <SpinnerGap size={20} className="animate-spin text-[var(--mentora-accent-strong)] mb-2" />
+              <span className="text-sm text-neutral-400 dark:text-neutral-500">{t('copilot.loading')}</span>
             </div>
           )}
 
           {/* Empty state */}
           {messages.length === 0 && !isLoadingSession && (
             <div className="flex flex-col items-center justify-center h-full text-center space-y-6 pb-10">
-              <div className="flex items-center justify-center p-3 rounded-xl border border-violet-300 dark:border-violet-500/40">
+              <div className="flex items-center justify-center p-3 rounded-xl border border-[var(--mentora-accent)] dark:border-violet-500/40">
               <svg width="40" height="22" viewBox="0 37 304 152" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                   <linearGradient id="lrn-icon-grad" x1="152" y1="30" x2="152" y2="200" gradientUnits="userSpaceOnUse">
@@ -494,9 +496,9 @@ export function CopilotChat({ orgslug }: CopilotProps) {
               </svg>
               </div>
               <div className="space-y-2">
-                <h2 className="text-xl font-bold text-neutral-900 dark:text-white">Course Copilot</h2>
+                <h2 className="text-xl font-bold text-neutral-900 dark:text-white">{t('copilot.title')}</h2>
                 <p className="text-sm text-neutral-500 dark:text-neutral-400 max-w-md leading-relaxed">
-                  Ask questions about your courses and get answers grounded in course content, with references to the source material.
+                  {t('copilot.description')}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -511,7 +513,7 @@ export function CopilotChat({ orgslug }: CopilotProps) {
                     }`}
                   >
                     <BookOpen size={15} weight="duotone" />
-                    <span>Course Only</span>
+                    <span>{t('copilot.mode_course')}</span>
                   </button>
                   <button
                     onClick={() => setChatMode('general')}
@@ -522,7 +524,7 @@ export function CopilotChat({ orgslug }: CopilotProps) {
                     }`}
                   >
                     <GlobeSimple size={15} weight="duotone" />
-                    <span>General</span>
+                    <span>{t('copilot.mode_general')}</span>
                   </button>
                 </div>
                 {/* Course picker */}
@@ -531,7 +533,7 @@ export function CopilotChat({ orgslug }: CopilotProps) {
                     onClick={() => setCourseDropdownOpen(!courseDropdownOpen)}
                     className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium rounded-xl bg-neutral-50 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-700 nice-shadow transition-all"
                   >
-                    {selectedCourse ? <Books size={17} weight="duotone" className="text-violet-500" /> : <Sparkle size={17} weight="duotone" className="text-violet-500" />}
+                    {selectedCourse ? <Books size={17} weight="duotone" className="text-[var(--mentora-accent-strong)]" /> : <Sparkle size={17} weight="duotone" className="text-[var(--mentora-accent-strong)]" />}
                     <span>{selectedCourseName}</span>
                     <CaretDown size={13} className={`text-neutral-400 transition-transform ${courseDropdownOpen ? 'rotate-180' : ''}`} />
                   </button>
@@ -546,7 +548,7 @@ export function CopilotChat({ orgslug }: CopilotProps) {
             if (msg.role === 'user') {
               return (
                 <div key={i} className="flex justify-end">
-                  <div className="max-w-[85%] md:max-w-[75%] rounded-2xl rounded-se-sm px-4 py-2.5 bg-violet-600 text-white nice-shadow">
+                  <div className="max-w-[85%] md:max-w-[75%] rounded-2xl rounded-se-sm px-4 py-2.5 bg-[var(--mentora-ink)] text-white nice-shadow">
                     <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
                   </div>
                 </div>
@@ -578,9 +580,9 @@ export function CopilotChat({ orgslug }: CopilotProps) {
                     <button
                       key={i}
                       onClick={() => sendMessage(s)}
-                      className="group flex items-center gap-2.5 w-fit max-w-full text-start px-3.5 py-2.5 text-[13px] rounded-xl text-neutral-600 dark:text-neutral-300 bg-neutral-50 dark:bg-neutral-800/50 hover:bg-violet-50 dark:hover:bg-violet-500/10 hover:text-violet-700 dark:hover:text-violet-300 nice-shadow transition-all"
+                      className="group flex items-center gap-2.5 w-fit max-w-full text-start px-3.5 py-2.5 text-[13px] rounded-xl text-neutral-600 dark:text-neutral-300 bg-neutral-50 dark:bg-neutral-800/50 hover:bg-[var(--mentora-accent-soft)] dark:hover:bg-violet-500/10 hover:text-[var(--mentora-accent-strong)] dark:hover:text-violet-300 nice-shadow transition-all"
                     >
-                      <ArrowRight size={13} weight="bold" className="flex-shrink-0 text-neutral-400 group-hover:text-violet-500 transition-colors" data-dir-flip />
+                      <ArrowRight size={13} weight="bold" className="flex-shrink-0 text-neutral-400 group-hover:text-[var(--mentora-accent-strong)] transition-colors" data-dir-flip />
                       <span className="truncate">{s}</span>
                     </button>
                   ))}
@@ -614,13 +616,13 @@ export function CopilotChat({ orgslug }: CopilotProps) {
             onClick={() => setChatMode(chatMode === 'course_only' ? 'general' : 'course_only')}
             className={`flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-lg transition-all ${
               chatMode === 'general'
-                ? 'bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400'
+                ? 'bg-[var(--mentora-accent-soft)] dark:bg-violet-500/10 text-[var(--mentora-accent-strong)] dark:text-violet-400'
                 : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800'
             }`}
-            title={chatMode === 'general' ? 'General Knowledge mode' : 'Course Only mode'}
+            title={chatMode === 'general' ? t('copilot.mode_general_title') : t('copilot.mode_course_title')}
           >
             {chatMode === 'general' ? <GlobeSimple size={13} weight="duotone" /> : <BookOpen size={13} weight="duotone" />}
-            <span className="hidden sm:inline">{chatMode === 'general' ? 'General' : 'Course'}</span>
+            <span className="hidden sm:inline">{chatMode === 'general' ? t('copilot.mode_general') : t('copilot.mode_course_short')}</span>
           </button>
           {messages.length > 0 && (
             <div className="relative" ref={dropdownRef}>
@@ -628,7 +630,7 @@ export function CopilotChat({ orgslug }: CopilotProps) {
                 onClick={() => setCourseDropdownOpen(!courseDropdownOpen)}
                 className="flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-lg text-neutral-500 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-all"
               >
-                {selectedCourse ? <Books size={13} weight="duotone" className="text-violet-500" /> : <Sparkle size={13} weight="duotone" className="text-violet-500" />}
+                {selectedCourse ? <Books size={13} weight="duotone" className="text-[var(--mentora-accent-strong)]" /> : <Sparkle size={13} weight="duotone" className="text-[var(--mentora-accent-strong)]" />}
                 <CaretDown size={10} className={`text-neutral-400 transition-transform ${courseDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
               {courseDropdownOpen && <CourseDropdown courses={courses} selectedCourse={selectedCourse} onSelect={(uuid) => { setSelectedCourse(uuid); setCourseDropdownOpen(false) }} position="top" />}
@@ -639,15 +641,15 @@ export function CopilotChat({ orgslug }: CopilotProps) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            aria-label="Ask about your courses"
-            placeholder={isLoadingSession ? 'Loading conversation...' : isWaiting ? 'Thinking...' : chatMode === 'general' ? 'Ask anything...' : 'Ask about your courses...'}
+            aria-label={t('copilot.ask_courses')}
+            placeholder={isLoadingSession ? t('copilot.loading') : isWaiting ? t('copilot.thinking') : chatMode === 'general' ? t('copilot.ask_anything') : t('copilot.ask_courses_placeholder')}
             disabled={isInputDisabled}
             className="flex-1 bg-transparent outline-none text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 disabled:opacity-40"
           />
           <button
             onClick={() => sendMessage(input)}
             disabled={isInputDisabled || !input.trim()}
-            className="flex items-center justify-center w-8 h-8 rounded-lg bg-violet-600 hover:bg-violet-700 disabled:bg-neutral-200 dark:disabled:bg-neutral-700 disabled:cursor-not-allowed text-white transition-colors"
+            className="flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--mentora-ink)] hover:bg-[#2a2a2a] disabled:bg-neutral-200 dark:disabled:bg-neutral-700 disabled:cursor-not-allowed text-white transition-colors"
           >
             <PaperPlaneRight size={14} weight="fill" />
           </button>
@@ -665,6 +667,7 @@ export function ChatTopBar({ title, isFavorite, onRename, onToggleFavorite, onTo
   onToggleSidebar?: () => void
   showMenuButton?: boolean
 }) {
+  const { t } = useTranslation()
   const [isEditing, setIsEditing] = useState(false)
   const [editValue, setEditValue] = useState(title)
   const editInputRef = useRef<HTMLInputElement>(null)
@@ -707,12 +710,12 @@ export function ChatTopBar({ title, isFavorite, onRename, onToggleFavorite, onTo
               if (e.key === 'Escape') { setEditValue(title); setIsEditing(false) }
             }}
             onBlur={handleSubmit}
-            className="flex-1 min-w-0 bg-neutral-50 dark:bg-neutral-800 rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-900 dark:text-white outline-none ring-1 ring-violet-300 dark:ring-violet-500/40"
+            className="flex-1 min-w-0 bg-neutral-50 dark:bg-neutral-800 rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-900 dark:text-white outline-none ring-1 ring-[var(--mentora-accent)] dark:ring-violet-500/40"
             maxLength={80}
           />
           <button
             onClick={handleSubmit}
-            className="p-1 rounded-md text-violet-600 dark:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-500/10 transition-all"
+            className="p-1 rounded-md text-[var(--mentora-accent-strong)] dark:text-violet-400 hover:bg-[var(--mentora-accent-soft)] dark:hover:bg-violet-500/10 transition-all"
           >
             <Check size={15} weight="bold" />
           </button>
@@ -738,7 +741,7 @@ export function ChatTopBar({ title, isFavorite, onRename, onToggleFavorite, onTo
             ? 'text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-500/10'
             : 'text-neutral-300 dark:text-neutral-600 hover:text-amber-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
         }`}
-        title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+        title={isFavorite ? t('copilot.unfavorite') : t('copilot.favorite')}
       >
         <Star size={16} weight={isFavorite ? 'fill' : 'regular'} />
       </button>
@@ -761,7 +764,7 @@ export function SessionItem({ session, isActive, onSelect, onDelete }: {
       onMouseLeave={() => setHovered(false)}
       className={`group w-full text-start px-3 py-2 rounded-xl text-sm transition-all flex items-center gap-2 ${
         isActive
-          ? 'bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 font-medium'
+          ? 'bg-[var(--mentora-accent-soft)] dark:bg-violet-500/10 text-[var(--mentora-accent-strong)] dark:text-violet-300 font-medium'
           : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800/60'
       }`}
     >
@@ -801,7 +804,7 @@ export function AssistantMessage({ content, sources, orgslug, isStreaming, isWai
       {/* Source course intro line */}
       {courseNames.length > 0 && !isWaiting && (
         <div className="flex items-center gap-1.5 text-[11px] text-neutral-400 dark:text-neutral-500 font-medium">
-          <BookOpen size={11} weight="bold" className="text-violet-400" />
+          <BookOpen size={11} weight="bold" className="text-[var(--mentora-accent-strong)]" />
           <span>Answering from {courseNames.join(', ')}</span>
         </div>
       )}
@@ -826,9 +829,9 @@ export function AssistantMessage({ content, sources, orgslug, isStreaming, isWai
 export function ThinkingIndicator() {
   return (
     <div className="flex items-center gap-1.5 py-0.5">
-      <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-bounce [animation-delay:0ms]" />
-      <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-bounce [animation-delay:150ms]" />
-      <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-bounce [animation-delay:300ms]" />
+      <span className="w-1.5 h-1.5 rounded-full bg-[var(--mentora-accent)] animate-bounce [animation-delay:0ms]" />
+      <span className="w-1.5 h-1.5 rounded-full bg-[var(--mentora-accent)] animate-bounce [animation-delay:150ms]" />
+      <span className="w-1.5 h-1.5 rounded-full bg-[var(--mentora-accent)] animate-bounce [animation-delay:300ms]" />
     </div>
   )
 }
@@ -854,7 +857,7 @@ function CitationBadge({ num, sources, orgslug }: { num: number; sources: Stream
 
   const badge = (
     <span
-      className="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-md bg-violet-100 dark:bg-violet-500/15 text-[10px] font-bold text-violet-600 dark:text-violet-400 align-middle mx-0.5 hover:bg-violet-200 dark:hover:bg-violet-500/25 cursor-pointer transition-colors"
+      className="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-md bg-[var(--mentora-accent-soft)] dark:bg-violet-500/15 text-[10px] font-bold text-[var(--mentora-accent-strong)] dark:text-violet-400 align-middle mx-0.5 hover:bg-[var(--mentora-accent-soft)] dark:hover:bg-violet-500/25 cursor-pointer transition-colors"
       title={[source.course_name, source.chapter_name, source.activity_name].filter(Boolean).join(' > ')}
     >
       {num}
@@ -940,10 +943,10 @@ export function CopilotMarkdown({ content, sources = [], orgslug, isStreaming = 
   }, [sources, orgslug])
 
   return (
-    <div className="relative z-10 prose prose-sm dark:prose-invert max-w-none prose-p:leading-relaxed prose-p:text-neutral-700 dark:prose-p:text-neutral-300 prose-headings:text-neutral-900 dark:prose-headings:text-white prose-a:text-violet-600 dark:prose-a:text-violet-400 prose-strong:text-neutral-900 dark:prose-strong:text-white prose-code:text-violet-700 dark:prose-code:text-violet-300 prose-code:bg-violet-50 dark:prose-code:bg-violet-500/10 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-xs prose-code:before:content-none prose-code:after:content-none">
+    <div className="relative z-10 prose prose-sm dark:prose-invert max-w-none prose-p:leading-relaxed prose-p:text-neutral-700 dark:prose-p:text-neutral-300 prose-headings:text-neutral-900 dark:prose-headings:text-white prose-a:text-[var(--mentora-accent-strong)] dark:prose-a:text-[var(--mentora-accent-strong)] prose-strong:text-neutral-900 dark:prose-strong:text-white prose-code:text-[var(--mentora-accent-strong)] dark:prose-code:text-[var(--mentora-accent-strong)] prose-code:bg-[var(--mentora-accent-soft)] dark:prose-code:bg-[var(--mentora-accent-soft)]0/10 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-xs prose-code:before:content-none prose-code:after:content-none">
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>{content}</ReactMarkdown>
       {isStreaming && (
-        <span className="inline-block w-0.5 h-4 bg-violet-500 ms-0.5 align-middle rounded-full animate-pulse" />
+        <span className="inline-block w-0.5 h-4 bg-[var(--mentora-ink)] ms-0.5 align-middle rounded-full animate-pulse" />
       )}
     </div>
   )
@@ -955,17 +958,18 @@ export function CourseDropdown({ courses, selectedCourse, onSelect, position = '
   onSelect: (_uuid: string | null) => void
   position?: 'top' | 'bottom'
 }) {
+  const { t } = useTranslation()
   const positionClass = position === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
   return (
     <div className={`absolute start-0 ${positionClass} w-72 max-h-72 overflow-y-auto rounded-xl bg-white dark:bg-neutral-900 nice-shadow z-50 py-1`}>
       <button
         onClick={() => onSelect(null)}
         className={`w-full text-start px-3.5 py-2.5 text-sm hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors flex items-center gap-2.5 ${
-          !selectedCourse ? 'text-violet-600 dark:text-violet-400 font-medium bg-violet-50/60 dark:bg-violet-500/10' : 'text-neutral-700 dark:text-neutral-300'
+          !selectedCourse ? 'text-[var(--mentora-accent-strong)] dark:text-violet-400 font-medium bg-[var(--mentora-accent-soft)] dark:bg-violet-500/10' : 'text-neutral-700 dark:text-neutral-300'
         }`}
       >
-        <Sparkle size={15} weight="duotone" className="text-violet-500 flex-shrink-0" />
-        <span>All courses</span>
+        <Sparkle size={15} weight="duotone" className="text-[var(--mentora-accent-strong)] flex-shrink-0" />
+        <span>{t('copilot.all_courses')}</span>
       </button>
       <div className="h-px bg-neutral-100 dark:bg-neutral-800 mx-2 my-1" />
       {Array.isArray(courses) && courses.map((course: any) => (
@@ -974,7 +978,7 @@ export function CourseDropdown({ courses, selectedCourse, onSelect, position = '
           onClick={() => onSelect(course.course_uuid)}
           className={`w-full text-start px-3.5 py-2.5 text-sm hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors flex items-center gap-2.5 ${
             selectedCourse === course.course_uuid
-              ? 'text-violet-600 dark:text-violet-400 font-medium bg-violet-50/60 dark:bg-violet-500/10'
+              ? 'text-[var(--mentora-accent-strong)] dark:text-violet-400 font-medium bg-[var(--mentora-accent-soft)] dark:bg-violet-500/10'
               : 'text-neutral-700 dark:text-neutral-300'
           }`}
         >
@@ -987,6 +991,7 @@ export function CourseDropdown({ courses, selectedCourse, onSelect, position = '
 }
 
 export function SourcesCompact({ sources, orgslug }: { sources: StreamSourceData['sources']; orgslug: string }) {
+  const { t } = useTranslation()
   return (
     <div className="relative z-10 flex flex-wrap gap-x-3 gap-y-1 px-1">
       {sources.map((source, i) => {
@@ -997,12 +1002,12 @@ export function SourcesCompact({ sources, orgslug }: { sources: StreamSourceData
           : null
 
         const inner = (
-          <span className="inline-flex items-center gap-1.5 text-[11px] text-neutral-400 dark:text-neutral-500 hover:text-violet-600 dark:hover:text-violet-400 transition-colors group">
-            <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-violet-100 dark:bg-violet-500/15 text-[9px] font-bold text-violet-600 dark:text-violet-400 flex-shrink-0">
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-neutral-400 dark:text-neutral-500 hover:text-[var(--mentora-accent-strong)] dark:hover:text-violet-400 transition-colors group">
+            <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-[var(--mentora-accent-soft)] dark:bg-violet-500/15 text-[9px] font-bold text-[var(--mentora-accent-strong)] dark:text-violet-400 flex-shrink-0">
               {i + 1}
             </span>
-            <span className="truncate max-w-xs font-medium text-neutral-500 dark:text-neutral-400 group-hover:text-violet-600 dark:group-hover:text-violet-400">
-              {source.activity_name || 'Unknown'}
+            <span className="truncate max-w-xs font-medium text-neutral-500 dark:text-neutral-400 group-hover:text-[var(--mentora-accent-strong)] dark:group-hover:text-violet-400">
+              {source.activity_name || t('copilot.unknown')}
             </span>
           </span>
         )

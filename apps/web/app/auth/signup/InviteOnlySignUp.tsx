@@ -166,7 +166,7 @@ function InviteOnlySignUpComponent(props: InviteOnlySignUpProps) {
   return (
     <div className="w-full max-w-[420px] py-10">
       {/* Header */}
-      <h1 className="text-[28px] md:text-[32px] font-black text-black tracking-tight leading-tight">{t('auth.create_account')}</h1>
+      <h1 className="mentora-display text-[28px] md:text-[32px] text-black">{t('auth.create_account')}</h1>
       <p className="mt-2 text-black/45 text-[15px] font-medium">{t('auth.fill_in_details')}</p>
 
       <div className="mt-8">

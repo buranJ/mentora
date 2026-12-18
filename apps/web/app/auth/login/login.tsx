@@ -513,7 +513,7 @@ const LoginClient = (props: LoginClientProps) => {
             {mfaToken ? (
               <>
                 {/* Second-factor challenge */}
-                <h1 className="text-[28px] md:text-[32px] font-black text-black tracking-tight leading-tight">
+                <h1 className="mentora-display text-[28px] md:text-[32px] text-black">
                   {t('auth.mfa_title', { defaultValue: 'Two-step verification' })}
                 </h1>
                 <p className="mt-2 text-black/45 text-[15px] font-medium">
@@ -610,7 +610,7 @@ const LoginClient = (props: LoginClientProps) => {
             ) : magicMode ? (
               <>
                 {/* Passwordless "email me a link" step */}
-                <h1 className="text-[28px] md:text-[32px] font-black text-black tracking-tight leading-tight">
+                <h1 className="mentora-display text-[28px] md:text-[32px] text-black">
                   {t('auth.magic_title', { defaultValue: 'Sign in with a link' })}
                 </h1>
                 {magicSent ? (
@@ -721,7 +721,7 @@ const LoginClient = (props: LoginClientProps) => {
             ) : (
               <>
             {/* Header */}
-            <h1 className="text-[28px] md:text-[32px] font-bold text-black tracking-tight leading-tight">{t('auth.welcome_back')}</h1>
+            <h1 className="mentora-display text-[28px] md:text-[32px] text-black">{t('auth.welcome_back')}</h1>
             {!passwordAllowed && <p className="mt-2 text-black/55 text-sm">
               {t('auth.choose_sign_in_method', { defaultValue: 'Choose how you’d like to sign in.' })}
             </p>}

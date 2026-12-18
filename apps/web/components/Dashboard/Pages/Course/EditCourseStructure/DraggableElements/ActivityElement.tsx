@@ -245,7 +245,7 @@ function ActivityElement(props: ActivitiyElementProps) {
     >
       {(provided, snapshot) => (
         <div
-          className={`flex items-center gap-3 py-2.5 px-3 my-2 w-full rounded-lg text-gray-500
+          className={`flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2 py-2.5 px-3 my-2 w-full rounded-lg text-gray-500
             ${snapshot.isDragging
               ? 'nice-shadow bg-white ring-2 ring-blue-500/20 z-drag-overlay rotate-1 scale-[1.02]'
               : props.isSelected
@@ -281,7 +281,7 @@ function ActivityElement(props: ActivitiyElementProps) {
           <ActivityTypeIndicator activityType={props.activity.activity_type} activitySubType={props.activity.activity_sub_type} isMobile={isMobile} />
 
           {/* Activity Name */}
-          <div className="flex-1 flex items-center gap-2 min-w-0">
+          <div className="flex-1 flex items-center gap-2 min-w-[8rem]">
             {selectedActivity === props.activity.id ? (
               <div className="flex items-center gap-2 bg-gray-100 py-1 px-3 rounded-md">
                 <input
@@ -326,7 +326,7 @@ function ActivityElement(props: ActivitiyElementProps) {
 
           {/* Status badge + quick actions */}
           {!props.selectionMode && (
-            <div className="flex items-center gap-2 flex-shrink-0 ms-auto">
+            <div className="flex items-center gap-2 flex-shrink-0 ms-auto max-sm:w-full max-sm:justify-end">
               <button
                 onClick={changePublicStatus}
                 disabled={isPublishing}

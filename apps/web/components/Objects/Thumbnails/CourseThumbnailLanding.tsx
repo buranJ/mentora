@@ -1,4 +1,5 @@
 'use client'
+import GeneratedCourseCover from '@components/Objects/Thumbnails/GeneratedCourseCover'
 import { useOrg } from '@components/Contexts/OrgContext'
 import AuthenticatedClientElement from '@components/Security/AuthenticatedClientElement'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
@@ -136,20 +137,26 @@ const CourseThumbnailLanding: React.FC<PropsType> = ({ course, orgslug, customLi
 
   const thumbnailImage = course.thumbnail_image
     ? getCourseThumbnailMediaDirectory(org?.org_uuid, course.course_uuid, course.thumbnail_image)
-    : '/empty_thumbnail.png'
+    : null
 
   return (
-    <div className="relative flex flex-col bg-white rounded-xl nice-shadow overflow-hidden min-w-[280px] w-full max-w-sm shrink-0 m-2">
+    <div className="relative flex flex-col bg-white rounded-[var(--mentora-radius-lg)] border border-[var(--mentora-line)] overflow-hidden min-w-[280px] w-full max-w-sm shrink-0 m-2">
       <AdminEditOptions
         course={course}
         orgslug={orgslug}
         deleteCourse={deleteCourse}
       />
       <Link prefetch={false} href={customLink ? customLink : getUriWithOrg(orgslug, `/course/${removeCoursePrefix(course.course_uuid)}`)}>
-        <div
-          className="inset-0 ring-1 ring-inset ring-black/10 rounded-t-xl w-full aspect-video bg-cover bg-center"
-          style={{ backgroundImage: `url(${thumbnailImage})` }}
-        />
+        {thumbnailImage ? (
+          <div
+            className="inset-0 ring-1 ring-inset ring-black/10 rounded-t-xl w-full aspect-video bg-cover bg-center"
+            style={{ backgroundImage: `url(${thumbnailImage})` }}
+          />
+        ) : (
+          <div className="w-full aspect-video overflow-hidden rounded-t-xl">
+            <GeneratedCourseCover seed={course.course_uuid} title={course.name} />
+          </div>
+        )}
       </Link>
       <div className='flex flex-col w-full p-4 space-y-3'>
         <div className="space-y-2">

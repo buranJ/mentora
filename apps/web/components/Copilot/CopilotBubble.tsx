@@ -17,6 +17,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getOrgCourses } from '@services/courses/courses'
 import { queryKeys } from '@/lib/query/keys'
+import { useTranslation } from 'react-i18next'
 import {
   ChatCircle,
   X,
@@ -72,6 +73,7 @@ export default function CopilotBubble(props: CopilotBubbleProps) {
 }
 
 function BubbleInner({ orgslug, open, onOpenChange, sessionToLoad }: CopilotBubbleProps) {
+  const { t } = useTranslation()
   const session = useLHSession() as any
   const org = useOrg() as any
   const accessToken = session?.data?.tokens?.access_token
@@ -159,7 +161,7 @@ function BubbleInner({ orgslug, open, onOpenChange, sessionToLoad }: CopilotBubb
       setSelectedCourse(s.course_uuid || null)
       setChatMode(s.mode || 'course_only')
       isNewChatRef.current = false
-    } catch { setError('Failed to load session') }
+    } catch { setError(t('copilot.load_failed')) }
     finally { setIsLoadingSession(false) }
   }, [accessToken, aichatUuid])
 
@@ -305,10 +307,10 @@ function BubbleInner({ orgslug, open, onOpenChange, sessionToLoad }: CopilotBubb
           <div className="flex items-center justify-between px-3 h-11 border-b border-neutral-100 dark:border-neutral-800/60 flex-shrink-0">
             <div className="flex items-center gap-1.5">
               <button
-                aria-label="Toggle conversations list"
+                aria-label={t('copilot.toggle_list')}
                 onClick={() => setShowSessions(!showSessions)}
                 className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-all"
-                title="Conversations"
+                title={t('copilot.conversations')}
               >
                 <List size={14} />
               </button>
@@ -318,15 +320,15 @@ function BubbleInner({ orgslug, open, onOpenChange, sessionToLoad }: CopilotBubb
             </div>
             <div className="flex items-center gap-0.5">
               <button
-                aria-label="New chat"
+                aria-label={t('copilot.new_chat')}
                 onClick={handleNewChat}
-                className="p-1.5 rounded-lg text-neutral-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-500/10 transition-all"
-                title="New chat"
+                className="p-1.5 rounded-lg text-neutral-400 hover:text-[var(--mentora-accent-strong)] dark:hover:text-violet-400 hover:bg-[var(--mentora-accent-soft)] dark:hover:bg-violet-500/10 transition-all"
+                title={t('copilot.new_chat')}
               >
                 <Plus size={14} />
               </button>
               <button
-                aria-label="Close copilot"
+                aria-label={t('copilot.close')}
                 onClick={() => onOpenChange(false)}
                 className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-all"
               >
@@ -340,7 +342,7 @@ function BubbleInner({ orgslug, open, onOpenChange, sessionToLoad }: CopilotBubb
             <div className="flex-1 overflow-y-auto px-2 py-2">
               <button
                 onClick={handleNewChat}
-                className="flex items-center gap-2 w-full px-3 py-2 mb-2 text-xs font-semibold rounded-xl bg-violet-600 hover:bg-violet-700 text-white transition-colors"
+                className="flex items-center gap-2 w-full px-3 py-2 mb-2 text-xs font-semibold rounded-xl bg-[var(--mentora-ink)] hover:bg-[#2a2a2a] text-white transition-colors"
               >
                 <Plus size={13} weight="bold" />
                 New Chat
@@ -348,13 +350,13 @@ function BubbleInner({ orgslug, open, onOpenChange, sessionToLoad }: CopilotBubb
               {sessions.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-32 text-center px-4">
                   <ChatCircleDots size={20} className="text-neutral-300 dark:text-neutral-600 mb-2" />
-                  <p className="text-xs text-neutral-400 dark:text-neutral-500">No conversations yet</p>
+                  <p className="text-xs text-neutral-400 dark:text-neutral-500">{t('copilot.no_conversations')}</p>
                 </div>
               ) : (
                 groupSessionsByDate(sessions).map((group) => (
                   <div key={group.label} className="mb-3">
                     <p className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider px-2 py-1">
-                      {group.label}
+                      {t(`copilot.groups.${group.label.toLowerCase().replace(/ /g, '_')}`, group.label)}
                     </p>
                     {group.sessions.map((s) => (
                       <SessionItem
@@ -375,14 +377,14 @@ function BubbleInner({ orgslug, open, onOpenChange, sessionToLoad }: CopilotBubb
               <div ref={messagesContainerRef} className="flex-1 overflow-y-auto px-3 py-3 space-y-3">
                 {isLoadingSession && (
                   <div className="flex flex-col items-center justify-center h-full">
-                    <SpinnerGap size={18} className="animate-spin text-violet-400 mb-2" />
-                    <span className="text-xs text-neutral-400">Loading...</span>
+                    <SpinnerGap size={18} className="animate-spin text-[var(--mentora-accent-strong)] mb-2" />
+                    <span className="text-xs text-neutral-400">{t('copilot.loading')}</span>
                   </div>
                 )}
 
                 {messages.length === 0 && !isLoadingSession && (
                   <div className="flex flex-col items-center justify-center h-full text-center gap-3 pb-4">
-                    <div className="flex items-center justify-center p-2 rounded-xl border border-violet-200 dark:border-violet-500/30">
+                    <div className="flex items-center justify-center p-2 rounded-xl border border-[var(--mentora-accent)] dark:border-violet-500/30">
                       <svg width="28" height="16" viewBox="0 37 304 152" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                           <linearGradient id="bubble-lrn-grad" x1="152" y1="30" x2="152" y2="200" gradientUnits="userSpaceOnUse">
@@ -395,9 +397,9 @@ function BubbleInner({ orgslug, open, onOpenChange, sessionToLoad }: CopilotBubb
                       </svg>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">Course Copilot</p>
+                      <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">{t('copilot.title')}</p>
                       <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1 leading-relaxed max-w-[230px]">
-                        Ask questions about your courses.
+                        {t('copilot.description_short')}
                       </p>
                     </div>
                   </div>
@@ -407,7 +409,7 @@ function BubbleInner({ orgslug, open, onOpenChange, sessionToLoad }: CopilotBubb
                   if (msg.role === 'user') {
                     return (
                       <div key={i} className="flex justify-end">
-                        <div className="max-w-[85%] rounded-2xl rounded-se-sm px-3 py-2 bg-violet-600 text-white">
+                        <div className="max-w-[85%] rounded-2xl rounded-se-sm px-3 py-2 bg-[var(--mentora-ink)] text-white">
                           <p className="text-xs leading-relaxed whitespace-pre-wrap">{msg.content}</p>
                         </div>
                       </div>
@@ -432,9 +434,9 @@ function BubbleInner({ orgslug, open, onOpenChange, sessionToLoad }: CopilotBubb
                       <button
                         key={i}
                         onClick={() => sendMessage(s)}
-                        className="group flex items-center gap-1.5 w-fit max-w-full text-start px-2.5 py-1.5 text-[11px] rounded-xl text-neutral-600 dark:text-neutral-300 bg-neutral-50 dark:bg-neutral-800/50 hover:bg-violet-50 dark:hover:bg-violet-500/10 hover:text-violet-700 transition-all"
+                        className="group flex items-center gap-1.5 w-fit max-w-full text-start px-2.5 py-1.5 text-[11px] rounded-xl text-neutral-600 dark:text-neutral-300 bg-neutral-50 dark:bg-neutral-800/50 hover:bg-[var(--mentora-accent-soft)] dark:hover:bg-violet-500/10 hover:text-[var(--mentora-accent-strong)] transition-all"
                       >
-                        <ArrowRight size={10} weight="bold" className="flex-shrink-0 text-neutral-400 group-hover:text-violet-500" data-dir-flip />
+                        <ArrowRight size={10} weight="bold" className="flex-shrink-0 text-neutral-400 group-hover:text-[var(--mentora-accent-strong)]" data-dir-flip />
                         <span className="truncate">{s}</span>
                       </button>
                     ))}
@@ -451,14 +453,14 @@ function BubbleInner({ orgslug, open, onOpenChange, sessionToLoad }: CopilotBubb
               {/* Input bar */}
               <div className="flex items-center gap-1 px-2.5 py-2 border-t border-neutral-100 dark:border-neutral-800/60 flex-shrink-0">
                 <button
-                  aria-label="Select chat mode"
+                  aria-label={t('copilot.select_mode')}
                   onClick={() => setChatMode(chatMode === 'course_only' ? 'general' : 'course_only')}
                   className={`flex items-center gap-1 px-1.5 py-1.5 text-xs rounded-lg transition-all flex-shrink-0 ${
                     chatMode === 'general'
-                      ? 'bg-violet-50 dark:bg-violet-500/10 text-violet-600'
+                      ? 'bg-[var(--mentora-accent-soft)] dark:bg-violet-500/10 text-[var(--mentora-accent-strong)]'
                       : 'text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800'
                   }`}
-                  title={chatMode === 'general' ? 'General mode' : 'Course only'}
+                  title={chatMode === 'general' ? t('copilot.mode_general_title') : t('copilot.mode_course_title')}
                 >
                   {chatMode === 'general' ? <GlobeSimple size={13} weight="duotone" /> : <BookOpen size={13} weight="duotone" />}
                 </button>
@@ -466,11 +468,11 @@ function BubbleInner({ orgslug, open, onOpenChange, sessionToLoad }: CopilotBubb
                 {messages.length > 0 && (
                   <div className="relative flex-shrink-0" ref={dropdownRef}>
                     <button
-                      aria-label="Select course"
+                      aria-label={t('copilot.select_course')}
                       onClick={() => setCourseDropdownOpen(!courseDropdownOpen)}
                       className="flex items-center gap-0.5 px-1.5 py-1.5 text-xs rounded-lg text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-all"
                     >
-                      {selectedCourse ? <Books size={13} weight="duotone" className="text-violet-500" /> : <Sparkle size={13} weight="duotone" className="text-violet-500" />}
+                      {selectedCourse ? <Books size={13} weight="duotone" className="text-[var(--mentora-accent-strong)]" /> : <Sparkle size={13} weight="duotone" className="text-[var(--mentora-accent-strong)]" />}
                       <CaretDown aria-hidden="true" size={8} className={`text-neutral-400 transition-transform ${courseDropdownOpen ? 'rotate-180' : ''}`} />
                     </button>
                     {courseDropdownOpen && (
@@ -491,16 +493,16 @@ function BubbleInner({ orgslug, open, onOpenChange, sessionToLoad }: CopilotBubb
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(input) }
                   }}
-                  aria-label="Ask about your courses"
-                  placeholder={isLoadingSession ? 'Loading...' : isWaiting ? 'Thinking...' : 'Ask about your courses...'}
+                  aria-label={t('copilot.ask_courses')}
+                  placeholder={isLoadingSession ? t('copilot.loading') : isWaiting ? t('copilot.thinking') : t('copilot.ask_courses_placeholder')}
                   disabled={isInputDisabled}
                   className="flex-1 min-w-0 bg-transparent outline-none text-xs text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 disabled:opacity-40"
                 />
                 <button
-                  aria-label="Send message"
+                  aria-label={t('copilot.send')}
                   onClick={() => sendMessage(input)}
                   disabled={isInputDisabled || !input.trim()}
-                  className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-lg bg-violet-600 hover:bg-violet-700 disabled:bg-neutral-200 dark:disabled:bg-neutral-700 disabled:cursor-not-allowed text-white transition-colors"
+                  className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-lg bg-[var(--mentora-ink)] hover:bg-[#2a2a2a] disabled:bg-neutral-200 dark:disabled:bg-neutral-700 disabled:cursor-not-allowed text-white transition-colors"
                 >
                   <PaperPlaneRight size={12} weight="fill" />
                 </button>
@@ -516,9 +518,9 @@ function BubbleInner({ orgslug, open, onOpenChange, sessionToLoad }: CopilotBubb
           if (!open) track(AnalyticsEvent.CopilotBubbleOpened, { current_path: pathname })
           onOpenChange(!open)
         }}
-        className="fixed bottom-4 end-4 z-[9999] flex items-center justify-center rounded-full bg-violet-600 hover:bg-violet-700 text-white transition-all duration-200 hover:scale-105 active:scale-95 nice-shadow"
+        className="fixed bottom-4 end-4 z-[9999] flex items-center justify-center rounded-full bg-[var(--mentora-ink)] hover:bg-[#2a2a2a] text-white transition-all duration-200 hover:scale-105 active:scale-95 nice-shadow"
         style={{ width: 44, height: 44 }}
-        aria-label="Open Copilot"
+        aria-label={t('copilot.open')}
       >
         {open ? <X size={18} weight="bold" /> : <ChatCircle size={20} weight="fill" />}
       </button>

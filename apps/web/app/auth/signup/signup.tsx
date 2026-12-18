@@ -186,7 +186,7 @@ const LoggedInJoinScreen = ({ inviteCode, org }: JoinScreenProps) => {
       <div className="flex-1 flex items-center justify-center px-6 md:px-12 lg:px-20">
         <div className="w-full max-w-[420px] py-10">
           {/* Header */}
-          <h1 className="text-[28px] md:text-[32px] font-black text-black tracking-tight leading-tight">{t('auth.join_organization')}</h1>
+          <h1 className="mentora-display text-[28px] md:text-[32px] text-black">{t('auth.join_organization')}</h1>
           <p className="mt-2 text-black/45 text-[15px] font-medium">{t('auth.join_organization_desc')}</p>
 
           {/* Join Card */}
@@ -319,7 +319,7 @@ const NoTokenScreen = ({ org }: NoTokenScreenProps) => {
       <div className="flex-1 flex items-center justify-center px-6 md:px-12 lg:px-20">
         <div className="w-full max-w-[420px] py-10">
           {/* Header */}
-          <h1 className="text-[28px] md:text-[32px] font-black text-black tracking-tight leading-tight">{t('auth.invite_required')}</h1>
+          <h1 className="mentora-display text-[28px] md:text-[32px] text-black">{t('auth.invite_required')}</h1>
           <p className="mt-2 text-black/45 text-[15px] font-medium">{t('auth.invite_required_desc', { org: activeOrg?.name })}</p>
 
           {/* Invite Code Form */}

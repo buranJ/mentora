@@ -10,6 +10,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getCourseThumbnailMediaDirectory } from '@services/media/media'
 import { getOrgCourses } from '@services/courses/courses'
 import { SafeImage } from '@components/Objects/SafeImage'
+import GeneratedCourseCover from '@components/Objects/Thumbnails/GeneratedCourseCover'
 import { BookOpen, PlusCircle, Clock } from '@phosphor-icons/react'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { canManageCourse } from '@services/courses/courseCapabilities'
@@ -136,11 +137,7 @@ export default function RecentCourses() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <BookOpen
-                      size={16}
-                      weight="duotone"
-                      className="text-gray-300"
-                    />
+                    <GeneratedCourseCover seed={course.course_uuid} title={course.name} size="mini" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">

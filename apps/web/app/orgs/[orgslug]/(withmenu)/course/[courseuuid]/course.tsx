@@ -1,4 +1,5 @@
 'use client'
+import GeneratedCourseCover from '@components/Objects/Thumbnails/GeneratedCourseCover'
 import Link from 'next/link'
 import React, { useEffect, useState, Suspense } from 'react'
 import { getUriWithOrg } from '@services/config/config'
@@ -42,7 +43,7 @@ const CourseClient = (props: any) => {
   const serverError = props.serverError
   const org = useOrg() as any
   const _router = useRouter()
-  const isMobile = useMediaQuery('(max-width: 768px)')
+  const isMobile = useMediaQuery('(max-width: 1023px)')
   const session = useLHSession() as any;
   const access_token = session?.data?.tokens?.access_token;
   const queryClient = useQueryClient()
@@ -102,15 +103,15 @@ const CourseClient = (props: any) => {
           </div>
 
           {/* Course title + share row */}
-          <div className="pb-2 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div className="pb-2 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
             <div className="h-9 bg-gray-200 rounded w-2/3" />
             <div className="h-8 bg-gray-200 rounded-lg w-24" />
           </div>
 
           {/* Main content: left 3/4 + right 1/4 sidebar */}
-          <div className="flex flex-col md:flex-row gap-8 pt-2">
+          <div className="flex flex-col lg:flex-row gap-8 pt-2">
             {/* Left column */}
-            <div className="w-full md:w-3/4 space-y-4">
+            <div className="w-full lg:w-2/3 xl:w-3/4 space-y-4">
               {/* Thumbnail */}
               <div className="bg-gray-200 rounded-lg w-full h-[200px] md:h-[400px]" />
               {/* About text block */}
@@ -124,7 +125,7 @@ const CourseClient = (props: any) => {
             </div>
 
             {/* Right sidebar */}
-            <div className="w-full md:w-1/4 space-y-4">
+            <div className="w-full lg:w-1/3 xl:w-1/4 space-y-4">
               {/* Actions box */}
               <div className="bg-gray-200 rounded-lg h-40" />
               {/* Authors box */}
@@ -349,7 +350,7 @@ const CourseClient = (props: any) => {
                 { label: course.name }
               ]} />
             </div>
-            <div className="pb-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+            <div className="pb-5 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
               <h1 className="mentora-title" dir="auto">{course.name}</h1>
               <CourseShare
                 courseName={course.name}
@@ -357,8 +358,8 @@ const CourseClient = (props: any) => {
               />
             </div>
 
-            <div className="flex flex-col md:flex-row gap-8 pt-2">
-              <div className="w-full md:w-3/4 space-y-4">
+            <div className="flex flex-col lg:flex-row gap-8 pt-2">
+              <div className="w-full lg:w-2/3 xl:w-3/4 space-y-4">
                 {(() => {
                   const showVideo = course.thumbnail_type === 'video' || (course.thumbnail_type === 'both' && activeThumbnailType === 'video');
                   const showImage = course.thumbnail_type === 'image' || (course.thumbnail_type === 'both' && activeThumbnailType === 'image') || !course.thumbnail_type;
@@ -463,13 +464,9 @@ const CourseClient = (props: any) => {
                     );
                   } else {
                     return (
-                      <div
-                        className="inset-0 ring-1 ring-inset ring-black/10 rounded-2xl relative w-full h-[220px] md:h-[360px] bg-cover bg-center"
-                        style={{
-                          backgroundImage: `url('/empty_thumbnail.png')`,
-                          backgroundSize: 'auto',
-                        }}
-                      ></div>
+                      <div className="relative w-full h-[220px] md:h-[360px] overflow-hidden rounded-[var(--mentora-radius-lg)]">
+                        <GeneratedCourseCover seed={course.course_uuid} title={course.name} size="hero" />
+                      </div>
                     );
                   }
                 })()}
@@ -492,6 +489,14 @@ const CourseClient = (props: any) => {
                   />
                 )}
 
+                {/* On phones the start/continue actions sit right under the cover,
+                    not after the whole sidebar. */}
+                {isMobile && (
+                  <div className="-mx-2">
+                    <CourseActionsMobile courseuuid={courseuuid} orgslug={orgslug} course={course} trailData={trailData} />
+                  </div>
+                )}
+
                 <div className="course_metadata_left space-y-2">
                   <div className="">
                     <p className="py-5 whitespace-pre-line break-words w-full leading-relaxed tracking-normal text-pretty hyphens-auto">{course.about}</p>
@@ -499,9 +504,11 @@ const CourseClient = (props: any) => {
                 </div>
               </div>
 
-              <div className='course_metadata_right w-full md:w-1/4 space-y-4'>
+              <div className='course_metadata_right w-full lg:w-1/3 xl:w-1/4 space-y-4'>
                 {/* Actions Box */}
-                <CoursesActions courseuuid={courseuuid} orgslug={orgslug} course={course} trailData={trailData} />
+                {!isMobile && (
+                  <CoursesActions courseuuid={courseuuid} orgslug={orgslug} course={course} trailData={trailData} />
+                )}
                 <LiveSessionsPanel courseUuid={course.course_uuid} courseName={course.name} orgslug={orgslug} />
                 
                 {/* Authors & Updates Box */}
@@ -521,8 +528,8 @@ const CourseClient = (props: any) => {
               if (displayLearnings.length === 0) return null
               return (
                 <div className="w-full">
-                  <h2 className="py-5 text-xl md:text-2xl font-bold">{t('courses.what_you_will_learn')}</h2>
-                  <div className="mentora-surface overflow-hidden px-5 py-5 space-y-2">
+                  <h2 className="mentora-display py-6 text-2xl md:text-3xl text-[var(--mentora-ink)]">{t('courses.what_you_will_learn')}</h2>
+                  <div className="mentora-surface grid gap-x-6 gap-y-3 overflow-hidden p-5 sm:grid-cols-2 sm:p-6">
                     {displayLearnings.map((learning: any) => {
                       const learningText = typeof learning === 'string' ? learning : learning.text
                       const learningEmoji = typeof learning === 'string' ? null : learning.emoji
@@ -530,16 +537,16 @@ const CourseClient = (props: any) => {
                       return (
                         <div
                           key={learningId}
-                          className="flex space-x-2 items-center font-semibold text-gray-500"
+                          className="flex gap-3 items-start text-[var(--mentora-ink)]"
                         >
-                          <div className="px-2 py-2 rounded-full">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--mentora-accent-soft)] text-[var(--mentora-accent-strong)]">
                             {learningEmoji ? (
                               <span>{learningEmoji}</span>
                             ) : (
-                              <Check className="text-gray-400" size={15} />
+                              <Check size={16} strokeWidth={2.5} />
                             )}
                           </div>
-                          <p>{learningText}</p>
+                          <p className="pt-1 font-medium leading-snug" dir="auto">{learningText}</p>
                           {learning.link && (
                             <a
                               href={learning.link}
@@ -560,7 +567,7 @@ const CourseClient = (props: any) => {
             })()}
 
             <div className="w-full my-5 mb-10">
-              <h2 className="py-5 text-xl md:text-2xl font-bold">{t('courses.course_lessons')}</h2>
+              <h2 className="mentora-display py-6 text-2xl md:text-3xl text-[var(--mentora-ink)]">{t('courses.course_lessons')}</h2>
               <div className="mentora-surface overflow-hidden">
                 {(course.chapters ?? []).map((chapter: any, idx: number) => {
                   const isExpanded = expandedChapters[chapter.chapter_uuid] ?? (idx === 0); // Default to expanded for first chapter
@@ -571,7 +578,7 @@ const CourseClient = (props: any) => {
                         type="button"
                         aria-expanded={isExpanded}
                         aria-controls={chapterContentId}
-                        className="flex w-full items-start py-4 px-4 border-b border-neutral-200/40 text-start font-bold bg-neutral-50 text-neutral-600 cursor-pointer hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--mentora-brand)] transition-colors"
+                        className="flex w-full items-start py-5 px-5 border-b border-[var(--mentora-line)] text-start font-bold bg-[var(--mentora-surface)] text-[var(--mentora-ink)] cursor-pointer hover:bg-[var(--mentora-canvas)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--mentora-brand)] transition-colors"
                         onClick={() => setExpandedChapters(prev => ({
                           ...prev,
                           [chapter.chapter_uuid]: !isExpanded
@@ -592,10 +599,10 @@ const CourseClient = (props: any) => {
                         <span className="flex flex-col items-start w-full min-w-0">
                           <span className="flex items-center flex-wrap mb-1 w-full min-w-0">
                             {/* Numbered badge */}
-                            <span className="flex items-center justify-center w-5 h-5 rounded-full bg-neutral-200 text-neutral-600 text-xs font-semibold me-2 border border-neutral-300 flex-shrink-0">
+                            <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[var(--mentora-ink)] text-white text-xs font-semibold me-3 flex-shrink-0">
                               {idx + 1}
                             </span>
-                            <span className="text-base md:text-lg font-bold leading-tight min-w-0 break-words" dir="auto">{chapter.name}</span>
+                            <span className="mentora-display text-base md:text-lg leading-tight min-w-0 break-words" dir="auto">{chapter.name}</span>
                             {chapter.is_locked && (
                               <span className="ms-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-[10px] font-semibold">
                                 <Lock size={10} />
@@ -603,7 +610,7 @@ const CourseClient = (props: any) => {
                               </span>
                             )}
                           </span>
-                          <span className="flex items-center space-x-1 text-sm text-neutral-400 font-normal">
+                          <span className="flex items-center space-x-1 ps-10 text-sm text-[var(--mentora-ink-soft)] font-normal">
                             <Layers size={16} className="me-1" />
                             <span>{chapter.activities.length} {t('activities.activities')}</span>
                           </span>
@@ -700,10 +707,6 @@ const CourseClient = (props: any) => {
             </div>
           </GeneralWrapperStyled>
 
-          {/* Mobile Actions Box */}
-          {isMobile && (
-            <CourseActionsMobile courseuuid={courseuuid} orgslug={orgslug} course={course} trailData={trailData} />
-          )}
         </>
       )}
     </>

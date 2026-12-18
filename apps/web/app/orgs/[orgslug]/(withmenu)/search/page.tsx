@@ -30,6 +30,7 @@ import {
 import { getUriWithOrg } from '@services/config/config'
 import { removeCoursePrefix } from '@components/Objects/Thumbnails/CourseThumbnail'
 import UserAvatar from '@components/Objects/UserAvatar'
+import GeneratedCourseCover from '@components/Objects/Thumbnails/GeneratedCourseCover'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 
 /**
@@ -208,6 +209,7 @@ const sections: SectionDescriptor<any>[] = [
           ? getCourseThumbnailMediaDirectory(ctx.orgUuid, course.course_uuid, course.thumbnail_image)
           : undefined}
         fallbackIcon={BookCopy}
+        coverSeed={course.course_uuid}
         title={course.name}
         subtitle={course.description}
         footer={
@@ -477,7 +479,7 @@ function SearchPage() {
   return (
     <div className="min-h-screen">
       <div className="container mx-auto px-4 pt-10 pb-4 max-w-5xl">
-        <h1 className="text-2xl font-semibold text-black/80 mb-1">
+        <h1 className="mentora-display text-3xl text-[var(--mentora-ink)] mb-2">
           {t('common.search')}
         </h1>
         <p className="text-sm text-black/50 mb-6">{t('search.start_subtitle')}</p>
@@ -630,6 +632,7 @@ function ResourceCard({
   href,
   imageUrl,
   fallbackIcon: FallbackIcon,
+  coverSeed,
   title,
   subtitle,
   footer,
@@ -637,6 +640,8 @@ function ResourceCard({
   href: string
   imageUrl?: string
   fallbackIcon: React.ComponentType<any>
+  /** When set and there is no image, draw a generated course cover. */
+  coverSeed?: string
   title: string
   subtitle?: string
   footer?: React.ReactNode
@@ -644,21 +649,23 @@ function ResourceCard({
   return (
     <Link
       href={href}
-      className="bg-white rounded-lg border border-black/5 hover:border-black/15 transition-colors overflow-hidden group flex flex-col"
+      className="bg-white rounded-[var(--mentora-radius-lg)] border border-[var(--mentora-line)] hover:shadow-[var(--mentora-shadow-md)] transition-shadow overflow-hidden group flex flex-col"
     >
-      <div className="relative aspect-video bg-black/5 flex items-center justify-center">
+      <div className="relative m-2 mb-0 aspect-[16/10] overflow-hidden rounded-[calc(var(--mentora-radius-lg)-.5rem)] bg-[var(--mentora-surface-muted)] flex items-center justify-center">
         {imageUrl ? (
           <img
             src={imageUrl}
             alt={title}
             className="w-full h-full object-cover"
           />
+        ) : coverSeed ? (
+          <GeneratedCourseCover seed={coverSeed} title={title} />
         ) : (
           <FallbackIcon size={28} className="text-black/30" />
         )}
       </div>
-      <div className="p-3 flex-1 flex flex-col">
-        <h3 className="text-sm font-medium text-black/80 line-clamp-1">{title}</h3>
+      <div className="p-4 flex-1 flex flex-col">
+        <h3 className="text-[0.95rem] font-semibold text-[var(--mentora-ink)] line-clamp-2">{title}</h3>
         {subtitle && (
           <p className="text-xs text-black/50 line-clamp-2 mt-1">{subtitle}</p>
         )}
@@ -690,7 +697,7 @@ function InlineCard({
         {emoji ? <span>{emoji}</span> : <Icon size={18} className="text-black/50" />}
       </div>
       <div className="min-w-0 flex-1">
-        <h3 className="text-sm font-medium text-black/80 line-clamp-1">{title}</h3>
+        <h3 className="text-[0.95rem] font-semibold text-[var(--mentora-ink)] line-clamp-2">{title}</h3>
         {subtitle && (
           <p className="text-xs text-black/50 line-clamp-2 mt-0.5">{subtitle}</p>
         )}
