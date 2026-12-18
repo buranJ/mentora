@@ -32,6 +32,8 @@ LTI, MCP, SSO links, linkify) do not apply.
 | Account takeover | Self-hosted email signups stay unproven until the inbox is proven; a Google/magic-link proof drops an untrusted password and revokes older sessions | 839f3b45d, e2b24854e |
 | Privilege escalation | Admin API checks the token's own rights per bucket/action (`users`, `roles` buckets grantable in the UI); token-only buckets capped by the creator's role | 3482e9f56 |
 | Privilege escalation | Placeholder creates (`course_x`, …) are scoped to the target org passed by every call site, else no role applies; admin fallback uses `is_org_admin` | a6590c7cf |
+| Account takeover | Admin API: `provision_user` answers 409 for existing emails; tokens cannot edit, erase or impersonate shared or privileged accounts, nor change Admin/Maintainer memberships; email change resets verification | a6590c7cf |
+| Account takeover | Custom domains must still point at the platform (live DNS, fails closed) before OAuth codes or emailed reset/magic links go to them | a2558c55e |
 | Account takeover | Google OAuth `state` is HMAC-signed and verified server-side; the code is bounced only to an org site; token route needs a valid state, checks Origin, returns only the access token | a2558c55e, 447c74dbd |
 
 ## Remaining, by severity
@@ -39,14 +41,8 @@ LTI, MCP, SSO links, linkify) do not apply.
 Each item names our file(s); the upstream diff is the reference.
 
 ### High
-None open. Follow-ups noticed while porting:
-- `provision_user` still attaches an existing global account, and the
-  `_check_token_can_*` membership guards from 3482e9f56 are not ported.
-- The OAuth bounce asks `orgs/resolve/domain/...?for_auth=1`, but our API
-  ignores `for_auth` (no live-DNS recheck of custom domains, a2558c55e
-  `custom_domains.py`).
-- Existing API tokens lack `users`/`roles` buckets, so they lose the user and
-  role Admin API endpoints until an admin grants those rights.
+None open. Existing API tokens lack the `users`/`roles` buckets, so they lose
+the user and role Admin API endpoints until an admin grants those rights.
 
 ### Medium
 - CSRF middleware not mounted (`app.py`, `security/csrf.py`); constant-time internal-key compare; cookie-only rule. (3482e9f56)
