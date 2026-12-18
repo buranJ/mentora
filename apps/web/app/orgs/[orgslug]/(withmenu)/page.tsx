@@ -22,7 +22,10 @@ export async function generateMetadata(props: MetadataProps): Promise<Metadata> 
   const ogImageUrl = seoConfig.default_og_image
     ? getOrgOgImageMediaDirectory(org?.org_uuid, seoConfig.default_og_image)
     : null
-  const imageUrl = ogImageUrl || getOrgThumbnailMediaDirectory(org?.org_uuid, org?.thumbnail_image)
+  // Without an OG image or org thumbnail the link preview used a broken
+  // .../thumbnails/undefined URL; fall back to the Mentora card.
+  const imageUrl = ogImageUrl
+    || (org?.thumbnail_image ? getOrgThumbnailMediaDirectory(org?.org_uuid, org?.thumbnail_image) : '/mentora-og.png')
   const canonical = await getServerCanonicalUrl(params.orgslug, '/')
   const title = buildPageTitle('Home', org.name, seoConfig)
   const description = org.description || seoConfig.default_meta_description || ''
@@ -58,8 +61,8 @@ export async function generateMetadata(props: MetadataProps): Promise<Metadata> 
       images: [
         {
           url: imageUrl,
-          width: 800,
-          height: 600,
+          width: 1200,
+          height: 630,
           alt: org.name,
         },
       ],

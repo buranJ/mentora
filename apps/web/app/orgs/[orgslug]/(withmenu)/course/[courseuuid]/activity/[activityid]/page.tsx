@@ -46,7 +46,7 @@ export async function generateMetadata(props: MetadataProps): Promise<Metadata> 
         course_meta?.course_uuid,
         course_meta?.thumbnail_image
       )
-    : orgOgImageUrl || '/empty_thumbnail.png'
+    : orgOgImageUrl || '/mentora-og.png'
   const canonical = await getServerCanonicalUrl(params.orgslug, `/course/${params.courseuuid}/activity/${params.activityid}`)
 
   // SEO

@@ -513,7 +513,7 @@ function OrgUsers() {
                     <LearnHouseSpinner size={28} />
                   </div>
                 )}
-                <table className="w-full">
+                <table className="w-full mentora-stack-table">
                   <thead>
                     <tr className="border-b border-gray-100">
                       <th className="text-start px-6 py-3 w-10">
@@ -611,7 +611,7 @@ function OrgUsers() {
                         </td>
 
                         {/* User Groups */}
-                        <td className="px-6 py-4">
+                        <td className="px-6 py-4" data-label={t('dashboard.users.active_users.table.groups')}>
                           {user.usergroups && user.usergroups.length > 0 ? (
                             <div className="flex items-center gap-1.5 flex-wrap">
                               {user.usergroups.map((group: any) => (
@@ -631,14 +631,14 @@ function OrgUsers() {
                         </td>
 
                         {/* Joined */}
-                        <td className="px-6 py-4">
+                        <td className="px-6 py-4" data-label={t('dashboard.users.active_users.management.joined')}>
                           <span className="text-xs text-gray-500">
                             {formatShortDate(user.joined_at, i18n.language)}
                           </span>
                         </td>
 
                         {/* Status (Verified + Sign-up method + Last login) */}
-                        <td className="px-6 py-4">
+                        <td className="px-6 py-4" data-label={t('dashboard.users.active_users.management.status')}>
                           <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-2">
                               {user.user.email_verified ? (
@@ -688,7 +688,7 @@ function OrgUsers() {
                         </td>
 
                         {/* Role */}
-                        <td className="px-6 py-4">
+                        <td className="px-6 py-4" data-label={t('dashboard.users.active_users.table.role')}>
                           <Select
                             value={user.role.role_uuid}
                             onValueChange={(newRoleUuid) => handleRoleChange(user.user.id, newRoleUuid)}

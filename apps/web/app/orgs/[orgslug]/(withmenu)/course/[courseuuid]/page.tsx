@@ -56,7 +56,7 @@ export async function generateMetadata(props: MetadataProps): Promise<Metadata> 
         course_meta?.course_uuid,
         course_meta?.thumbnail_image
       )
-    : orgOgImageUrl || '/empty_thumbnail.png'
+    : orgOgImageUrl || '/mentora-og.png'
 
   // Determine robots settings
   const shouldIndex = !seo.robots_noindex

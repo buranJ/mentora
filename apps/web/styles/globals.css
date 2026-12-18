@@ -2918,6 +2918,56 @@
   letter-spacing: 0;
 }
 
+/* Loading skeletons. Upstream draws them with cool gray-50/100/200 blocks;
+   on the warm canvas they read as blue-grey. Tint them to the palette. */
+.animate-pulse:is(.bg-gray-50, .bg-gray-100, .bg-gray-200),
+.animate-pulse :is(.bg-gray-50, .bg-gray-100, .bg-gray-200) {
+  background-color: var(--mentora-surface-muted);
+}
+
+.animate-pulse :is(.bg-gray-50) {
+  background-color: color-mix(in srgb, var(--mentora-surface-muted) 55%, white);
+}
+
+/* Data tables that opt in with .mentora-stack-table become one card per row
+   on phones: the header row is hidden and each cell shows its column name
+   from data-label. Checkbox (first) and actions (last) cells stay compact. */
+@media (max-width: 767px) {
+  .mentora-stack-table,
+  .mentora-stack-table tbody { display: block; width: 100%; }
+  .mentora-stack-table thead { display: none; }
+  .mentora-stack-table tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: .25rem .75rem;
+    padding: 1rem;
+    border-bottom: 1px solid var(--mentora-line);
+  }
+  .mentora-stack-table td { display: block; padding: 0 !important; min-width: 0 !important; }
+  .mentora-stack-table td:first-child { grid-row: 1; grid-column: 1; }
+  .mentora-stack-table td:nth-child(2) { grid-row: 1; grid-column: 2 / -1; }
+  .mentora-stack-table td:last-child:not([data-label]) {
+    grid-column: 1 / -1;
+    padding-top: .625rem !important;
+  }
+  .mentora-stack-table td:last-child:not([data-label]) > * { justify-content: flex-start; flex-wrap: wrap; }
+  .mentora-stack-table td[data-label] {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: .375rem !important;
+  }
+  .mentora-stack-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--mentora-ink-soft);
+    font-size: .75rem;
+    font-weight: 600;
+  }
+}
+
 /* Dark editorial band: hero and feature sections. */
 .mentora-night {
   background: var(--mentora-night);
