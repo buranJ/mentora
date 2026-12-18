@@ -172,26 +172,39 @@ class TestCheckContentAccess:
 
     @pytest.mark.asyncio
     async def test_public_podcast_episode_anonymous(self):
-        """Anonymous users can access episode content of public podcasts."""
+        """Episode files are delegated to the podcast gate with the ids from
+        the path (semantics are covered against a real DB in
+        tests/routers/test_content_files_router.py)."""
+        from unittest.mock import AsyncMock, patch
         from src.routers.local_content import _check_content_access
-        podcast = self._make_podcast(public=True)
-        db = self._make_db_session(podcast=podcast)
-        await _check_content_access(
-            "orgs/org1/podcasts/podcast_abc/episodes/ep1/audio.mp3",
-            self._make_anon_user(), db
-        )
-
-    @pytest.mark.asyncio
-    async def test_private_podcast_episode_anonymous_rejected(self):
-        """Anonymous users cannot access episode content of private podcasts."""
-        from src.routers.local_content import _check_content_access
-        podcast = self._make_podcast(public=False)
-        db = self._make_db_session(podcast=podcast)
-        with pytest.raises(HTTPException) as exc_info:
+        db = self._make_db_session()
+        with patch(
+            "src.security.podcast_file_access.verify_episode_file_access",
+            new_callable=AsyncMock,
+        ) as gate:
             await _check_content_access(
                 "orgs/org1/podcasts/podcast_abc/episodes/ep1/audio.mp3",
                 self._make_anon_user(), db
             )
+        args = gate.await_args.args
+        assert args[:3] == ("org1", "podcast_abc", "ep1")
+
+    @pytest.mark.asyncio
+    async def test_private_podcast_episode_anonymous_rejected(self):
+        """A denial from the podcast gate propagates unchanged."""
+        from unittest.mock import AsyncMock, patch
+        from src.routers.local_content import _check_content_access
+        db = self._make_db_session()
+        with patch(
+            "src.security.podcast_file_access.verify_episode_file_access",
+            new_callable=AsyncMock,
+            side_effect=HTTPException(status_code=401, detail="Authentication required"),
+        ):
+            with pytest.raises(HTTPException) as exc_info:
+                await _check_content_access(
+                    "orgs/org1/podcasts/podcast_abc/episodes/ep1/audio.mp3",
+                    self._make_anon_user(), db
+                )
         assert exc_info.value.status_code == 401
 
     @pytest.mark.asyncio

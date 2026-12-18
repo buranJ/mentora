@@ -268,10 +268,15 @@ async def _load_applicable_roles(
         # Non-member: never grant role-based access to this org's resources.
         return []
 
+    # SECURITY (ported from upstream a6590c7cf): only the role the user holds
+    # *in the target org* applies. Seeded roles are global (org_id NULL), so
+    # without pinning the membership row an Admin of org A who is a learner in
+    # org B got Admin rights on org B's resources.
     statement = (
         select(Role)
         .join(UserOrganization)
         .where(UserOrganization.user_id == user_id)
+        .where(UserOrganization.org_id == target_org_id)
         .where((Role.org_id == target_org_id) | (Role.org_id == null()))
     )
     return (await db_session.execute(statement)).scalars().all()
@@ -326,11 +331,15 @@ async def _load_roles_for_user_target(
     for it. Loading *every* role the caller holds there would let an admin of one
     organization update or delete an account that only belongs to another.
     """
+    # Same pinning as _load_applicable_roles: a role counts only through a
+    # membership in one of the shared orgs, and an org-specific role only in
+    # its own org (upstream a6590c7cf).
     statement = (
         select(Role)
         .join(UserOrganization)
         .where(UserOrganization.user_id == user_id)
-        .where(Role.org_id.in_(shared_org_ids) | (Role.org_id == null()))  # type: ignore[union-attr]
+        .where(UserOrganization.org_id.in_(shared_org_ids))  # type: ignore[attr-defined]
+        .where((Role.org_id == UserOrganization.org_id) | (Role.org_id == null()))
     )
     return (await db_session.execute(statement)).scalars().all()
 
