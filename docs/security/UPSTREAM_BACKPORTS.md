@@ -12,7 +12,7 @@ plus the `[security]` dependency updates. Fixes whose code does not exist in
 our base (upstream AI asset fetch SSRF `593ce339e`, embed bridge `f8525152d`,
 LTI, MCP, SSO links, linkify) do not apply.
 
-## Done (branch `security/upstream-backports`)
+## Done (branches `security/upstream-backports`, `security/high-backports`)
 
 | Area | Fix | Upstream |
 | --- | --- | --- |
@@ -29,16 +29,24 @@ LTI, MCP, SSO links, linkify) do not apply.
 | Privilege escalation | Role changes, removing Admins/Maintainers, removing all members, deleting/wiping the org are Admin-only; no self role change | a6590c7cf |
 | Privilege escalation | RBAC roles apply only through the membership in the target org | a6590c7cf |
 | Cache abuse | `/api/revalidate` needs a valid session and an allowlisted tag; no wildcard CORS | 447c74dbd |
+| Account takeover | Self-hosted email signups stay unproven until the inbox is proven; a Google/magic-link proof drops an untrusted password and revokes older sessions | 839f3b45d, e2b24854e |
+| Privilege escalation | Admin API checks the token's own rights per bucket/action (`users`, `roles` buckets grantable in the UI); token-only buckets capped by the creator's role | 3482e9f56 |
+| Privilege escalation | Placeholder creates (`course_x`, …) are scoped to the target org passed by every call site, else no role applies; admin fallback uses `is_org_admin` | a6590c7cf |
+| Account takeover | Google OAuth `state` is HMAC-signed and verified server-side; the code is bounced only to an org site; token route needs a valid state, checks Origin, returns only the access token | a2558c55e, 447c74dbd |
 
 ## Remaining, by severity
 
 Each item names our file(s); the upstream diff is the reference.
 
 ### High
-- **Google OAuth flow** (`apps/web/app/api/auth/google/*`, `app/auth/callback/google/page.tsx`, `AuthContext.tsx`): unsigned `state`, code bounced to any `returnOrigin` subdomain or custom domain, refresh/ID tokens returned to JS. Port `lib/auth/oauth-state.ts` (HMAC), a same-origin-only bounce and server-side state verification; drop refresh/ID tokens from the token route. (a2558c55e, 447c74dbd)
-- **Self-hosted pre-hijack via Google sign-in** (`services/users/users.py` `create_user*`, `services/auth/utils.py` `signWithGoogle`, `routers/auth.py` magic link): OSS signups are marked verified without proving the inbox. Port `inbox_unproven` / `claim_account_on_inbox_proof`. (839f3b45d, e2b24854e)
-- **Admin API ignores token rights** (`services/admin/admin.py`): add `_require_token_right` per bucket and the membership/account guards; `provision_user` must not attach existing global accounts. Existing tokens without `users`/`roles` buckets lose access. (3482e9f56)
-- **RBAC placeholder create checks** (`security/rbac/resource_access.py`): `target_org_id=None` should return no roles; requires passing `org_id=` at every `*_x` CREATE call site — ship together. (a6590c7cf)
+None open. Follow-ups noticed while porting:
+- `provision_user` still attaches an existing global account, and the
+  `_check_token_can_*` membership guards from 3482e9f56 are not ported.
+- The OAuth bounce asks `orgs/resolve/domain/...?for_auth=1`, but our API
+  ignores `for_auth` (no live-DNS recheck of custom domains, a2558c55e
+  `custom_domains.py`).
+- Existing API tokens lack `users`/`roles` buckets, so they lose the user and
+  role Admin API endpoints until an admin grants those rights.
 
 ### Medium
 - CSRF middleware not mounted (`app.py`, `security/csrf.py`); constant-time internal-key compare; cookie-only rule. (3482e9f56)
