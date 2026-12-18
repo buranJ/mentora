@@ -749,6 +749,10 @@ async def delete_org(
 
     # RBAC check - verifies user is admin of THIS specific organization
     await rbac_check(request, org.org_uuid, current_user, "delete", db_session)
+    # SECURITY (upstream a6590c7cf): Maintainers pass rbac_check; deleting or
+    # wiping the organization is Admin-only.
+    from src.security.org_admin_gate import require_org_admin_role
+    await require_org_admin_role(current_user, org.id, db_session)
 
     # AUDIT LOG: Record the deletion for security audit trail
     user_id = current_user.id if hasattr(current_user, 'id') else 'unknown'
@@ -817,6 +821,10 @@ async def wipe_org_content(
 
     # RBAC check - verifies the caller is an admin of THIS organization
     await rbac_check(request, org.org_uuid, current_user, "delete", db_session)
+    # SECURITY (upstream a6590c7cf): Maintainers pass rbac_check; deleting or
+    # wiping the organization is Admin-only.
+    from src.security.org_admin_gate import require_org_admin_role
+    await require_org_admin_role(current_user, org.id, db_session)
 
     courses = (await db_session.execute(
         select(Course).where(Course.org_id == org_id)

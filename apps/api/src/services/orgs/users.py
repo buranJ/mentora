@@ -35,6 +35,7 @@ from src.services.security.rate_limiting import (
 )
 from src.security.org_auth import is_org_member, enforce_org_mfa
 from src.security.rbac.constants import ADMIN_ROLE_ID
+from src.security.org_admin_gate import require_admin_to_touch_staff, require_org_admin_role
 from src.services.orgs.invites import send_invite_email
 from src.services.demo.guards import hide_other_visitors
 from src.services.orgs.orgs import (
@@ -571,6 +572,9 @@ async def remove_user_from_org(
             detail="User not found",
         )
 
+    # Maintainers may remove ordinary members, not Admins or Maintainers.
+    await require_admin_to_touch_staff(current_user, org.id, [user_id], db_session)
+
     # Check if user is the last admin
     statement = select(UserOrganization).where(
         UserOrganization.org_id == org.id, UserOrganization.role_id == ADMIN_ROLE_ID
@@ -675,6 +679,9 @@ async def remove_batch_users_from_org(
 
     enforce_batch_size_limit(len(user_ids), "users")
 
+    # Maintainers may remove ordinary members, not Admins or Maintainers.
+    await require_admin_to_touch_staff(current_user, org.id, user_ids, db_session)
+
     # Get all admins for last-admin protection
     admin_statement = select(UserOrganization).where(
         UserOrganization.org_id == org.id, UserOrganization.role_id == ADMIN_ROLE_ID
@@ -739,6 +746,10 @@ async def remove_all_users_from_org(
 
     # RBAC check
     await rbac_check(request, org.org_uuid, current_user, "delete", db_session)
+    await require_org_admin_role(
+        current_user, org.id, db_session,
+        detail="Only organization administrators can remove all members",
+    )
 
     # Keep the caller so the org always retains at least one admin.
     keep_user_id = resolve_acting_user_id(current_user)
@@ -796,6 +807,21 @@ async def update_user_role(
 
     # RBAC check
     await rbac_check(request, org.org_uuid, current_user, "update", db_session)
+
+    # SECURITY (ported from upstream a6590c7cf): rbac_check also admits
+    # Maintainers, who could otherwise promote anyone (themselves included)
+    # to Admin. Changing roles is Admin-only, a role from another org is
+    # never assignable, and non-superadmins cannot change their own role.
+    await require_org_admin_role(
+        current_user, org.id, db_session,
+        detail="Only organization administrators can change member roles",
+    )
+    if role.org_id is not None and role.org_id != org.id:
+        raise HTTPException(status_code=404, detail="Role not found")
+    if not isinstance(current_user, APITokenUser) and resolve_acting_user_id(current_user) == user_id:
+        from src.security.superadmin import is_user_superadmin
+        if not await is_user_superadmin(user_id, db_session):
+            raise HTTPException(status_code=403, detail="You cannot change your own role")
 
     # Check if user is the last admin and if the new role is not admin
     statement = select(UserOrganization).where(

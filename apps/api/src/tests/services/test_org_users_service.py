@@ -456,13 +456,35 @@ class TestOrgUsersService:
                     db,
                     admin_user,
                 )
-        assert no_admin_exc.value.status_code == 400
+        # admin_user is not an Admin of other_org: role changes there are
+        # refused before anything else (upstream a6590c7cf).
+        assert no_admin_exc.value.status_code == 403
 
         role = await _make_role(db, org, id=11, name="Instructor", role_uuid="role_instructor")
 
         with patch(
             "src.services.orgs.users.rbac_check",
             new_callable=AsyncMock,
+        ):
+            with pytest.raises(Exception) as self_change_exc:
+                await update_user_role(
+                    mock_request, org.id, admin_user.id, role.role_uuid, db, admin_user
+                )
+        # Non-superadmins cannot change their own role.
+        assert self_change_exc.value.status_code == 403
+
+        # The last-admin guard still holds for a platform superadmin.
+        with patch(
+            "src.services.orgs.users.rbac_check",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.security.superadmin.is_user_superadmin",
+            new_callable=AsyncMock,
+            return_value=True,
+        ), patch(
+            "src.security.org_admin_gate.is_user_superadmin",
+            new_callable=AsyncMock,
+            return_value=True,
         ):
             with pytest.raises(Exception) as last_admin_exc:
                 await update_user_role(
@@ -1340,3 +1362,31 @@ def _skip_org_mfa_policy():
     """
     with patch("src.services.orgs.users.enforce_org_mfa", new=AsyncMock(return_value=None)):
         yield
+
+
+
+class TestMaintainerCannotEscalate:
+    """Ported from upstream a6590c7cf: Maintainers pass the org rbac_check,
+    but role changes, removing staff and deleting/wiping the org are Admin-only."""
+
+    @pytest.mark.asyncio
+    async def test_maintainer_cannot_change_roles(self, mock_request, db, org, admin_user, regular_user):
+        from src.db.user_organizations import UserOrganization
+        from src.security.rbac.constants import MAINTAINER_ROLE_ID
+
+        membership = (await db.execute(
+            select(UserOrganization).where(
+                UserOrganization.user_id == regular_user.id, UserOrganization.org_id == org.id,
+            )
+        )).scalars().first()
+        membership.role_id = MAINTAINER_ROLE_ID
+        db.add(membership)
+        await db.commit()
+
+        role = await _make_role(db, org, id=21, name="Promoted", role_uuid="role_promoted")
+        with patch("src.services.orgs.users.rbac_check", new_callable=AsyncMock):
+            with pytest.raises(Exception) as exc:
+                await update_user_role(
+                    mock_request, org.id, admin_user.id, role.role_uuid, db, regular_user,
+                )
+        assert exc.value.status_code == 403
