@@ -10,7 +10,8 @@
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",
     "install-browsers": "playwright install chromium",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:mentora": "playwright test -c playwright.mentora.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.1",
