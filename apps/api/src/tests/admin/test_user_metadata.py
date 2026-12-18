@@ -22,6 +22,20 @@ from src.db.users import APITokenUser, User, UserUpdate
 from src.services.admin.admin import provision_user
 from src.services.users.users import update_user
 
+# Admin API endpoints enforce the token's rights buckets (upstream 3482e9f56);
+# these fixtures exercise the endpoints' own logic, so the token holds every
+# bucket they check.
+FULL_ADMIN_API_RIGHTS = {
+    bucket: {
+        "action_create": True,
+        "action_read": True,
+        "action_update": True,
+        "action_delete": True,
+    }
+    for bucket in ("users", "roles", "courses", "certifications", "usergroups")
+}
+
+
 
 # Fixtures
 
@@ -30,6 +44,7 @@ from src.services.users.users import update_user
 def token_user(org, admin_user):
     """API token bound to the test org, created by admin_user."""
     return APITokenUser(
+        rights=FULL_ADMIN_API_RIGHTS,
         id=1,
         user_uuid="apitoken_test",
         username="api_token",

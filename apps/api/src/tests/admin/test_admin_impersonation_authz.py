@@ -41,7 +41,9 @@ def _permission(**overrides) -> dict:
     return perm
 
 
-USERS_READ_RIGHTS = {"users": _permission(action_read=True)}
+# Minting a session acts as the user: the token needs users.action_update
+# (upstream 3482e9f56). Kept under the old name for the fixtures below.
+USERS_READ_RIGHTS = {"users": _permission(action_read=True, action_update=True)}
 # The leaked-integration-token shape: read on content, nothing on people.
 COURSES_ONLY_RIGHTS = {
     "courses": _permission(action_read=True),
@@ -100,27 +102,31 @@ def reader_token(org):
     return _token(org.id, USERS_READ_RIGHTS)
 
 
-class TestIssueUserTokenIsNotRightsScoped:
-    async def test_a_content_scoped_token_can_still_mint_for_a_member(self, db, org):
-        """Tokens only ever carry content buckets, so impersonation is not
-        gated on a ``users`` right — it is gated on the target instead."""
+class TestIssueUserTokenIsRightsScoped:
+    """Upstream 3482e9f56 made ``users`` a grantable token bucket, so minting
+    a session now needs ``users.action_update`` in addition to the target
+    checks. A leaked content-only token can no longer act as members."""
+
+    async def test_a_content_scoped_token_cannot_mint_for_a_member(self, db, org):
         target = await _member(db, org.id, user_id=20, role_id=MEMBER_ROLE_ID)
         token = _token(org.id, COURSES_ONLY_RIGHTS)
 
-        result = await issue_user_token(token, target.id, db)
+        with pytest.raises(HTTPException) as exc:
+            await issue_user_token(token, target.id, db)
 
-        assert result["user_id"] == target.id
+        assert exc.value.status_code == 403
 
-    async def test_a_token_with_no_rights_at_all_still_works(self, db, org):
+    async def test_a_token_with_no_rights_at_all_is_refused(self, db, org):
         target = await _member(db, org.id, user_id=21, role_id=MEMBER_ROLE_ID)
         token = _token(org.id, None)
 
-        result = await issue_user_token(token, target.id, db)
+        with pytest.raises(HTTPException) as exc:
+            await issue_user_token(token, target.id, db)
 
-        assert result["user_id"] == target.id
+        assert exc.value.status_code == 403
 
     async def test_unknown_target_is_a_404(self, db, org):
-        token = _token(org.id, COURSES_ONLY_RIGHTS)
+        token = _token(org.id, USERS_READ_RIGHTS)
 
         with pytest.raises(HTTPException) as exc:
             await issue_user_token(token, 999999, db)

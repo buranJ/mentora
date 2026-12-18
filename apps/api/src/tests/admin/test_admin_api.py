@@ -76,6 +76,20 @@ from src.services.admin.admin import (
     update_user_profile,
 )
 
+# Admin API endpoints enforce the token's rights buckets (upstream 3482e9f56);
+# these fixtures exercise the endpoints' own logic, so the token holds every
+# bucket they check.
+FULL_ADMIN_API_RIGHTS = {
+    bucket: {
+        "action_create": True,
+        "action_read": True,
+        "action_update": True,
+        "action_delete": True,
+    }
+    for bucket in ("users", "roles", "courses", "certifications", "usergroups")
+}
+
+
 
 # ── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -199,6 +213,7 @@ async def learner_user(db, org):
 @pytest.fixture
 def token_user(org, user):
     return APITokenUser(
+        rights=FULL_ADMIN_API_RIGHTS,
         id=1,
         user_uuid="apitoken_test123",
         username="api_token",
@@ -211,6 +226,7 @@ def token_user(org, user):
 @pytest.fixture
 def other_org_token(other_org):
     return APITokenUser(
+        rights=FULL_ADMIN_API_RIGHTS,
         id=2,
         user_uuid="apitoken_other456",
         username="api_token",
@@ -1091,8 +1107,8 @@ class TestIssueUserToken:
 
     @pytest.fixture
     def reader_token(self, token_user):
-        """Impersonation needs the token to actually hold users.action_read."""
-        token_user.rights = {"users": {"action_read": True}}
+        """Impersonation needs the token to hold users.action_update (upstream 3482e9f56)."""
+        token_user.rights = {"users": {"action_read": True, "action_update": True}}
         return token_user
 
     @pytest.fixture
@@ -1593,6 +1609,7 @@ class TestRemoveUserFromOrg:
 
     async def test_last_admin_blocked(self, org, org_admin_user, db, mock_admin_side_effects):
         admin_token = APITokenUser(
+            rights=FULL_ADMIN_API_RIGHTS,
             id=77,
             user_uuid="apitoken_admin",
             username="api_token",
@@ -2254,6 +2271,7 @@ class TestChangeUserRole:
 
     async def test_cannot_demote_last_admin(self, org, org_admin_user, student_role, admin_role, db):
         admin_token = APITokenUser(
+            rights=FULL_ADMIN_API_RIGHTS,
             id=77, user_uuid="apitoken_admin", username="api_token",
             org_id=org.id, token_name="Admin Token",
             created_by_user_id=org_admin_user.id,

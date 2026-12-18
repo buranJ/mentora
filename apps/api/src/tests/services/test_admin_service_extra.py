@@ -59,7 +59,11 @@ def _make_token_user(org_id: int) -> APITokenUser:
         user_uuid="api_token_user",
         username="api_token_user",
         org_id=org_id,
-        rights={},
+        # Full admin buckets: these tests exercise the endpoints' own logic.
+        rights={
+            b: {"action_create": True, "action_read": True, "action_update": True, "action_delete": True}
+            for b in ("users", "roles", "courses", "certifications", "usergroups")
+        },
         token_name="test-token",
         created_by_user_id=1,
     )
