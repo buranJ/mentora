@@ -42,6 +42,18 @@ os.environ["LEARNHOUSE_DEMO_ENABLED"] = "0"
 # only. Tests that exercise the S3 branch patch it explicitly.
 os.environ["LEARNHOUSE_CONTENT_DELIVERY_TYPE"] = "filesystem"
 
+# Keep the suite out of the developer's Redis database. By default the tests
+# and a locally running API share redis://localhost:6379, so auth tests that
+# write session-revocation keys (jwt_revoked_before:<user_id>) silently log
+# the developer out of the dev app — user ids in fixtures (1, ...) collide
+# with real local accounts. Same host, separate logical database.
+from urllib.parse import urlsplit as _urlsplit, urlunsplit as _urlunsplit
+
+_redis_url = os.environ.get("LEARNHOUSE_REDIS_CONNECTION_STRING") or "redis://localhost:6379"
+os.environ["LEARNHOUSE_REDIS_CONNECTION_STRING"] = _urlunsplit(
+    _urlsplit(_redis_url)._replace(path="/15")
+)
+
 # Set a valid JWT secret key for tests (must be at least 32 characters)
 os.environ["LEARNHOUSE_AUTH_JWT_SECRET_KEY"] = (
     "test-secret-key-for-unit-tests-32chars!"
