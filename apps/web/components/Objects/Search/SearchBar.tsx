@@ -203,7 +203,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             <h3 className="text-sm font-medium text-black/80 mb-1">
               {t('search.discover_next_journey')}
             </h3>
-            <p className="text-xs text-black/50 max-w-[240px]">
+            <p className="text-xs text-black/65 max-w-[240px]">
               {t('search.start_typing_to_search')}
             </p>
           </div>

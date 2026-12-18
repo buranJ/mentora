@@ -7,6 +7,7 @@ Run from ``apps/api``:
 
 import argparse
 import asyncio
+import json
 from copy import deepcopy
 import sys
 from datetime import datetime, timedelta, timezone
@@ -297,6 +298,41 @@ async def ensure_user(
     return user
 
 
+def course_learnings(spec: tuple) -> str:
+    """Learning outcomes in the JSON list format the course page renders.
+
+    A plain string is split on commas by the web client, so a sentence with a
+    comma would show up as two broken items.
+    """
+    slug, _name, _description, _, modules = spec
+    items = [
+        {
+            "id": f"{slug}-{index}",
+            "text": f"{module_name}: " + ", ".join(lesson[:1].lower() + lesson[1:] for lesson in lessons),
+        }
+        for index, (module_name, lessons) in enumerate(modules, start=1)
+    ]
+    items.append({"id": f"{slug}-project", "text": "Итоговый проект с разбором наставника"})
+    return json.dumps(items, ensure_ascii=False)
+
+
+def generic_lesson_document(course_name: str, module_name: str, lesson_name: str) -> dict:
+    """A readable page lesson for the generic dev courses (rendered inline)."""
+    return compile_document([
+        f"h2:{lesson_name}",
+        f"p:Урок модуля «{module_name}» курса «{course_name}».",
+        {"info": "Прочитайте конспект и выполните короткое задание в конце урока."},
+        "h3:Что разберём",
+        {"ul": [
+            f"Ключевые понятия темы «{lesson_name}»",
+            "Типичные ошибки и как их избежать",
+            "Пример из реальной практики",
+        ]},
+        "h3:Практика",
+        {"p": "Примените материал к своему проекту и запишите один вывод — он пригодится в домашнем задании."},
+    ])
+
+
 async def ensure_course(session, *, org_id: int, instructor: User, spec: tuple) -> None:
     slug, name, description, _, modules = spec
     course = (
@@ -308,7 +344,7 @@ async def ensure_course(session, *, org_id: int, instructor: User, spec: tuple) 
     if course is None:
         course = Course(
             name=name, description=description, about=description,
-            learnings="Практика, материалы к урокам и итоговый проект.", tags="mentora,development",
+            learnings=course_learnings(spec), tags="mentora,development",
             public=True, published=True, open_to_contributors=False,
             thumbnail_type=ThumbnailType.IMAGE, thumbnail_image="", thumbnail_video="",
             org_id=org_id, course_uuid=f"course_mentora_{slug}",
@@ -320,7 +356,7 @@ async def ensure_course(session, *, org_id: int, instructor: User, spec: tuple) 
         course.name = name
         course.description = description
         course.about = description
-        course.learnings = "Практика, материалы к урокам и итоговый проект."
+        course.learnings = course_learnings(spec)
         course.public = True
         course.published = True
         course.update_date = timestamp
@@ -362,11 +398,11 @@ async def ensure_course(session, *, org_id: int, instructor: User, spec: tuple) 
         for lesson_order, lesson_name in enumerate(lessons, start=1):
             activity_uuid = f"activity_mentora_{slug}_{chapter_order}_{lesson_order}"
             activity = (await session.exec(select(Activity).where(Activity.activity_uuid == activity_uuid))).first()
-            content = {"content": f"# {lesson_name}\n\nМатериал для локального тестирования Mentora."}
+            content = generic_lesson_document(name, module_name, lesson_name)
             if activity is None:
                 activity = Activity(
                     name=lesson_name, activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
-                    activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_MARKDOWN,
+                    activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
                     content=content, details={"duration_minutes": 25}, published=True,
                     org_id=org_id, course_id=course.id, activity_uuid=activity_uuid,
                     creation_date=timestamp, update_date=timestamp, last_modified_by_id=instructor.id,
@@ -379,6 +415,7 @@ async def ensure_course(session, *, org_id: int, instructor: User, spec: tuple) 
                 ))
             else:
                 activity.name = lesson_name
+                activity.activity_sub_type = ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE
                 activity.content = content
                 activity.published = True
                 activity.update_date = timestamp

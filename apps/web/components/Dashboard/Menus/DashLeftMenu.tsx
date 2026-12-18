@@ -883,7 +883,7 @@ function DashLeftMenu() {
                 <button
                   aria-label={t('dashboard.nav.other')}
                   className={cn(
-                    "flex items-center w-full rounded-lg text-white/30 hover:text-white/50 hover:bg-white/[0.05] transition-all",
+                    "flex items-center w-full rounded-lg text-white/60 hover:text-white/80 hover:bg-white/[0.05] transition-all",
                     isCollapsed ? "justify-center h-10" : "px-3 py-2 gap-3"
                   )}
                 >
@@ -1222,7 +1222,7 @@ function DashLeftMenu() {
               {!isCollapsed && (
                 <div className="flex flex-col min-w-0 flex-1 text-start">
                   <span className="text-sm font-medium truncate text-white/90">{session?.data?.user?.username}</span>
-                  <span className="text-xs text-white/40 truncate">{session?.data?.user?.email}</span>
+                  <span className="text-xs text-white/60 truncate">{session?.data?.user?.email}</span>
                 </div>
               )}
             </button>

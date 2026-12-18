@@ -2513,6 +2513,19 @@
   display: block;
 }
 
+/* ─── Accessible greys ─────────────────────────────────────────────────
+   Upstream screens use gray/neutral-400 and -500 for secondary text. At
+   Tailwind's defaults they measure 2.6:1 on white and 4.3:1 on the Mentora
+   canvas, below WCAG AA (4.5:1). These values keep the same hierarchy and
+   pass AA on white cards; -500 also passes on the canvas. */
+:root {
+  --color-gray-400: #6e7583;
+  --color-gray-500: #5f6674;
+  --color-neutral-400: #727272;
+  --color-neutral-500: #5c5c5c;
+  --color-green-600: #15803d;
+}
+
 /* ─── Mentora student experience ──────────────────────────────────────────
    Semantic design tokens live here so learner-facing screens can evolve
    without encoding a separate palette into every route component. */

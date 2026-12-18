@@ -34,7 +34,7 @@ export async function generateMetadata(props: MetadataProps): Promise<Metadata> 
   // Check if this is the course end page
   const isCourseEnd = params.activityid === 'end';
   const seoConfig = getOrgSeoConfig(org)
-  const rawTitle = isCourseEnd ? `🎉 ${course_meta.name}` : `${activity.name} — ${course_meta.name}`
+  const rawTitle = isCourseEnd ? `🎉 ${course_meta.name}` : activity?.name ? `${activity.name} — ${course_meta.name}` : course_meta.name
   const pageTitle = seoConfig.default_meta_title_suffix ? `${rawTitle}${seoConfig.default_meta_title_suffix}` : rawTitle
 
   const orgOgImageUrl = seoConfig.default_og_image

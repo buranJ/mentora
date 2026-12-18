@@ -981,6 +981,9 @@
     "search_results": "تم العثور على {{count}} بودكاست لـ \"{{query}}\""
   },
   "activities": {
+    "not_found_title": "الدرس غير موجود",
+    "not_found_text": "ربما نُقل هذا الدرس أو حُذف، أو أن الرابط قديم.",
+    "back_to_course": "العودة إلى الدورة",
     "video": "فيديو",
     "document": "مستند",
     "page": "صفحة",

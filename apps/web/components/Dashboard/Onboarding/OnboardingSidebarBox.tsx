@@ -70,7 +70,7 @@ export default function OnboardingSidebarBox() {
 
         {/* Up-next step — eyebrow + title */}
         <div className="mt-2.5">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-white/30">
+          <p className="text-[9px] font-bold uppercase tracking-wider text-white/60">
             {t('onboarding.up_next', { defaultValue: 'Up next' })}
           </p>
           <p className="mt-0.5 text-[12px] font-medium leading-snug text-white/80 truncate">

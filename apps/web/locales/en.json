@@ -1411,6 +1411,9 @@
     }
   },
   "activities": {
+    "not_found_title": "Lesson not found",
+    "not_found_text": "This lesson may have been moved or deleted, or the link is out of date.",
+    "back_to_course": "Back to the course",
     "video": "Video",
     "document": "Document",
     "page": "Page",

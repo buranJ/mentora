@@ -224,6 +224,9 @@ function ActivityClient(props: ActivityClientProps) {
 
   const { data: course, isLoading: courseLoading } = useCourseMeta(courseuuid)
   const { data: activity, isLoading: activityLoading } = useActivity(activityid)
+  // The API answers an unknown activity with an error body, not a 404 throw;
+  // without a uuid there is nothing to render.
+  const activityMissing = !activityLoading && (!activity || !activity.activity_uuid)
   const session = useLHSession() as any;
   const pathname = usePathname()
   const access_token = session?.data?.tokens?.access_token;
@@ -841,7 +844,15 @@ function ActivityClient(props: ActivityClientProps) {
                         </div>
                       </div>
 
-                      {activityLoading || !activity ? (
+                      {activityMissing ? (
+                        <div className="mentora-surface flex flex-col items-center px-6 py-14 text-center" role="alert">
+                          <h2 className="mentora-display text-xl text-[var(--mentora-ink)]">{t('activities.not_found_title')}</h2>
+                          <p className="mt-2 max-w-md text-sm text-[var(--mentora-ink-soft)]">{t('activities.not_found_text')}</p>
+                          <Link href={getUriWithOrg(orgslug, `/course/${courseuuid}`)} className="mentora-btn mentora-btn--primary mt-6">
+                            {t('activities.back_to_course')}
+                          </Link>
+                        </div>
+                      ) : activityLoading || !activity ? (
                         <ActivityContentSkeleton activityType={displayActivityType} />
                       ) : activity.published == false ? (
                         <div className="p-7 rounded-lg bg-gray-800">

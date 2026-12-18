@@ -996,6 +996,9 @@
     "search_results": "Найдено {{count}} подкастов для \"{{query}}\""
   },
   "activities": {
+    "not_found_title": "Урок не найден",
+    "not_found_text": "Возможно, урок перенесли или удалили, или ссылка устарела.",
+    "back_to_course": "Вернуться к курсу",
     "grid_columns_2": "2 колонки",
     "grid_columns_3": "3 колонки",
     "grid_columns_4": "4 колонки",
