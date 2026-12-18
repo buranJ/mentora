@@ -36,6 +36,17 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
         working-directory: ./apps/web
-      - name: Run unit tests
-        run: bun run test
+      # One process per file: bun's mock.module() replaces a module for the
+      # whole process, so a stub in one file (e.g. billing-webhook's partial
+      # @services/billing/packs) leaks into files that run after it, and the
+      # file order differs between macOS and the Linux runner.
+      - name: Run unit tests (isolated per file)
+        run: |
+          status=0
+          for file in tests/*.test.mjs; do
+            echo "::group::$file"
+            bun test "$file" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
         working-directory: ./apps/web
