@@ -331,6 +331,11 @@ class TestCreateAndUpdateUser:
         ), patch(
             "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
             new_callable=AsyncMock,
+        ), patch(
+            # Changing another account's email/username is owner-or-superadmin only.
+            "src.services.users.users.is_user_superadmin",
+            new_callable=AsyncMock,
+            return_value=True,
         ):
             created = await create_user(
                 mock_request,
@@ -1101,6 +1106,10 @@ class TestSecurityHelpers:
         with patch(
             "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
             new_callable=AsyncMock,
+        ), patch(
+            "src.services.users.users.is_user_superadmin",
+            new_callable=AsyncMock,
+            return_value=True,
         ):
             with pytest.raises(HTTPException) as update_exc:
                 await update_user(
@@ -1156,3 +1165,50 @@ class TestWelcomeCtaUrl:
         self, mock_request, db
     ):
         assert await _get_welcome_cta_url(mock_request, db, org_id=999999) is None
+
+
+
+class TestIdentityChangeRequiresOwner:
+    """Ported from upstream e2b24854e: an org admin must not be able to move
+    another member's account to an inbox they control."""
+
+    @pytest.mark.asyncio
+    async def test_org_admin_cannot_change_another_members_email(
+        self, db, admin_user, regular_user, mock_request,
+    ):
+        with patch(
+            "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.users.users.is_user_superadmin",
+            new_callable=AsyncMock,
+            return_value=False,
+        ):
+            with pytest.raises(HTTPException) as exc:
+                await update_user(
+                    mock_request, db, regular_user.id, admin_user,
+                    UserUpdate(
+                        username=regular_user.username,
+                        first_name=regular_user.first_name,
+                        last_name=regular_user.last_name,
+                        email="attacker@example.com",
+                    ),
+                )
+        assert exc.value.status_code == 403
+
+    @pytest.mark.asyncio
+    async def test_owner_can_change_own_email(self, db, regular_user, mock_request):
+        with patch(
+            "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
+            new_callable=AsyncMock,
+        ):
+            updated = await update_user(
+                mock_request, db, regular_user.id, regular_user,
+                UserUpdate(
+                    username=regular_user.username,
+                    first_name=regular_user.first_name,
+                    last_name=regular_user.last_name,
+                    email="owner-new@example.com",
+                ),
+            )
+        assert updated.email == "owner-new@example.com"

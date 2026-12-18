@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+from src.security.superadmin import is_user_superadmin
 from datetime import datetime, timezone
 from typing import Literal
 from uuid import uuid4
@@ -540,6 +541,22 @@ async def update_user(
 
     # RBAC check
     await rbac_check(request, current_user, "update", user.user_uuid, db_session)
+
+    # SECURITY (ported from upstream e2b24854e): org Admin/Maintainer roles
+    # carry users.update over every co-member, so without this an org admin
+    # could point another person's account at an inbox they control and take
+    # it over through password reset. Only the owner (or a platform
+    # superadmin) may change the identity fields.
+    is_owner = getattr(current_user, "id", None) == user.id
+    changes_identity = (
+        (user_object.email is not None and user_object.email != user.email)
+        or (user_object.username is not None and user_object.username != user.username)
+    )
+    if changes_identity and not is_owner and not await is_user_superadmin(current_user.id, db_session):
+        raise HTTPException(
+            status_code=403,
+            detail="Only the account owner can change its email or username",
+        )
 
     # Reject phishing links in display-name fields on profile update.
     _reject_urls_in_profile_fields(

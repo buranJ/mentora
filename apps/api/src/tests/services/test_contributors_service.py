@@ -303,13 +303,42 @@ class TestGetCourseContributors:
                 db,
             )
 
-        mock_access.assert_awaited_once()
+        # READ to list, then UPDATE to decide whether email is included.
+        assert mock_access.await_count == 2
         assert len(result) == 1
         assert result[0]["user_id"] == contributor_user.id
         assert result[0]["authorship"] == ResourceAuthorshipEnum.CONTRIBUTOR
         assert result[0]["authorship_status"] == ResourceAuthorshipStatusEnum.ACTIVE
         assert result[0]["user"]["username"] == "reader"
         assert result[0]["user"]["email"] == "reader@test.com"
+
+    @pytest.mark.asyncio
+    async def test_readers_get_an_author_chip_without_email(
+        self, db, course, admin_user, mock_request
+    ):
+        """Ported from upstream a2558c55e: course READ includes anonymous
+        visitors of public courses, so readers must not see contributor email
+        or any other private UserRead field."""
+        contributor_user = await _make_user(db, user_id=31, username="chip")
+        await _make_contributor(db, course, contributor_user.id)
+
+        async def access(request, db_session, user, uuid, action, **kwargs):
+            # READ passes; UPDATE (manage) is denied.
+            return action.value == "read"
+
+        with patch(
+            "src.services.courses.contributors.check_resource_access",
+            side_effect=access,
+        ):
+            result = await get_course_contributors(
+                mock_request, course.course_uuid, admin_user, db,
+            )
+
+        user = result[0]["user"]
+        assert user["username"] == "chip"
+        assert "email" not in user
+        assert "is_superadmin" not in user
+        assert "extra_metadata" not in user
 
     @pytest.mark.asyncio
     async def test_get_course_contributors_course_not_found(
