@@ -307,14 +307,18 @@ class TestMagicLinkUrlInEmailBody:
         assert "evil.com" not in sent["body"]
         assert "https://app.learnhouse.io/auth/magic?token=tok" in sent["body"]
 
-    async def test_legitimate_org_subdomain_origin_is_preserved(
+    async def test_org_subdomain_origin_is_not_used_for_the_link(
         self, magic_client, link_user
     ):
+        # Upstream a2558c55e: credential links go only to the platform host.
+        # Org subdomains and custom domains pass the Origin allowlist, so an
+        # org owner could otherwise receive another account's login link.
         response, sent = await self._request_link(
             magic_client, link_user.email, {"origin": "https://acme.learnhouse.io"}
         )
         assert response.status_code == 200
-        assert "https://acme.learnhouse.io/auth/magic?token=tok" in sent["body"]
+        assert "acme.learnhouse.io/auth/magic" not in sent["body"]
+        assert "https://app.learnhouse.io/auth/magic?token=tok" in sent["body"]
 
 
 class TestSmtpTls:

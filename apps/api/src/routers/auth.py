@@ -923,7 +923,7 @@ async def magic_link_request(
     )
     from src.services.orgs.auth_policy import is_login_method_allowed
     from src.security.session_context import AUTH_METHOD_MAGIC_LOGIN
-    from src.services.email.utils import get_base_url_from_request
+    from src.services.email.utils import get_platform_base_url
 
     is_allowed, retry_after = check_login_rate_limit(request)
     if not is_allowed:
@@ -957,7 +957,8 @@ async def magic_link_request(
         send_magic_login_email(
             UserRead.model_validate(user),
             user.email,
-            get_base_url_from_request(request),
+            # Never an Origin-derived host: see get_platform_base_url.
+            get_platform_base_url(request),
             token,
         )
     except Exception:

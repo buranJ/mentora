@@ -108,7 +108,7 @@ class TestPasswordResetService:
             "src.services.users.password_reset.redis.Redis.from_url",
             return_value=fake_redis,
         ), patch(
-            "src.services.users.password_reset.get_base_url_from_request",
+            "src.services.users.password_reset.get_platform_base_url",
             return_value="https://learnhouse.test",
         ), patch(
             "src.services.users.password_reset.send_password_reset_email",
@@ -148,7 +148,7 @@ class TestPasswordResetService:
             "src.services.users.password_reset._get_redis_connection",
             return_value=fake_redis,
         ), patch(
-            "src.services.users.password_reset.get_base_url_from_request",
+            "src.services.users.password_reset.get_platform_base_url",
             return_value="https://learnhouse.test",
         ), patch(
             "src.services.users.password_reset.send_password_reset_email_platform",
@@ -175,6 +175,13 @@ class TestPasswordResetService:
             email="resetuser@test.com",
             user_uuid="user_reset",
         )
+        # Org reset flows only serve the org's own members (upstream e2b24854e).
+        from src.db.user_organizations import UserOrganization
+        db.add(UserOrganization(
+            user_id=user.id, org_id=org.id, role_id=4,
+            creation_date="2024-01-01", update_date="2024-01-01",
+        ))
+        await db.commit()
 
         fake_redis_ok = MagicMock()
         fake_redis_ok.incr.return_value = 1
@@ -258,7 +265,7 @@ class TestPasswordResetService:
             "src.services.users.password_reset.redis.Redis.from_url",
             return_value=Mock(set=Mock()),
         ), patch(
-            "src.services.users.password_reset.get_base_url_from_request",
+            "src.services.users.password_reset.get_platform_base_url",
             return_value="https://learnhouse.test",
         ), patch(
             "src.services.users.password_reset.send_password_reset_email",
@@ -513,7 +520,7 @@ class TestPasswordResetService:
             "src.services.users.password_reset._get_redis_connection",
             return_value=fake_redis,
         ), patch(
-            "src.services.users.password_reset.get_base_url_from_request",
+            "src.services.users.password_reset.get_platform_base_url",
             return_value="https://learnhouse.test",
         ), patch(
             "src.services.users.password_reset.send_password_reset_email_platform",
@@ -728,8 +735,28 @@ class TestPasswordResetService:
         set_redis.set = Mock()
         with patch("src.services.users.password_reset.generate_secure_reset_code", return_value="FAIL1234"), \
              patch("src.services.users.password_reset._get_redis_connection", return_value=set_redis), \
-             patch("src.services.users.password_reset.get_base_url_from_request", return_value="https://test"), \
+             patch("src.services.users.password_reset.get_platform_base_url", return_value="https://test"), \
              patch("src.services.users.password_reset.send_password_reset_email_platform", return_value=False):
             with pytest.raises(HTTPException) as exc351:
                 await send_reset_password_code_platform(mock_request, db, AnonymousUser(), regular_user.email)
         assert exc351.value.status_code == 500
+
+
+
+class TestOrgResetIsMembersOnly:
+    """Ported from upstream e2b24854e: an org must not be able to mail its
+    branded reset link to (or redeem codes for) accounts outside the org."""
+
+    @pytest.mark.asyncio
+    async def test_non_member_gets_generic_answer_and_no_email(self, mock_request, db, org):
+        await _make_user(
+            db, id=41, username="outsider", email="outsider@test.com", user_uuid="user_outsider",
+        )
+        with patch(
+            "src.services.users.password_reset.send_password_reset_email",
+        ) as send:
+            message = await send_reset_password_code(
+                mock_request, db, AnonymousUser(), org.id, "outsider@test.com",
+            )
+        assert message.startswith("If an account with that email exists")
+        send.assert_not_called()

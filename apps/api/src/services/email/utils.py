@@ -343,6 +343,29 @@ def get_trusted_base_url_from_request(request: Request) -> Optional[str]:
     return None
 
 
+def get_platform_base_url(request: Request) -> str:
+    """Base URL for platform-level credential links (password reset, magic login).
+
+    Ported from upstream a2558c55e/e2b24854e. Never derived from Origin or
+    Referer: the allowlist behind ``get_trusted_base_url_from_request`` includes
+    every org subdomain and verified custom domain, so an org owner could
+    request a reset for *any* account with ``Origin: https://their-domain`` and
+    receive the code on a host they control. Configured URL first, then the
+    configured frontend domain, then the API request's own URL.
+    """
+    configured = _configured_frontend_base_url()
+    if configured:
+        return configured
+
+    config = get_learnhouse_config()
+    frontend_domain = (config.hosting_config.frontend_domain or "").strip().rstrip("/")
+    if frontend_domain:
+        scheme = "https" if config.hosting_config.ssl else "http"
+        return f"{scheme}://{frontend_domain}"
+
+    return f"{request.url.scheme}://{request.url.netloc}"
+
+
 def get_base_url_from_request(request: Request) -> str:
     """
     Extract the base URL from a FastAPI request.

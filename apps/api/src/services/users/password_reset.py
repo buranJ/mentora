@@ -10,6 +10,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization, OrganizationRead
+from src.db.user_organizations import UserOrganization
 from src.services.orgs.orgs import get_org_default_language, resolve_org_sender_name
 from src.security.security import security_hash_password
 from config.config import get_learnhouse_config
@@ -17,7 +18,7 @@ from src.services.users.emails import (
     send_password_reset_email,
     send_password_reset_email_platform,
 )
-from src.services.email.utils import get_base_url_from_request
+from src.services.email.utils import get_platform_base_url
 from src.db.users import (
     AnonymousUser,
     PublicUser,
@@ -45,6 +46,15 @@ def _get_redis_connection():
             detail="Could not connect to Redis",
         )
     return r
+
+
+async def _is_org_member(db_session: AsyncSession, user_id: int, org_id: int) -> bool:
+    return (await db_session.execute(
+        select(UserOrganization.id).where(
+            UserOrganization.user_id == user_id,
+            UserOrganization.org_id == org_id,
+        )
+    )).first() is not None
 
 
 def generate_secure_reset_code(length: int = 8) -> str:
@@ -113,6 +123,12 @@ async def send_reset_password_code(
     if not user:
         logging.info(f"Password reset requested for non-existent email: {email[:3]}***")
         # Return same message as success to prevent enumeration
+        return "If an account with that email exists, a reset code has been sent"
+
+    # SECURITY (ported from upstream e2b24854e): an org may only send its
+    # branded reset link to its own members. Same generic answer otherwise.
+    if not await _is_org_member(db_session, user.id, org.id):
+        logging.info("Org password reset requested for a non-member account")
         return "If an account with that email exists, a reset code has been sent"
 
     # Redis init
@@ -235,8 +251,9 @@ async def change_password_with_reset_code(
     statement = select(User).where(User.email == email)
     user = (await db_session.execute(statement)).scalars().first()
 
-    # SECURITY FIX: Generic error message to prevent enumeration
-    if not user:
+    # SECURITY FIX: Generic error message to prevent enumeration. An org's
+    # reset flow only redeems codes for that org's members (upstream e2b24854e).
+    if not user or not await _is_org_member(db_session, user.id, org.id):
         logging.warning(f"Password change attempted for non-existent email: {email[:3]}***")
         raise HTTPException(
             status_code=400,
@@ -353,7 +370,9 @@ async def send_reset_password_code_platform(
 
     user_read = UserRead.model_validate(user)
 
-    base_url = get_base_url_from_request(request)
+    # Platform reset codes go only to the platform's own host, never to a
+    # request-supplied Origin (see get_platform_base_url).
+    base_url = get_platform_base_url(request)
     isEmailSent = send_password_reset_email_platform(
         generated_reset_code=generated_reset_code,
         user=user_read,
