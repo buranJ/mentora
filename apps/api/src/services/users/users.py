@@ -72,6 +72,25 @@ def _reject_urls_in_profile_fields(**fields) -> None:
         )
 
 
+
+# Self-hosted signups are marked verified without an email round trip. An
+# empty ``email_verified_at`` records that nothing has proven the signer
+# controls the inbox yet: the first Google or magic-link sign-in, or a password
+# reset, stamps it and drops any password set before then (see
+# ``claim_account_on_inbox_proof``). Older rows hold NULL or a timestamp, never
+# an empty string, so they are unaffected. Ported from upstream 839f3b45d.
+_INBOX_UNPROVEN = ""
+
+
+def inbox_unproven(user) -> bool:
+    return getattr(user, "email_verified_at", None) == _INBOX_UNPROVEN
+
+
+def clear_inbox_unproven(user) -> None:
+    """Record that something (Google, an emailed link or reset code) proved the inbox."""
+    if inbox_unproven(user):
+        user.email_verified_at = datetime.now(timezone.utc).isoformat()
+
 async def _resolve_signup_custom_fields(
     user_object: UserCreate,
     org_id: int,
@@ -210,7 +229,11 @@ async def create_user(
     # OAuth users and OSS mode get auto-verified email
     if is_oauth or get_deployment_mode() != 'saas':
         user.email_verified = True
-        user.email_verified_at = datetime.now(timezone.utc).isoformat()
+        # OAuth proved the inbox; a self-hosted email signup did not, so it is
+        # verified-but-unproven until the owner first proves the inbox.
+        user.email_verified_at = (
+            datetime.now(timezone.utc).isoformat() if is_oauth else _INBOX_UNPROVEN
+        )
         user.signup_method = signup_provider if is_oauth else "email"
     else:
         user.email_verified = False
@@ -460,7 +483,11 @@ async def create_user_without_org(
     # OAuth users and OSS mode get auto-verified email
     if is_oauth or get_deployment_mode() != 'saas':
         user.email_verified = True
-        user.email_verified_at = datetime.now(timezone.utc).isoformat()
+        # OAuth proved the inbox; a self-hosted email signup did not, so it is
+        # verified-but-unproven until the owner first proves the inbox.
+        user.email_verified_at = (
+            datetime.now(timezone.utc).isoformat() if is_oauth else _INBOX_UNPROVEN
+        )
         user.signup_method = signup_provider if is_oauth else "email"
     else:
         user.email_verified = False

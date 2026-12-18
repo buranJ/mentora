@@ -1001,6 +1001,12 @@ async def magic_link_verify(
             detail={"code": "MAGIC_LINK_INVALID", "message": "This login link is no longer valid."},
         )
 
+    # The emailed link proves the inbox: drop a password set before that proof
+    # (pre-hijack guard, upstream 839f3b45d). An admin-set password is kept,
+    # since the link itself was requested by whoever holds the inbox.
+    from src.services.auth.utils import claim_account_on_inbox_proof
+    await claim_account_on_inbox_proof(user, db_session, drop_admin_set_password=False)
+
     client_ip = get_client_ip(request)
     await update_login_info(user, client_ip, db_session)
 

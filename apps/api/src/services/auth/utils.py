@@ -10,7 +10,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core.events.database import get_db_session
 from src.db.users import User, UserCreate, UserRead
 from src.security.auth import get_current_user
-from src.services.users.users import create_user, create_user_without_org
+from src.services.users.users import create_user, create_user_without_org, inbox_unproven
 from src.services.security.rate_limiting import get_client_ip
 from src.services.security.account_lockout import update_login_info
 from src.services.audit.audit import record_audit_event
@@ -41,6 +41,60 @@ def get_expected_google_client_id() -> Optional[str]:
             return value.strip()
     return None
 
+
+
+async def claim_account_on_inbox_proof(
+    user: User,
+    db_session: AsyncSession,
+    *,
+    drop_admin_set_password: bool = True,
+    pending_changes: bool = False,
+) -> None:
+    """Run when a sign-in proves the caller controls the account's inbox
+    (Google, an emailed magic link). Ported from upstream 839f3b45d.
+
+    Pre-hijack guard: a password set by someone who never proved control of
+    this inbox (an unverified or self-hosted signup, or one an org admin chose
+    through the admin API and the owner never changed) must not survive the
+    real owner signing in. Drop it and end any session it opened; the owner
+    can set a password via reset. ``pending_changes`` commits the caller's own
+    edits to ``user`` in the same write.
+    """
+    untrusted_account = not user.email_verified or inbox_unproven(user)
+    untrusted_password = bool(user.password) and (
+        untrusted_account
+        or (
+            drop_admin_set_password
+            and user.signup_method == "admin_api"
+            and user.password_changed_at is None
+        )
+    )
+    if not (untrusted_account or untrusted_password):
+        if pending_changes:
+            db_session.add(user)
+            await db_session.commit()
+            await db_session.refresh(user)
+        return
+
+    if untrusted_password:
+        user.password = ""
+        # Whole seconds: the session minted right after this carries an
+        # integer ``iat`` and must not count as issued before the change.
+        user.password_changed_at = datetime.now(timezone.utc).replace(
+            tzinfo=None, microsecond=0
+        )
+    if untrusted_account:
+        user.email_verified = True
+        user.email_verified_at = datetime.now(timezone.utc).isoformat()
+
+    db_session.add(user)
+    await db_session.commit()
+    await db_session.refresh(user)
+
+    if untrusted_password and user.id is not None:
+        from src.security.auth import revoke_user_sessions_before
+
+        revoke_user_sessions_before(user.id)
 
 async def _verify_google_token_audience(access_token: str) -> None:
     """
@@ -224,22 +278,12 @@ async def signWithGoogle(
 
             return user
 
-    # For existing users, ensure email is verified (Google already verified it)
-    needs_update = False
-    if not user.email_verified:
-        user.email_verified = True
-        user.email_verified_at = datetime.now(timezone.utc).isoformat()
-        needs_update = True
-
-    # Backfill signup_method for existing users who sign in with Google
+    # Google proved the inbox. Backfill signup_method for existing users who
+    # sign in with Google, and drop any password set before the inbox was
+    # proven (pre-hijack guard, upstream 839f3b45d).
     if not user.signup_method:
         user.signup_method = "google"
-        needs_update = True
-
-    if needs_update:
-        db_session.add(user)
-        await db_session.commit()
-        await db_session.refresh(user)
+    await claim_account_on_inbox_proof(user, db_session, pending_changes=True)
 
     # If the caller supplied (and the router validated, via a pending invite)
     # an ``org_id``, an *existing* user signing in with Google must still be
