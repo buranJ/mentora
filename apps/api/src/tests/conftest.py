@@ -7,6 +7,7 @@ in-memory SQLite database with JSONB-to-JSON remapping.
 """
 
 import os
+from urllib.parse import urlsplit, urlunsplit
 import sys
 
 # Ensure src/ is on the Python path for all tests
@@ -47,11 +48,10 @@ os.environ["LEARNHOUSE_CONTENT_DELIVERY_TYPE"] = "filesystem"
 # write session-revocation keys (jwt_revoked_before:<user_id>) silently log
 # the developer out of the dev app — user ids in fixtures (1, ...) collide
 # with real local accounts. Same host, separate logical database.
-from urllib.parse import urlsplit as _urlsplit, urlunsplit as _urlunsplit
-
-_redis_url = os.environ.get("LEARNHOUSE_REDIS_CONNECTION_STRING") or "redis://localhost:6379"
-os.environ["LEARNHOUSE_REDIS_CONNECTION_STRING"] = _urlunsplit(
-    _urlsplit(_redis_url)._replace(path="/15")
+os.environ["LEARNHOUSE_REDIS_CONNECTION_STRING"] = urlunsplit(
+    urlsplit(
+        os.environ.get("LEARNHOUSE_REDIS_CONNECTION_STRING") or "redis://localhost:6379"
+    )._replace(path="/15")
 )
 
 # Set a valid JWT secret key for tests (must be at least 32 characters)

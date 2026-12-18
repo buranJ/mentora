@@ -6,10 +6,10 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from fastapi import HTTPException
 
-from src.services.courses.activities.assignments import (
+from src.services.courses.activities.assignments import read_assignment
+from src.services.homework.projections import (
     get_assignment_home_summary,
     get_assignment_review_queue,
-    read_assignment,
 )
 
 
@@ -20,7 +20,7 @@ async def test_student_summary_maps_real_submission_grade_and_context(
 ):
     scoped_course = SimpleNamespace(id=course.id, course_uuid=course.course_uuid, name=course.name)
     with patch(
-        "src.services.courses.activities.assignments.get_courses_orgslug",
+        "src.services.homework.projections.get_courses_orgslug",
         new_callable=AsyncMock,
         return_value=[scoped_course],
     ):
@@ -41,7 +41,7 @@ async def test_student_summary_maps_real_submission_grade_and_context(
 @pytest.mark.asyncio
 async def test_student_summary_empty_state(db, org, regular_user, mock_request):
     with patch(
-        "src.services.courses.activities.assignments.get_courses_orgslug",
+        "src.services.homework.projections.get_courses_orgslug",
         new_callable=AsyncMock,
         return_value=[],
     ):

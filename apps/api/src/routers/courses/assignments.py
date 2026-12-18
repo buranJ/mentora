@@ -24,8 +24,6 @@ from src.services.courses.activities.assignments import (
     delete_assignment_task,
     delete_assignment_task_submission,
     get_assignments_from_course,
-    get_assignment_home_summary,
-    get_assignment_review_queue,
     get_grade_assignment_submission,
     grade_assignment_submission,
     handle_assignment_task_submission,
@@ -47,6 +45,10 @@ from src.services.courses.activities.assignments import (
     update_assignment,
     update_assignment_submission,
     update_assignment_task,
+)
+from src.services.homework.projections import (
+    get_assignment_home_summary,
+    get_assignment_review_queue,
 )
 
 
