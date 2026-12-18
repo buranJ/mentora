@@ -602,7 +602,7 @@ async def create_course(
     # SECURITY: Check if user has permission to create courses in this organization
     # Since this is a new course, we need to check organization-level permissions
     # For now, we'll use the existing RBAC check but with proper organization context
-    await check_resource_access(request, db_session, current_user, "course_x", AccessAction.CREATE)
+    await check_resource_access(request, db_session, current_user, "course_x", AccessAction.CREATE, org_id=org_id)
 
     await require_org_membership(
         resolve_acting_user_id(current_user), org_id, db_session
@@ -1162,7 +1162,7 @@ async def clone_course(
     await check_resource_access(request, db_session, current_user, original_course.course_uuid, AccessAction.READ)
 
     # Also check if user can create courses
-    await check_resource_access(request, db_session, current_user, "course_x", AccessAction.CREATE)
+    await check_resource_access(request, db_session, current_user, "course_x", AccessAction.CREATE, org_id=original_course.org_id)
 
     # SECURITY: The clone is written into the ORIGINAL course's org. READ access
     # to that course can come from it simply being public, and the "course_x"
@@ -1588,7 +1588,8 @@ async def get_course_user_rights(
 
     # Check instructor role
     has_instructor_permissions = await authorization_verify_based_on_roles(
-        request, rights_acting_user_id, "create", "course_x", db_session
+        request, rights_acting_user_id, "create", "course_x", db_session,
+        target_org_id=course.org_id,
     )
 
     if has_instructor_permissions:

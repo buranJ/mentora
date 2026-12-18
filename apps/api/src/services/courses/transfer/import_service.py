@@ -213,7 +213,7 @@ async def analyze_import_package(
         raise HTTPException(status_code=404, detail="Organization not found")
 
     # RBAC check - user needs create permission for courses
-    await check_resource_access(request, db_session, current_user, "course_x", AccessAction.CREATE)
+    await check_resource_access(request, db_session, current_user, "course_x", AccessAction.CREATE, org_id=org_id)
 
     # Create temp directory for extraction
     temp_id = str(uuid4())
@@ -451,7 +451,7 @@ async def import_courses(
     organization_uuid = organization.org_uuid
 
     # RBAC check - user needs create permission for courses
-    await check_resource_access(request, db_session, current_user, "course_x", AccessAction.CREATE)
+    await check_resource_access(request, db_session, current_user, "course_x", AccessAction.CREATE, org_id=org_id)
 
     # temp_id is client-supplied here: validate it as the UUID analyze minted
     # and resolve every derived path back into TEMP_IMPORT_DIR before it reaches

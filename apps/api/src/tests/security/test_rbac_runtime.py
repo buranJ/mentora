@@ -295,7 +295,11 @@ class TestRBACRuntime:
     async def test_authorization_verify_based_on_roles_covers_dict_and_object_rights(self):
         with patch("src.security.rbac.rbac.check_element_type", new_callable=AsyncMock, return_value="users"), \
             patch("src.security.rbac.rbac.is_user_superadmin", return_value=False), \
-            patch("src.security.rbac.rbac.authorization_verify_if_user_is_author", new_callable=AsyncMock, return_value=False):
+            patch("src.security.rbac.rbac.authorization_verify_if_user_is_author", new_callable=AsyncMock, return_value=False), \
+            patch("src.security.rbac.rbac._shared_org_ids_with_target_user", new_callable=AsyncMock, return_value=None), \
+            patch("src.security.rbac.rbac._load_applicable_roles", new_callable=AsyncMock, return_value=[_role_with_dict_rights()]):
+            # Role loading is org-scoped now (an org-less target loads none);
+            # this test covers how dict vs object rights are read.
             session = _session_with_results(_result(all=[_role_with_dict_rights()]))
 
             assert (
@@ -311,7 +315,11 @@ class TestRBACRuntime:
 
         with patch("src.security.rbac.rbac.check_element_type", new_callable=AsyncMock, return_value="users"), \
             patch("src.security.rbac.rbac.is_user_superadmin", return_value=False), \
-            patch("src.security.rbac.rbac.authorization_verify_if_user_is_author", new_callable=AsyncMock, return_value=False):
+            patch("src.security.rbac.rbac.authorization_verify_if_user_is_author", new_callable=AsyncMock, return_value=False), \
+            patch("src.security.rbac.rbac._shared_org_ids_with_target_user", new_callable=AsyncMock, return_value=None), \
+            patch("src.security.rbac.rbac._load_applicable_roles", new_callable=AsyncMock, return_value=[_role_with_object_rights()]):
+            # Role loading is org-scoped now (an org-less target loads none);
+            # this test covers how dict vs object rights are read.
             session = _session_with_results(_result(all=[_role_with_object_rights()]))
 
             assert (

@@ -145,6 +145,7 @@ async def create_usergroup(
         current_user=current_user,
         action="create",
         db_session=db_session,
+        org_id=usergroup_create.org_id,
     )
 
     # Check if Organization exists
@@ -279,6 +280,7 @@ async def read_usergroups_by_org_id(
         current_user=current_user,
         action="read",
         db_session=db_session,
+        org_id=org_id,
     )
 
     usergroups = [UserGroupRead.model_validate(usergroup) for usergroup in usergroups]
@@ -298,21 +300,15 @@ async def get_usergroups_by_resource(
     )
     usergroup_resources = (await db_session.execute(statement)).scalars().all()
 
-    # Authorize unconditionally, before the empty-result shortcut below, so an
-    # absent/unlinked resource cannot be used as an unauthenticated existence
-    # oracle (an anonymous caller must get 403, not an empty 200).
-    await rbac_check(
-        request,
-        usergroup_uuid="usergroup_X",
-        current_user=current_user,
-        action="read",
-        db_session=db_session,
-    )
+    from src.security.auth import resolve_acting_user_id
+
+    # Refuse anonymous callers before the empty-result shortcut, so an
+    # absent/unlinked resource is not an unauthenticated existence oracle.
+    if not isinstance(current_user, (APITokenUser, InternalUser)):
+        await authorization_verify_if_user_is_anon(resolve_acting_user_id(current_user))
 
     if not usergroup_resources:
         return []
-
-    from src.security.auth import resolve_acting_user_id
 
     target_org_id = usergroup_resources[0].org_id
 
@@ -330,6 +326,17 @@ async def get_usergroups_by_resource(
 
     await require_org_membership(
         resolve_acting_user_id(current_user), target_org_id, db_session
+    )
+
+    # The read right is checked in the resource's own org: the placeholder
+    # "usergroup_X" has none, so without it no role applies (upstream a6590c7cf).
+    await rbac_check(
+        request,
+        usergroup_uuid="usergroup_X",
+        current_user=current_user,
+        action="read",
+        db_session=db_session,
+        org_id=target_org_id,
     )
 
     # Batch fetch all usergroups in a single query

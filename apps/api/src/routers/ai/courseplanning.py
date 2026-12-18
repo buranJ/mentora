@@ -316,7 +316,7 @@ async def finalize_course_plan(
     # skip the limit that `create_course` applies, but that is a billing gap
     # rather than an authorization one, and adding it would start refusing a
     # call that works today. Worth closing separately, on its own terms.
-    await check_resource_access(request, db_session, current_user, "course_x", AccessAction.CREATE)
+    await check_resource_access(request, db_session, current_user, "course_x", AccessAction.CREATE, org_id=org.id)
 
     plan = finalize_request.plan
 
