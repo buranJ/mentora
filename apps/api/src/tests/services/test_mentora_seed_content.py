@@ -20,8 +20,8 @@ def test_capcut_lessons_reference_the_matching_checked_in_cover():
         cover = document["content"][0]
 
         assert cover["type"] == "blockImage"
-        assert cover["attrs"]["unsplash_url"] == f"/course-assets/capcut/{module_number:02d}.png"
-        assert (assets / f"{module_number:02d}.png").is_file()
+        assert cover["attrs"]["unsplash_url"] == f"/course-assets/capcut/{module_number:02d}.webp"
+        assert (assets / f"{module_number:02d}.webp").is_file()
         assert module["homework"] in str(document)
 
 

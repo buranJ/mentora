@@ -39,7 +39,9 @@ const tajawal = Tajawal({
 // Wix Madefor Text.
 const unbounded = Unbounded({
   subsets: ['latin', 'cyrillic'],
-  weight: ['500', '600', '700'],
+  // Every display style in globals.css uses weight 600; loading more faces
+  // only adds font requests.
+  weight: ['600'],
   display: 'swap',
   variable: '--font-display',
 })

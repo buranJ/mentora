@@ -49,7 +49,7 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle, s
   const getBackgroundStyle = (): React.CSSProperties => {
     if (noOrg) {
       return {
-        backgroundImage: 'url(/auth-default.png)',
+        backgroundImage: 'url(/auth-default.webp)',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
       }

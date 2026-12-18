@@ -439,7 +439,7 @@ def capcut_lesson_document(module_number: int, module: dict) -> dict:
             "blockObject": None,
             "size": {"width": 960},
             "alignment": "center",
-            "unsplash_url": f"/course-assets/capcut/{module_number:02d}.png",
+            "unsplash_url": f"/course-assets/capcut/{module_number:02d}.webp",
             "unsplash_photographer_name": "",
             "unsplash_photographer_url": "",
             "unsplash_photo_url": "",
@@ -534,10 +534,10 @@ async def ensure_capcut_course(
             update_date=timestamp,
         ))
 
-    cover_path = Path(__file__).resolve().parents[2] / "web/public/course-assets/capcut/01.png"
+    cover_path = Path(__file__).resolve().parents[2] / "web/public/course-assets/capcut/01.webp"
     if not cover_path.exists():
         raise RuntimeError(f"CapCut course cover is missing: {cover_path}")
-    course.thumbnail_image = "/course-assets/capcut/01.png"
+    course.thumbnail_image = "/course-assets/capcut/01.webp"
     session.add(course)
 
     for module_number, module in enumerate(CAPCUT_COURSE["modules"], start=1):
@@ -549,7 +549,7 @@ async def ensure_capcut_course(
             chapter = Chapter(
                 name=module["name"],
                 description=module["intro"],
-                thumbnail_image=f"/course-assets/capcut/{module_number:02d}.png",
+                thumbnail_image=f"/course-assets/capcut/{module_number:02d}.webp",
                 org_id=org.id,
                 course_id=course.id,
                 chapter_uuid=chapter_uuid,
@@ -561,7 +561,7 @@ async def ensure_capcut_course(
         else:
             chapter.name = module["name"]
             chapter.description = module["intro"]
-            chapter.thumbnail_image = f"/course-assets/capcut/{module_number:02d}.png"
+            chapter.thumbnail_image = f"/course-assets/capcut/{module_number:02d}.webp"
             chapter.update_date = timestamp
             session.add(chapter)
 
@@ -596,7 +596,7 @@ async def ensure_capcut_course(
                     "uri": module["video"],
                     "type": "youtube",
                     "activity_uuid": video_uuid,
-                    "poster_url": f"/course-assets/capcut/{module_number:02d}.png",
+                    "poster_url": f"/course-assets/capcut/{module_number:02d}.webp",
                 },
                 details={"duration_minutes": 18, "autoplay": False, "muted": False},
                 published=True,
@@ -617,7 +617,7 @@ async def ensure_capcut_course(
                 "uri": module["video"],
                 "type": "youtube",
                 "activity_uuid": video_uuid,
-                "poster_url": f"/course-assets/capcut/{module_number:02d}.png",
+                "poster_url": f"/course-assets/capcut/{module_number:02d}.webp",
             }
             video.details = {"duration_minutes": 18, "autoplay": False, "muted": False}
             video.published = True

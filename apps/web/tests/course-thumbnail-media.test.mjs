@@ -10,9 +10,9 @@ describe('getCourseThumbnailMediaDirectory', () => {
       getCourseThumbnailMediaDirectory(
         'org_default',
         'course_mentora_capcut-mobile-editing',
-        '/course-assets/capcut/01.png',
+        '/course-assets/capcut/01.webp',
       ),
-    ).toBe('/course-assets/capcut/01.png')
+    ).toBe('/course-assets/capcut/01.webp')
   })
 
   test('keeps uploaded course covers on the frontend origin during SSR', () => {
@@ -25,7 +25,7 @@ describe('getCourseThumbnailMediaDirectory', () => {
 
   test('ships every CapCut module cover and bypasses tenant rewriting', () => {
     for (let moduleNumber = 1; moduleNumber <= 6; moduleNumber += 1) {
-      const filename = `${String(moduleNumber).padStart(2, '0')}.png`
+      const filename = `${String(moduleNumber).padStart(2, '0')}.webp`
       expect(existsSync(join(process.cwd(), 'public/course-assets/capcut', filename))).toBe(true)
     }
     const proxy = readFileSync(join(process.cwd(), 'proxy.ts'), 'utf8')
